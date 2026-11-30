@@ -82,7 +82,7 @@ section h2{font-size:clamp(1.7rem,4vw,2.35rem);font-weight:800;letter-spacing:-.
 .aviso{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--ambar);border-radius:16px;padding:18px 22px;font-size:.97rem;color:#78350f;margin-top:24px}
 .aviso b{color:#92400e}
 /* ---------- Pensum ---------- */
-.pensum-ejemplo{border-top:4px solid var(--acento,var(--azul))}
+.pensum-ejemplo{border-top:4px solid var(--azul)}
 .pensum-ejemplo h4{margin:8px 0 4px;font-size:1.2rem}
 .pensum-ejemplo .meta{color:var(--muted);font-size:.92rem;margin-bottom:14px}
 .pensum-ejemplo ul{list-style:none}
@@ -99,7 +99,7 @@ section h2{font-size:clamp(1.7rem,4vw,2.35rem);font-weight:800;letter-spacing:-.
 .ciudad-bloque .cuenta{margin-left:auto;font-size:.8rem;font-weight:700;color:var(--muted);background:#f1f5f9;padding:4px 11px;border-radius:999px;white-space:nowrap}
 .ciudad-bloque h4{font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 8px;padding-top:16px;border-top:1px solid #eef2f7}
 .ciudad-bloque ul{list-style:none;columns:2;column-gap:28px}
-.ciudad-bloque li{font-size:1rem;padding:5px 0 5px 18px;position:relative;color:#1e293b;break-inside:avoid}
+.ciudad-bloque li{font-size:1rem;font-weight:600;padding:5px 0 5px 18px;position:relative;color:#1e293b;break-inside:avoid}
 .ciudad-bloque li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:7px;border-radius:2px;background:var(--azul)}
 .ciudad-bloque ul.priv li::before{background:#6d28d9}
 /* ---------- Becas ---------- */
@@ -174,20 +174,7 @@ footer .fuentes{columns:2;column-gap:32px;font-size:.85rem}
 footer .fuentes li{list-style:none;padding:2px 0;word-break:break-all}
 footer .copyright{border-top:1px solid rgba(255,255,255,.14);margin-top:28px;padding-top:22px;font-size:.9rem;color:#cbd5e1}
 .oculto{display:none!important}
-/* ---------- Pensum, Universidades y Becas: diseño destacado ---------- */
-#pensum.blanca{background:linear-gradient(180deg,#eaf1fb 0%,#fff 55%)}
-#pensum .conceptos{counter-reset:concepto}
-#pensum .conceptos .tarjeta{counter-increment:concepto;border-top:4px solid var(--acento,#1d4ed8)}
-#pensum .conceptos .tarjeta:nth-child(1){--acento:#1d4ed8}
-#pensum .conceptos .tarjeta:nth-child(2){--acento:#0891b2}
-#pensum .conceptos .tarjeta:nth-child(3){--acento:#d97706}
-#pensum .conceptos .tarjeta h3::before{content:"0" counter(concepto);width:auto;height:auto;background:none;border-radius:0;color:var(--acento);font-family:'Poppins',sans-serif;font-weight:800;font-size:1.15rem;vertical-align:0}
-#pensum .ejemplos{counter-reset:ejemplo}
-#pensum .ejemplos .pensum-ejemplo{counter-increment:ejemplo}
-#pensum .ejemplos .pensum-ejemplo:nth-child(1){--acento:#1d4ed8}
-#pensum .ejemplos .pensum-ejemplo:nth-child(2){--acento:#059669}
-#pensum .ejemplos .pensum-ejemplo:nth-child(3){--acento:#d97706}
-#pensum .ejemplos .pensum-ejemplo h4::before{content:"0" counter(ejemplo);display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--acento);color:#fff;font-family:'Poppins',sans-serif;font-weight:800;font-size:.95rem;margin-right:10px;vertical-align:middle}
+/* ---------- Universidades y Becas: diseño destacado ---------- */
 #universidades{background:#fff}
 #universidades .filtros select,#universidades .filtros input{box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .ciudad-bloque{padding:0 0 20px;overflow:hidden}
@@ -203,6 +190,7 @@ footer .copyright{border-top:1px solid rgba(255,255,255,.14);margin-top:28px;pad
 #becas .beca:nth-child(4){--acento:#d97706}
 #becas .beca:nth-child(5){--acento:#7c3aed}
 #becas .beca:nth-child(6){--acento:#dc2626}
+#becas .beca p{line-height:1.9}
 #becas .grid .beca:first-child{grid-column:1/-1;background:linear-gradient(135deg,#0b1e3a,#1d4ed8);border:0;color:#fff}
 #becas .grid .beca:first-child h3{color:#fff}
 #becas .grid .beca:first-child p{color:#dbeafe}

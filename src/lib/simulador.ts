@@ -39,11 +39,19 @@ export interface ResultadoSimulacion {
   cerca: Corte[];
   revisar: Revision[];
   alternativas: Corte[];
+  /** Carreras cuyo rango referencial nacional ya alcanza el puntaje, sin corte exacto publicado. */
+  porRango: Array<{ carrera: string; rango: string }>;
   consejos: string[];
   sinOpciones: boolean;
 }
 
 const MARGEN_CERCA = 40;
+
+/** "min – max" → [min, max]; null si el texto no tiene ese formato. */
+export function rangoMinMax(rango: string): [number, number] | null {
+  const m = rango.match(/(\d+)\s*[–-]\s*(\d+)/);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
 
 export function simular(puntaje: number, ciudad: string, sueno: string): ResultadoSimulacion {
   const enCiudad = (o: { ciudad: string }) => ciudad === "todas" || o.ciudad === ciudad;
@@ -56,6 +64,16 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
     (o) => enCiudad(o) && puntaje < o.corte && puntaje >= o.corte - MARGEN_CERCA,
   ).sort((a, b) => a.corte - b.corte);
   const revisar = REVISAR.filter((o) => enCiudad(o) && (!sueno || o.carrera === sueno));
+
+  // Carreras con rango referencial nacional que el puntaje ya alcanza,
+  // sin un corte exacto publicado que las ponga en "directas".
+  const enDirectas = new Set(directas.map((o) => o.carrera));
+  const porRango = Object.entries(RANGOS)
+    .map(([carrera, rango]) => ({ carrera, rango, min: rangoMinMax(rango)?.[0] ?? null }))
+    .filter((x) => x.min !== null && puntaje >= (x.min as number) && !enDirectas.has(x.carrera) && x.carrera !== sueno)
+    .sort((a, b) => (b.min as number) - (a.min as number))
+    .slice(0, 10)
+    .map(({ carrera, rango }) => ({ carrera, rango }));
 
   let veredicto: Veredicto;
   let veredictoExtra = "";
@@ -85,14 +103,46 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
           "Eso no significa que no puedas: el corte cambia cada semestre, puedes repetir el ICFES y hay rutas por etapas. " +
           "Abajo tienes las oportunidades que sí tienes hoy y qué hacer para llegar a tu meta.",
       };
+    } else if (RANGOS[sueno]) {
+      const mm = rangoMinMax(RANGOS[sueno]);
+      const [min, max] = mm ?? [null, null];
+      if (min !== null && puntaje >= min) {
+        veredicto = {
+          clase: puntaje >= (max as number) ? "bueno" : "medio",
+          titulo: `✅ Tu puntaje está dentro del rango referencial de ${sueno}`,
+          texto:
+            `El rango referencial nacional para ${sueno} es de ${min} a ${max} puntos y tú tienes ${puntaje}. ` +
+            "No hay un corte exacto publicado para esta carrera, pero con ese puntaje hay universidades donde puedes entrar: " +
+            "revisa los cortes publicados abajo y consulta el portal de admisiones de la universidad que te interese.",
+        };
+      } else if (min !== null) {
+        veredicto = {
+          clase: "medio",
+          titulo: `💪 ${sueno} pide alrededor de ${min} puntos y tú tienes ${puntaje}`,
+          texto:
+            `Te faltan ${min - puntaje} puntos para entrar al rango referencial nacional de ${sueno} (${min}–${max}). ` +
+            "Eso no significa que no puedas: el corte cambia cada semestre, puedes repetir el ICFES y hay rutas por etapas. " +
+            "Abajo tienes las oportunidades que sí tienes hoy y qué hacer para llegar a tu meta.",
+        };
+      } else {
+        veredicto = {
+          clase: "medio",
+          titulo: `🔎 ${sueno} en ${ciudad === "todas" ? "el país" : ciudad}`,
+          texto:
+            "No encontramos un corte publicado en escala global 0–500 para esa carrera en esa ciudad " +
+            "(muchas universidades admiten por ponderado o examen propio). Abajo te mostramos cómo te admiten " +
+            "en cada universidad.",
+        };
+      }
     } else {
       veredicto = {
         clase: "medio",
         titulo: `🔎 ${sueno} en ${ciudad === "todas" ? "el país" : ciudad}`,
         texto:
-          "No encontramos un corte publicado en escala global 0–500 para esa carrera en esa ciudad " +
-          "(muchas universidades admiten por ponderado o examen propio). Abajo te mostramos cómo te admiten " +
-          `en cada universidad y el rango referencial nacional: ${RANGOS[sueno] ?? ""}.`,
+          "No hay un corte ni un rango referencial publicado para esa carrera. " +
+          "Eso no quiere decir que no puedas estudiarla: muchas universidades admiten por ponderado o examen propio, " +
+          "y cada universidad publica sus requisitos en su portal de admisiones. Abajo te mostramos las universidades " +
+          "que la ofrecen y cómo te admiten.",
       };
     }
     if (deSueno.length === 0 && ciudad !== "todas") {
@@ -122,7 +172,7 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
   const consejos: string[] = [];
   if (puntaje < 250) {
     consejos.push(
-      "Tu puntaje está por debajo de la media, pero tienes puertas abiertas: el SENA es gratis y no exige puntaje ICFES, y hay licenciaturas en universidades regionales desde unos 242 puntos.",
+      "Tu puntaje está por debajo de la media, pero tienes puertas abiertas: el SENA es gratis y no exige puntaje ICFES, y hay licenciaturas en universidades regionales desde unos 157 puntos.",
     );
   } else if (puntaje < 300) {
     consejos.push(
@@ -157,8 +207,9 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
     cerca,
     revisar,
     alternativas,
+    porRango,
     consejos,
-    sinOpciones: directas.length === 0 && cerca.length === 0,
+    sinOpciones: directas.length === 0 && cerca.length === 0 && porRango.length === 0,
   };
 }
 
@@ -190,7 +241,7 @@ export function renderResultados(r: ResultadoSimulacion): string {
   }
 
   if (r.directas.length) {
-    html += '<div class="grupo-resultados"><h3>✅ Oportunidades directas — tu puntaje ya alcanza</h3>';
+    html += '<div class="grupo-resultados"><h3>✅ Oportunidades directas — tu puntaje ya alcanza (' + r.directas.length + ")</h3>";
     r.directas.forEach((o) => {
       const margen = r.puntaje - o.corte;
       const nivel = margen >= 20 ? { clase: "seguro", texto: "Alcance seguro" } : { clase: "posible", texto: "Alcance posible" };
@@ -209,6 +260,19 @@ export function renderResultados(r: ResultadoSimulacion): string {
     html += "</div>";
   }
 
+  if (r.porRango.length) {
+    html +=
+      '<div class="grupo-resultados"><h3>📋 También por rango referencial — sin corte exacto publicado</h3>' +
+      '<p style="color:var(--muted);font-size:.93rem;margin-bottom:12px">Estas carreras no tienen un corte exacto publicado, pero tu puntaje ya está dentro de su rango referencial nacional. Confirma el corte y los requisitos en el portal de admisiones de cada universidad.</p>';
+    r.porRango.forEach((o) => {
+      html +=
+        '<div class="opcion"><div class="icono">📋</div><div><h4>' + esc(o.carrera) + "</h4>" +
+        "<p>Rango referencial nacional: <b>" + esc(o.rango) + " puntos</b></p></div>" +
+        '<div class="corte"><b>' + esc(o.rango) + "</b><span>rango referencial</span></div></div>";
+    });
+    html += "</div>";
+  }
+
   if (r.sinOpciones) {
     html +=
       '<div class="veredicto bajo"><h3>Con ' + r.puntaje + " puntos no encontramos cortes publicados que alcances" +
@@ -217,10 +281,13 @@ export function renderResultados(r: ResultadoSimulacion): string {
   }
 
   if (r.revisar.length) {
+    // Sin carrera soñada, la lista completa es enorme: se muestran las 10 primeras.
+    const mostrar = r.sueno ? r.revisar : r.revisar.slice(0, 10);
+    const resto = r.revisar.length - mostrar.length;
     html +=
       '<div class="grupo-resultados"><h3>🔍 También revisa en ' + (r.ciudad === "todas" ? "tu ciudad" : esc(r.ciudad)) + "</h3>" +
       '<p style="color:var(--muted);font-size:.93rem;margin-bottom:12px">Estas universidades no admiten por el puntaje global 0–500, así que tu puntaje no se compara directo con su corte. Te mostramos su mecanismo y su corte en su propia escala para que lo consultes en su portal de admisiones.</p>';
-    r.revisar.forEach((o) => {
+    mostrar.forEach((o) => {
       html +=
         '<div class="opcion"><div class="icono">🏛️</div><div><h4>' + esc(o.carrera) + "</h4>" +
         "<p><b>" + esc(o.universidad) + "</b> · " + esc(o.ciudad) + " · " + esc(o.mecanismo) + "</p>" +
@@ -228,6 +295,9 @@ export function renderResultados(r: ResultadoSimulacion): string {
         '<p style="font-size:.82rem;color:var(--muted)">Corte ' + esc(o.periodo) + "</p></div>" +
         '<div class="corte"><b>' + esc(o.corte) + "</b><span>corte en su escala</span></div></div>";
     });
+    if (resto > 0) {
+      html += '<p style="color:var(--muted);font-size:.93rem">Y ' + resto + " más — elige una carrera soñada arriba para ver solo las de tu interés.</p>";
+    }
     html += "</div>";
   }
 

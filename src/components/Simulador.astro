@@ -1,6 +1,9 @@
 ---
 import { CIUDADES } from "../data/universidades";
-import { CARRERAS } from "../data/cortes";
+import { CARRERAS_CATALOGO } from "../data/carreras";
+
+// 130 carreras, ordenadas alfabéticamente para elegir rápido.
+const suenos = [...CARRERAS_CATALOGO].sort((a, b) => a.carrera.localeCompare(b.carrera, "es"));
 ---
 <section id="simulador">
   <div class="contenedor">
@@ -26,9 +29,9 @@ import { CARRERAS } from "../data/cortes";
           <label for="sueno">Tu carrera soñada (opcional)</label>
           <select id="sueno">
             <option value="">No tengo una en mente</option>
-            {CARRERAS.map((c) => <option value={c}>{c}</option>)}
+            {suenos.map((c) => <option value={c.carrera}>{c.carrera}</option>)}
           </select>
-          <small>Si la eliges, te decimos qué te falta para llegar a ella.</small>
+          <small>{suenos.length} carreras de Colombia. Si la eliges, te decimos qué te falta para llegar a ella.</small>
         </div>
       </div>
       <button class="btn" id="btnSimular" type="button">Ver mis oportunidades →</button>

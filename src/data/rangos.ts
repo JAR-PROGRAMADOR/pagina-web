@@ -1,8 +1,10 @@
-// Rangos referenciales por carrera (puntaje global 0-500).
-// Aproximados, no oficiales: sirven cuando una universidad no publica su
-// corte. Fuentes: saber911.com, El Universal (2026).
-export const RANGOS: Record<string, string> = {
-  "Medicina": "390 – 469",
+// Datos verificados 2026-11-30 (ver ~/workspace/investigacion-orientacion-universitaria.md
+// y ~/workspace/investigacion-cortes-ampliados.md). Cortes en escala global ICFES 0-500.
+// Rangos referenciales nacionales por carrera (escala global 0-500).
+// Son orientativos: el corte real cambia cada semestre y por universidad.
+
+export const RANGOS = {
+  "Medicina": "420 – 469",
   "Ingeniería de Sistemas": "371 – 422",
   "Ingeniería Civil": "370 – 455",
   "Derecho": "347 – 448",
@@ -10,6 +12,38 @@ export const RANGOS: Record<string, string> = {
   "Administración de Empresas": "331 – 420",
   "Enfermería": "331 – 425",
   "Contaduría Pública": "302 – 378",
-  "Arquitectura": "~330",
+  "Arquitectura": "320 – 400",
   "Comunicación Social": "320 – 385",
+  "Odontología": "360 – 437",
+  "Nutrición y Dietética": "320 – 360",
+  "Trabajo Social": "301 – 382",
+  "Licenciatura en Educación": "297 – 399",
+  "Licenciatura en Educación Infantil": "280 – 337",
+  "Economía": "317 – 394",
+  "Diseño Gráfico": "230 – 330",
+  "Ingeniería Electrónica": "280 – 350",
+  "Ingeniería Industrial": "280 – 350",
+  "Ingeniería Eléctrica": "280 – 350",
+  "Ingeniería Mecánica": "307 – 353",
+  "Medicina Veterinaria": "323 – 332",
+  "Ingeniería Química": "358 – 428",
+  "Ingeniería de Software": "316 – 397",
+  "Ingeniería de Alimentos": "282 – 410",
+  "Administración Industrial": "338 – 393",
+  "Administración Financiera": "258 – 347",
+  "Biología": "311 – 458",
+  "Matemáticas": "284 – 415",
+  "Química": "274 – 372",
+  "Química Farmacéutica": "328 – 410",
+  "Procesos Petroquímicos": "250 – 387",
+  "Lenguas Extranjeras": "347 – 398",
+  "Lingüística": "292 – 383",
+  "Filosofía": "220 – 373",
+  "Historia": "230 – 330",
+  "Física": "214 – 305",
+  "Ingeniería Física": "248 – 323",
+  "Licenciatura en Bilingüismo": "313 – 322",
+  "Ciencias del Deporte y la Recreación": "284 – 297",
+  "Diseño": "230 – 330",
+  "Arte": "230 – 330"
 };

@@ -1,11 +1,16 @@
 ---
 import { UNIVERSIDADES, CIUDADES } from "../data/universidades";
+
+const total = UNIVERSIDADES.reduce(
+  (n, c) => n + c.publicas.length + c.privadas.length,
+  0,
+);
 ---
 <section id="universidades">
   <div class="contenedor">
     <span class="etiqueta">Universidades por ciudad</span>
     <h2>¿Qué universidades hay en tu ciudad?</h2>
-    <p class="sub">Las más conocidas en cada ciudad principal de Colombia. Las públicas son gratuitas con la política de gratuidad si cumples los requisitos, y las privadas tienen becas por puntaje ICFES.</p>
+    <p class="sub">Todas las universidades e instituciones universitarias de Colombia, públicas y privadas: <b>{CIUDADES.length} ciudades · {total} instituciones</b>. Las públicas son gratuitas con la política de gratuidad si cumples los requisitos, y las privadas tienen becas por puntaje ICFES.</p>
     <div class="filtros">
       <select id="filtroCiudad" aria-label="Filtrar por ciudad">
         <option value="todas">Todas las ciudades</option>
@@ -17,14 +22,22 @@ import { UNIVERSIDADES, CIUDADES } from "../data/universidades";
       {UNIVERSIDADES.map((u) => (
         <div class="ciudad-bloque" data-ciudad={u.ciudad}>
           <h3>📍 {u.ciudad}</h3>
-          <h4>Públicas</h4>
-          <ul>
-            {u.publicas.map((n) => <li>{n}<span class="pill pub">Pública</span></li>)}
-          </ul>
-          <h4>Privadas</h4>
-          <ul>
-            {u.privadas.map((n) => <li>{n}<span class="pill priv">Privada</span></li>)}
-          </ul>
+          {u.publicas.length > 0 && (
+            <>
+              <h4>Públicas</h4>
+              <ul>
+                {u.publicas.map((n) => <li>{n}<span class="pill pub">Pública</span></li>)}
+              </ul>
+            </>
+          )}
+          {u.privadas.length > 0 && (
+            <>
+              <h4>Privadas</h4>
+              <ul>
+                {u.privadas.map((n) => <li>{n}<span class="pill priv">Privada</span></li>)}
+              </ul>
+            </>
+          )}
         </div>
       ))}
     </div>

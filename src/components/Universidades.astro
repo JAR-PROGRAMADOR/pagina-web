@@ -1,0 +1,37 @@
+---
+import { UNIVERSIDADES, CIUDADES } from "../data/universidades";
+---
+<section id="universidades">
+  <div class="contenedor">
+    <span class="etiqueta">Universidades por ciudad</span>
+    <h2>¿Qué universidades hay en tu ciudad?</h2>
+    <p class="sub">Las más conocidas en cada ciudad principal de Colombia. Las públicas son gratuitas con la política de gratuidad si cumples los requisitos, y las privadas tienen becas por puntaje ICFES.</p>
+    <div class="filtros">
+      <select id="filtroCiudad" aria-label="Filtrar por ciudad">
+        <option value="todas">Todas las ciudades</option>
+        {CIUDADES.map((c) => <option value={c}>{c}</option>)}
+      </select>
+      <input type="search" id="buscarUni" placeholder="Buscar una universidad…" aria-label="Buscar universidad" />
+    </div>
+    <div class="grid grid-2" id="listaUniversidades">
+      {UNIVERSIDADES.map((u) => (
+        <div class="ciudad-bloque" data-ciudad={u.ciudad}>
+          <h3>📍 {u.ciudad}</h3>
+          <h4>Públicas</h4>
+          <ul>
+            {u.publicas.map((n) => <li>{n}<span class="pill pub">Pública</span></li>)}
+          </ul>
+          <h4>Privadas</h4>
+          <ul>
+            {u.privadas.map((n) => <li>{n}<span class="pill priv">Privada</span></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p id="sinResultados" class="oculto" style="color:var(--muted);margin-top:14px">No encontramos universidades con ese filtro. Prueba con otra ciudad o palabra.</p>
+  </div>
+</section>
+
+<script>
+  import "../scripts/universidades-client";
+</script>

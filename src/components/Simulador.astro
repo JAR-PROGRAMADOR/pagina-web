@@ -1,0 +1,43 @@
+---
+import { CIUDADES } from "../data/universidades";
+import { CARRERAS } from "../data/cortes";
+---
+<section id="simulador">
+  <div class="contenedor">
+    <span class="etiqueta">Te ayudamos</span>
+    <h2>¿Qué puedo estudiar con mi puntaje?</h2>
+    <p class="sub">Escribe tu puntaje global del ICFES (0 a 500) y la ciudad donde quieres estudiar. Te mostramos las carreras y universidades a las que podrías entrar, las que tienes cerca y qué hacer si tu carrera soñada pide más puntaje.</p>
+
+    <div class="simulador-caja">
+      <div class="form-grid">
+        <div class="campo">
+          <label for="puntaje">Tu puntaje global ICFES</label>
+          <input type="number" id="puntaje" min="0" max="500" placeholder="Ejemplo: 320" inputmode="numeric" />
+          <small>De 0 a 500. Si aún no lo tienes, pon el puntaje que esperas sacar.</small>
+        </div>
+        <div class="campo">
+          <label for="ciudadSim">Ciudad donde quieres estudiar</label>
+          <select id="ciudadSim">
+            <option value="todas">Cualquier ciudad</option>
+            {CIUDADES.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </div>
+        <div class="campo">
+          <label for="sueno">Tu carrera soñada (opcional)</label>
+          <select id="sueno">
+            <option value="">No tengo una en mente</option>
+            {CARRERAS.map((c) => <option value={c}>{c}</option>)}
+          </select>
+          <small>Si la eliges, te decimos qué te falta para llegar a ella.</small>
+        </div>
+      </div>
+      <button class="btn" id="btnSimular" type="button">Ver mis oportunidades →</button>
+      <p id="errorSim" class="oculto" style="color:#b91c1c;margin-top:14px;font-weight:600"></p>
+      <div class="resultado" id="resultado"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../scripts/simulador-client";
+</script>

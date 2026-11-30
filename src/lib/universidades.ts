@@ -1,0 +1,41 @@
+// Filtro del directorio de universidades.
+// Trabaja sobre los bloques ya renderizados en la página (por Astro en el
+// servidor): muestra u oculta bloques, listas y universidades según la
+// ciudad elegida y el texto buscado. Devuelve cuántos bloques quedan visibles.
+export function aplicarFiltroUniversidades(
+  lista: HTMLElement,
+  sinResultados: HTMLElement,
+  ciudad: string,
+  consulta: string,
+): number {
+  const q = consulta.trim().toLowerCase();
+  let bloquesVisibles = 0;
+
+  lista.querySelectorAll<HTMLElement>(".ciudad-bloque").forEach((bloque) => {
+    const enCiudad = ciudad === "todas" || bloque.dataset.ciudad === ciudad;
+
+    let visiblesEnBloque = 0;
+    bloque.querySelectorAll<HTMLLIElement>("li").forEach((li) => {
+      const coincide = !q || (li.textContent ?? "").toLowerCase().includes(q);
+      li.classList.toggle("oculto", !coincide);
+      if (coincide) visiblesEnBloque++;
+    });
+
+    // Oculta el encabezado de una lista (Públicas/Privadas) si quedó vacía.
+    bloque.querySelectorAll<HTMLHeadingElement>("h4").forEach((h4) => {
+      const ul = h4.nextElementSibling as HTMLUListElement | null;
+      const hayVisible = ul
+        ? [...ul.querySelectorAll("li")].some((li) => !li.classList.contains("oculto"))
+        : false;
+      h4.classList.toggle("oculto", !hayVisible);
+      if (ul) ul.classList.toggle("oculto", !hayVisible);
+    });
+
+    const visible = enCiudad && visiblesEnBloque > 0;
+    bloque.classList.toggle("oculto", !visible);
+    if (visible) bloquesVisibles++;
+  });
+
+  sinResultados.classList.toggle("oculto", bloquesVisibles > 0);
+  return bloquesVisibles;
+}

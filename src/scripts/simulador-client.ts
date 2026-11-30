@@ -1,0 +1,30 @@
+// Cableado del simulador "Te ayudamos": lee el formulario, valida el
+// puntaje y llama a la lógica de src/lib/simulador.ts. No contiene lógica
+// de clasificación ni de render.
+import { simular, renderResultados } from "../lib/simulador";
+
+const puntajeInput = document.getElementById("puntaje") as HTMLInputElement;
+const ciudadSelect = document.getElementById("ciudadSim") as HTMLSelectElement;
+const suenoSelect = document.getElementById("sueno") as HTMLSelectElement;
+const boton = document.getElementById("btnSimular") as HTMLButtonElement;
+const error = document.getElementById("errorSim") as HTMLElement;
+const resultado = document.getElementById("resultado") as HTMLElement;
+
+function ejecutar() {
+  error.classList.add("oculto");
+  resultado.innerHTML = "";
+  const puntaje = parseInt(puntajeInput.value, 10);
+  if (isNaN(puntaje) || puntaje < 0 || puntaje > 500) {
+    error.textContent = "Escribe tu puntaje global del ICFES, un número entre 0 y 500.";
+    error.classList.remove("oculto");
+    return;
+  }
+  const r = simular(puntaje, ciudadSelect.value, suenoSelect.value);
+  resultado.innerHTML = renderResultados(r);
+  resultado.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+boton.addEventListener("click", ejecutar);
+puntajeInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") ejecutar();
+});

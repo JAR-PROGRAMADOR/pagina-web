@@ -194,6 +194,17 @@ footer .copyright{border-top:1px solid rgba(255,255,255,.14);margin-top:28px;pad
 #becas .grid .beca:first-child{grid-column:1/-1;background:linear-gradient(135deg,#0b1e3a,#1d4ed8);border:0;color:#fff}
 #becas .grid .beca:first-child h3{color:#fff}
 #becas .grid .beca:first-child p{color:#dbeafe}
+
+/* ---------- Quiénes somos ---------- */
+.relato{background:linear-gradient(135deg,#0b1e3a,#1d4ed8);border-radius:20px;padding:36px 38px;box-shadow:0 10px 30px rgba(11,30,58,.18)}
+.relato h3{color:#fff;font-size:1.5rem;margin-bottom:16px}
+.relato p{color:#dbeafe;line-height:1.85}
+.relato p b{color:#fff}
+.relato .firma{color:var(--ambar);font-family:'Poppins',sans-serif;font-weight:800;font-size:1.05rem;margin-top:20px}
+.mensaje{background:#eff6ff;border:1px solid #bfdbfe;border-radius:20px;padding:32px 34px}
+.mensaje .frase{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.3rem;color:var(--azul-oscuro);margin-bottom:14px}
+.mensaje p{line-height:1.85}
+.cta-centro{text-align:center}
 @media (max-width:900px){
   .nav{flex-wrap:wrap}
   .nav nav{order:3;width:100%;justify-content:flex-start;padding-bottom:2px}

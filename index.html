@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu Carrera Sí — Tu puntaje ICFES sí alcanza para estudiar en Colombia</title>
+<meta name="description" content="Orientación para aspirantes a la universidad en Colombia: puntajes ICFES, pensum, universidades por ciudad y un simulador que te muestra qué carreras y universidades puedes alcanzar con tu puntaje.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#1d4ed8; --azul-oscuro:#0b1e3a; --azul-claro:#dbeafe; --celeste:#38bdf8;
+  --ambar:#f59e0b; --ambar-suave:#fef3c7; --verde:#16a34a; --verde-suave:#dcfce7;
+  --coral:#f97316; --fondo:#f6f8fb; --tarjeta:#ffffff; --texto:#1e293b; --muted:#64748b;
+  --borde:#e2e8f0; --radio:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Open Sans',system-ui,sans-serif;color:var(--texto);background:var(--fondo);line-height:1.65}
+h1,h2,h3,h4{font-family:'Poppins',sans-serif;line-height:1.25;color:var(--azul-oscuro)}
+a{color:var(--azul);text-decoration:none}
+img{max-width:100%}
+.contenedor{max-width:1120px;margin:0 auto;padding:0 20px}
+/* ---------- Header ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(11,30,58,.97);backdrop-filter:blur(6px)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;max-width:1120px;margin:0 auto}
+.logo{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.25rem;color:#fff;letter-spacing:.2px}
+.logo span{color:var(--ambar)}
+.nav nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav nav a{color:#cbd5e1;font-size:.92rem;font-weight:600;padding:8px 12px;border-radius:999px}
+.nav nav a:hover{color:#fff;background:rgba(255,255,255,.12)}
+.btn{display:inline-block;background:var(--ambar);color:#1e293b;font-family:'Poppins',sans-serif;font-weight:700;padding:12px 22px;border-radius:999px;border:0;cursor:pointer;font-size:1rem;transition:transform .15s ease, box-shadow .15s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(245,158,11,.4)}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-azul:hover{box-shadow:0 8px 20px rgba(29,78,216,.4)}
+.btn-chico{padding:9px 18px;font-size:.92rem}
+/* ---------- Hero ---------- */
+.hero{background:linear-gradient(135deg,#0b1e3a 0%,#123a7a 55%,#1d4ed8 100%);color:#fff;padding:72px 0 64px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:rgba(245,158,11,.18)}
+.hero h1{color:#fff;font-size:clamp(2rem,5vw,3.2rem);font-weight:800;max-width:640px}
+.hero h1 em{font-style:normal;color:var(--ambar)}
+.hero p.lead{color:#dbeafe;font-size:1.15rem;max-width:620px;margin:18px 0 28px}
+.hero .acciones{display:flex;gap:12px;flex-wrap:wrap}
+.hero .nota{margin-top:22px;color:#93c5fd;font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:44px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--radio);padding:18px}
+.stat b{display:block;font-family:'Poppins',sans-serif;font-size:1.7rem;color:#fff}
+.stat span{color:#cbd5e1;font-size:.9rem}
+/* ---------- Secciones ---------- */
+section{padding:64px 0}
+section h2{font-size:clamp(1.5rem,3.5vw,2.1rem);margin-bottom:10px}
+.sub{color:var(--muted);max-width:760px;margin-bottom:32px}
+.etiqueta{display:inline-block;background:var(--azul-claro);color:var(--azul);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;margin-bottom:14px}
+.grid{display:grid;gap:18px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);padding:24px}
+.tarjeta h3{font-size:1.12rem;margin-bottom:8px}
+.tarjeta p{color:#475569;font-size:.97rem}
+.tarjeta .dato{font-family:'Poppins',sans-serif;font-weight:700;color:var(--azul);font-size:1.05rem}
+/* ---------- Puntajes ---------- */
+.bandas{display:flex;flex-direction:column;gap:10px}
+.banda{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 18px}
+.banda .rango{font-family:'Poppins',sans-serif;font-weight:700;min-width:110px;color:var(--azul-oscuro)}
+.banda .barra{flex:1;height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.banda .barra i{display:block;height:100%;border-radius:999px}
+.banda p{flex:2;color:#475569;font-size:.95rem}
+.formula{background:var(--azul-oscuro);color:#e2e8f0;border-radius:var(--radio);padding:24px;font-size:.98rem}
+.formula b{color:var(--ambar)}
+.formula code{background:rgba(255,255,255,.1);padding:2px 8px;border-radius:6px;font-size:.9rem}
+.aviso{background:var(--ambar-suave);border:1px solid #fde68a;border-radius:14px;padding:16px 20px;font-size:.95rem;color:#78350f}
+.aviso b{color:#92400e}
+/* ---------- Pensum ---------- */
+.pensum-ejemplo h4{margin:6px 0 2px}
+.pensum-ejemplo .meta{color:var(--muted);font-size:.9rem;margin-bottom:12px}
+.pensum-ejemplo ul{list-style:none}
+.pensum-ejemplo li{padding:7px 0;border-top:1px dashed var(--borde);font-size:.95rem;color:#475569}
+.pensum-ejemplo li b{color:var(--azul-oscuro)}
+/* ---------- Universidades ---------- */
+.filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.filtros select,.filtros input{font:inherit;padding:11px 14px;border:1px solid var(--borde);border-radius:999px;background:#fff;color:var(--texto)}
+.filtros select{cursor:pointer}
+.ciudad-bloque{background:#fff;border:1px solid var(--borde);border-radius:var(--radio);padding:22px}
+.ciudad-bloque h3{margin-bottom:12px}
+.ciudad-bloque h4{font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 6px}
+.ciudad-bloque ul{list-style:none;columns:2;column-gap:24px}
+.ciudad-bloque li{font-size:.95rem;padding:3px 0;color:#334155;break-inside:avoid}
+.ciudad-bloque li::before{content:"• ";color:var(--azul);font-weight:700}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}
+.pill.pub{background:var(--verde-suave);color:#166534}
+.pill.priv{background:#e0e7ff;color:#3730a3}
+/* ---------- Becas ---------- */
+.beca .tag{font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.tag.vigente{background:var(--verde-suave);color:#166534}
+.tag.cerrado{background:#fee2e2;color:#991b1b}
+.beca p{margin-top:8px}
+/* ---------- Simulador ---------- */
+#simulador{background:linear-gradient(180deg,#fff 0%,#eff6ff 100%)}
+.simulador-caja{background:#fff;border:2px solid var(--azul);border-radius:22px;padding:28px;box-shadow:0 20px 50px rgba(11,30,58,.12)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:20px 0}
+.campo label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px;color:var(--azul-oscuro)}
+.campo input,.campo select{width:100%;font:inherit;padding:13px 14px;border:2px solid var(--borde);border-radius:12px;background:#fff;color:var(--texto)}
+.campo input:focus,.campo select:focus{outline:none;border-color:var(--azul)}
+.campo small{color:var(--muted);font-size:.85rem}
+.resultado{margin-top:26px}
+.veredicto{border-radius:16px;padding:20px 22px;margin-bottom:18px}
+.veredicto.bueno{background:var(--verde-suave);border:1px solid #86efac}
+.veredicto.medio{background:var(--ambar-suave);border:1px solid #fde68a}
+.veredicto.bajo{background:#fee2e2;border:1px solid #fca5a5}
+.veredicto h3{margin-bottom:6px}
+.grupo-resultados h3{margin:22px 0 12px}
+.opcion{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.opcion .icono{font-size:1.5rem;line-height:1}
+.opcion h4{font-size:1.02rem}
+.opcion p{font-size:.93rem;color:#475569}
+.opcion .corte{margin-left:auto;text-align:right;flex-shrink:0}
+.opcion .corte b{display:block;font-family:'Poppins',sans-serif;color:var(--azul);font-size:1.15rem}
+.opcion .corte span{font-size:.8rem;color:var(--muted)}
+.nivel{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.nivel.seguro{background:var(--verde-suave);color:#166534}
+.nivel.posible{background:var(--ambar-suave);color:#92400e}
+.nivel.cerca{background:#ffedd5;color:#9a3412}
+.motivacion{background:linear-gradient(135deg,#0b1e3a,#1d4ed8);color:#fff;border-radius:16px;padding:24px;margin-top:22px}
+.motivacion h3{color:#fff;margin-bottom:10px}
+.motivacion ul{list-style:none}
+.motivacion li{padding:8px 0 8px 28px;position:relative;color:#dbeafe}
+.motivacion li::before{content:"✓";position:absolute;left:0;color:var(--ambar);font-weight:800}
+.motivacion .frase{font-family:'Poppins',sans-serif;font-size:1.15rem;color:var(--ambar);margin-bottom:12px}
+/* ---------- Tabla rangos ---------- */
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radio);overflow:hidden;font-size:.95rem}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--borde)}
+th{background:var(--azul-oscuro);color:#fff;font-family:'Poppins',sans-serif;font-size:.88rem}
+tr:last-child td{border-bottom:0}
+/* ---------- Footer ---------- */
+footer{background:var(--azul-oscuro);color:#94a3b8;padding:44px 0 32px;font-size:.9rem}
+footer h3{color:#fff;margin-bottom:10px}
+footer a{color:#93c5fd}
+footer .fuentes{columns:2;column-gap:32px;font-size:.85rem}
+footer .fuentes li{list-style:none;padding:2px 0;word-break:break-all}
+.oculto{display:none!important}
+@media (max-width:640px){
+  .nav nav{display:none}
+  .ciudad-bloque ul{columns:1}
+  .opcion{flex-direction:column}
+  .opcion .corte{margin-left:0;text-align:left}
+  section{padding:48px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="#inicio">Tu Carrera <span>Sí</span></a>
+    <nav>
+      <a href="#puntajes">Puntajes ICFES</a>
+      <a href="#pensum">Pensum</a>
+      <a href="#universidades">Universidades</a>
+      <a href="#becas">Becas</a>
+      <a href="#simulador">Te ayudamos</a>
+    </nav>
+    <a class="btn btn-chico" href="#simulador">¿Qué puedo estudiar?</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="inicio" style="padding-top:72px">
+  <div class="contenedor">
+    <h1>Tu puntaje ICFES <em>sí alcanza</em> para estudiar</h1>
+    <p class="lead">Si sientes que tu puntaje no te sirve para la carrera que sueñas, aquí te mostramos las puertas que sí tienes abiertas: carreras, universidades por ciudad, becas y un plan para llegar a tu meta.</p>
+    <div class="acciones">
+      <a class="btn" href="#simulador">Descubre qué puedes estudiar →</a>
+      <a class="btn btn-azul" href="#puntajes" style="background:rgba(255,255,255,.14);color:#fff">Primero, entiende tu puntaje</a>
+    </div>
+    <p class="nota">Datos de referencia reales de universidades públicas de Colombia. Los puntajes de corte cambian cada semestre: tómalos como guía, no como garantía.</p>
+    <div class="stats">
+      <div class="stat"><b>17</b><span>ciudades principales con universidades</span></div>
+      <div class="stat"><b>60+</b><span>universidades públicas y privadas</span></div>
+      <div class="stat"><b>10</b><span>carreras con puntajes de referencia</span></div>
+      <div class="stat"><b>~256</b><span>promedio nacional del ICFES</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PUNTAJES ============ -->
+<section id="puntajes">
+  <div class="contenedor">
+    <span class="etiqueta">Puntajes ICFES · Saber 11</span>
+    <h2>¿Cómo funciona tu puntaje?</h2>
+    <p class="sub">La prueba Saber 11 evalúa 5 áreas. Cada área se califica de 0 a 100 y el <b>puntaje global</b> va de 0 a 500. Con ese número las universidades ordenan a los aspirantes hasta llenar los cupos.</p>
+
+    <div class="grid grid-2" style="margin-bottom:22px">
+      <div class="formula">
+        <b>¿Cómo se calcula el puntaje global?</b><br><br>
+        <code>(3 × Lectura Crítica + 3 × Matemáticas + 3 × Sociales + 3 × Ciencias Naturales + 1 × Inglés) ÷ 13 × 5</code>
+        <br><br>
+        Las cuatro primeras áreas pesan 3 y el Inglés pesa 1. El ICFES usa la Teoría de Respuesta al Ítem: una pregunta difícil bien respondida vale más que una fácil, y <b>las respuestas incorrectas no penalizan</b>.
+      </div>
+      <div class="tarjeta">
+        <h3>¿Qué es el puntaje de corte?</h3>
+        <p>Es el puntaje del <b>último admitido</b> en una convocatoria. No es un mínimo fijo: cambia cada semestre según cuántos cupos hay y cuántos se presentan. Si tu puntaje está por encima del corte del semestre pasado, tienes buenas posibilidades; si está cerca, también vale la pena intentarlo.</p>
+        <p style="margin-top:10px">Además del puntaje global, cada área tiene <b>niveles de desempeño</b> del 1 al 4 (Inglés se mide en A1, A2, B1 y B2) y tu resultado incluye un <b>percentil</b>: si estás en el percentil 70, te fue mejor que al 70% de quienes presentaron la prueba.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:14px">¿Tu puntaje es bajo, medio o alto?</h3>
+    <div class="bandas">
+      <div class="banda"><span class="rango">Menos de 250</span><div class="barra"><i style="width:45%;background:#f87171"></i></div><p>Por debajo de la media nacional. Hay opciones reales: SENA, programas técnicos y tecnológicos y licenciaturas en regionales.</p></div>
+      <div class="banda"><span class="rango">250 – 299</span><div class="barra"><i style="width:55%;background:#fbbf24"></i></div><p>Alrededor de la media. Ya abres Administración, Contaduría, Comunicación, Psicología y varias ingenierías en públicas regionales.</p></div>
+      <div class="banda"><span class="rango">300 – 349</span><div class="barra"><i style="width:65%;background:#a3e635"></i></div><p>Por encima de la media. Muchas carreras en universidades públicas te quedan al alcance.</p></div>
+      <div class="banda"><span class="rango">350 – 399</span><div class="barra"><i style="width:78%;background:#34d399"></i></div><p>Muy por encima de la media. Carreras muy demandadas empiezan a ser posibles, según la ciudad.</p></div>
+      <div class="banda"><span class="rango">400 – 500</span><div class="barra"><i style="width:95%;background:#16a34a"></i></div><p>Alto / excelente. Te abre las carreras más competidas y becas por puntaje en privadas.</p></div>
+    </div>
+    <p style="color:var(--muted);font-size:.88rem;margin-top:12px">Bandas orientativas (el ICFES no publica bandas oficiales para el puntaje global). Promedio nacional de los últimos años: entre 250 y 260 puntos.</p>
+
+    <div class="aviso" style="margin-top:22px">
+      <b>⚠️ Las universidades no admiten todas igual.</b> Hay tres mecanismos: (1) por <b>puntaje global directo</b> (UTP, Distrital, Magdalena, Atlántico); (2) por <b>puntaje ponderado por áreas</b> en escala 0–100 (UIS, Univalle, UPTC, Cartagena, Surcolombiana), donde tu puntaje global no se compara directo; y (3) por <b>examen propio</b> (Universidad Nacional y Universidad de Antioquia: el ICFES no decide la admisión). En el simulador de abajo te decimos en cada caso cómo te admiten.
+    </div>
+
+    <h3 style="margin:34px 0 14px">Rangos referenciales por carrera (puntaje global 0–500)</h3>
+    <p class="sub">Cuando una universidad no publica su corte, estos rangos nacionales sirven de referencia aproximada para saber qué tan competida es cada carrera.</p>
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th>Carrera</th><th>Rango referencial aprox.</th><th>Qué tan competida es</th></tr>
+      <tr><td>Medicina</td><td>390 – 469</td><td>La más competida</td></tr>
+      <tr><td>Ingeniería Civil</td><td>370 – 455</td><td>Muy competida</td></tr>
+      <tr><td>Ingeniería de Sistemas</td><td>371 – 422</td><td>Muy competida</td></tr>
+      <tr><td>Derecho</td><td>347 – 448</td><td>Competida</td></tr>
+      <tr><td>Enfermería</td><td>331 – 425</td><td>Competida</td></tr>
+      <tr><td>Administración de Empresas</td><td>331 – 420</td><td>Media</td></tr>
+      <tr><td>Comunicación Social</td><td>320 – 385</td><td>Media</td></tr>
+      <tr><td>Psicología</td><td>320 – 380</td><td>Media</td></tr>
+      <tr><td>Contaduría Pública</td><td>302 – 378</td><td>Media</td></tr>
+      <tr><td>Arquitectura</td><td>~330</td><td>Media</td></tr>
+    </table>
+    </div>
+    <p style="color:var(--muted);font-size:.88rem;margin-top:12px">Fuentes: saber911.com, El Universal (2026). Son rangos aproximados, no oficiales.</p>
+  </div>
+</section>
+
+<!-- ============ PENSUM ============ -->
+<section id="pensum" style="background:#fff">
+  <div class="contenedor">
+    <span class="etiqueta">Pensum · Plan de estudios</span>
+    <h2>¿Qué es el pensum y qué vas a estudiar?</h2>
+    <p class="sub">El pensum (o malla curricular) es el plan que organiza todas las materias de una carrera: qué se ve, en qué semestre, con cuántos créditos y en qué orden. Algunas materias exigen haber aprobado otras antes (prerrequisitos).</p>
+
+    <div class="grid grid-3" style="margin-bottom:22px">
+      <div class="tarjeta"><h3>📚 Semestres</h3><p>Un pregrado dura entre <b>8 y 12 semestres</b>. Lo más común son 10 semestres en ingenierías y Derecho, y 12 en Medicina (con internado al final).</p></div>
+      <div class="tarjeta"><h3>🎓 Créditos</h3><p>En Colombia, <b>1 crédito = 48 horas de trabajo</b> del estudiante por periodo (clases + trabajo independiente). Un semestre típico tiene entre 15 y 18 créditos.</p></div>
+      <div class="tarjeta"><h3>🧩 Componentes</h3><p>Fundamentación (bases científicas y generales), formación disciplinar o profesional (las materias propias de la carrera) y libre elección (electivas). Al final: prácticas o internado y trabajo de grado.</p></div>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="tarjeta pensum-ejemplo">
+        <span class="etiqueta">Ejemplo real</span>
+        <h4>Medicina — Univ. Nacional (Bogotá)</h4>
+        <p class="meta">12 semestres · 256 créditos · Acuerdo 17 de 2025</p>
+        <ul>
+          <li><b>Sem. 1:</b> Embriología, Histología I, Química básica para la salud, Introducción a la fisiología, Salud y sociedad.</li>
+          <li><b>Sem. 2:</b> Histología II, Anatomía I, Bioquímica I, Fisiología I, Medicina y sociedad.</li>
+          <li><b>Sem. 3–4:</b> Anatomía II, Genética, Biología molecular, Fisiología II, Inmunología, Patología general.</li>
+          <li><b>Sem. 5:</b> Microbiología, Parasitología, Epidemiología, Patología especial, Introducción a la medicina interna.</li>
+          <li><b>Sem. 11–12:</b> Internado rotatorio (Cirugía, Pediatría, Medicina Interna, Ginecología, Urgencias) y trabajo de grado.</li>
+        </ul>
+      </div>
+      <div class="tarjeta pensum-ejemplo">
+        <span class="etiqueta">Ejemplo real</span>
+        <h4>Ingeniería de Sistemas — Univ. Nacional</h4>
+        <p class="meta">10 semestres · 165 créditos (Bogotá) / 168 (Medellín)</p>
+        <ul>
+          <li><b>Sem. 1:</b> Fundamentos de Programación, Matemáticas Discretas, Introducción a la Ingeniería de Sistemas, Competencias Comunicativas.</li>
+          <li><b>Sem. 2:</b> Programación Orientada a Objetos, Cálculo Diferencial, Álgebra Lineal.</li>
+          <li><b>Sem. 3:</b> Estructuras de Datos, Física I, Proyecto Integrador.</li>
+          <li><b>Sem. 4–5:</b> Bases de Datos, Ingeniería de Software, Programación Web, Estadística.</li>
+          <li><b>Sem. 6–10:</b> Análisis de Datos, electivas, Práctica Profesional y Proyecto de Grado.</li>
+        </ul>
+      </div>
+      <div class="tarjeta pensum-ejemplo">
+        <span class="etiqueta">Ejemplo real</span>
+        <h4>Derecho — UNAD</h4>
+        <p class="meta">10 periodos · 169 créditos · SNIES 110569</p>
+        <ul>
+          <li><b>Periodo 1:</b> Introducción al Derecho, Historia de las Ideas Políticas, Sujetos de Derecho.</li>
+          <li><b>Periodo 2:</b> Sociología Jurídica, Derecho Constitucional General, Derechos Humanos.</li>
+          <li><b>Periodo 3–4:</b> Filosofía del Derecho, Derecho Constitucional Colombiano, Derecho Penal Básico.</li>
+          <li><b>Periodo 5–6:</b> Derecho Procesal, Derecho Administrativo, Derecho de Familia, Mecanismos Alternativos de Solución de Conflictos.</li>
+          <li><b>Periodo 7–10:</b> Consultorios Jurídicos (Laboral, Penal, Privado y Público) e Investigación Jurídica.</li>
+        </ul>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.88rem;margin-top:16px">El pensum cambia un poco entre universidades, pero la estructura es parecida. Antes de elegir, revisa la malla curricular en la página oficial de la universidad: ahí ves exactamente qué materias vas a cursar.</p>
+  </div>
+</section>
+
+<!-- ============ UNIVERSIDADES ============ -->
+<section id="universidades">
+  <div class="contenedor">
+    <span class="etiqueta">Universidades por ciudad</span>
+    <h2>¿Qué universidades hay en tu ciudad?</h2>
+    <p class="sub">Las más conocidas en cada ciudad principal de Colombia. Las públicas son gratuitas con la política de gratuidad si cumples los requisitos, y las privadas tienen becas por puntaje ICFES.</p>
+    <div class="filtros">
+      <select id="filtroCiudad" aria-label="Filtrar por ciudad">
+        <option value="todas">Todas las ciudades</option>
+      </select>
+      <input type="search" id="buscarUni" placeholder="Buscar una universidad…" aria-label="Buscar universidad">
+    </div>
+    <div class="grid grid-2" id="listaUniversidades"></div>
+    <p id="sinResultados" class="oculto" style="color:var(--muted);margin-top:14px">No encontramos universidades con ese filtro. Prueba con otra ciudad o palabra.</p>
+  </div>
+</section>
+
+<!-- ============ BECAS ============ -->
+<section id="becas" style="background:#fff">
+  <div class="contenedor">
+    <span class="etiqueta">Becas y ayudas</span>
+    <h2>El dinero no tiene que frenarte</h2>
+    <p class="sub">Estas son las ayudas vigentes hoy en Colombia. Revísalas en este orden: primero la gratuidad, luego las becas que no se devuelven y, solo al final, el crédito.</p>
+    <div class="grid grid-2">
+      <div class="tarjeta beca">
+        <span class="tag vigente">✓ Vigente</span>
+        <h3 style="margin-top:10px">Puedo Estudiar (Matrícula Cero)</h3>
+        <p><b>Cubre el 100% de la matrícula</b> de pregrado en las 67 instituciones públicas del país. <b>No pide puntaje ICFES</b> ni tiene convocatoria: solo estar matriculado en una universidad pública y estar en Sisbén IV (grupos A, B o C) o estrato 1, 2 o 3. No cubre carné, derechos de grado ni cursos intersemestrales. Ley 2307 de 2023.</p>
+      </div>
+      <div class="tarjeta beca">
+        <span class="tag vigente">✓ Vigente</span>
+        <h3 style="margin-top:10px">Subsidio Mejores Resultados Saber 11 (ICETEX)</h3>
+        <p><b>No es crédito: no se devuelve.</b> Para los 10 mejores bachilleres de cada departamento registrados en el Sisbén. Cubre hasta el 100% de la matrícula por semestre + subsidio de sostenimiento por máximo 2 años, solo en universidades estatales.</p>
+      </div>
+      <div class="tarjeta beca">
+        <span class="tag vigente">✓ Vigente</span>
+        <h3 style="margin-top:10px">SENA — formación gratuita</h3>
+        <p>Formación técnica y tecnológica <b>gratuita</b> en todo el país. No exige puntaje ICFES para la mayoría de programas. Es la ruta gratuita más accesible cuando el puntaje no alcanza, y sus créditos se pueden homologar después en universidades.</p>
+      </div>
+      <div class="tarjeta beca">
+        <span class="tag vigente">✓ Vigente</span>
+        <h3 style="margin-top:10px">Becas de privadas por puntaje ICFES</h3>
+        <p>Al menos 7 universidades privadas dan becas ligadas al Saber 11, con coberturas del <b>20% al 100%</b> de la matrícula: desde 285 puntos (Icesi, Cali) hasta más de 380 (Sergio Arboleda). <b>Bachilleres Ecopetrol:</b> exige más de 350 puntos. <b>Beca Andrés Bello:</b> reconoce a los 50 mejores del país y a los 10 mejores bachilleres de zonas rurales y urbanas.</p>
+      </div>
+      <div class="tarjeta beca">
+        <span class="tag vigente">✓ Vigente</span>
+        <h3 style="margin-top:10px">Renta Joven (Prosperidad Social)</h3>
+        <p>Apoyo de <b>sostenimiento</b> (no paga matrícula) para jóvenes de 14 a 28 años en pobreza o vulnerabilidad, matriculados en un programa técnico, tecnológico o universitario. Se combina con la gratuidad de matrícula.</p>
+      </div>
+      <div class="tarjeta beca">
+        <span class="tag vigente">✓ Vigente — es crédito, se devuelve</span>
+        <h3 style="margin-top:10px">Crédito ICETEX “Tú Eliges”</h3>
+        <p>Financia hasta el 100% de la matrícula. Tú eliges cuánto pagas mientras estudias: 25%, 30%, 40% o 60%; el resto lo pagas después de graduarte, con tasa desde IPC + 7. Requiere estar admitido en una IES con registro SNIES y un deudor solidario. Es una deuda con interés: úsalo como última opción.</p>
+      </div>
+    </div>
+    <div class="aviso" style="margin-top:22px">
+      <b>Programas que ya no existen (no te dejes engañar):</b> <b>Ser Pilo Paga</b> cerró en 2018 y <b>Generación E – Excelencia</b> no abre convocatoria nueva desde 2023 (solo renovaciones). Generación E – Equidad fue reemplazado por <b>Puedo Estudiar</b>. Si alguien te ofrece cupos de esos programas, no es real.
+    </div>
+  </div>
+</section>
+
+<!-- ============ SIMULADOR ============ -->
+<section id="simulador">
+  <div class="contenedor">
+    <span class="etiqueta">Te ayudamos</span>
+    <h2>¿Qué puedo estudiar con mi puntaje?</h2>
+    <p class="sub">Escribe tu puntaje global del ICFES (0 a 500) y la ciudad donde quieres estudiar. Te mostramos las carreras y universidades a las que podrías entrar, las que tienes cerca y qué hacer si tu carrera soñada pide más puntaje.</p>
+
+    <div class="simulador-caja">
+      <div class="form-grid">
+        <div class="campo">
+          <label for="puntaje">Tu puntaje global ICFES</label>
+          <input type="number" id="puntaje" min="0" max="500" placeholder="Ejemplo: 320" inputmode="numeric">
+          <small>De 0 a 500. Si aún no lo tienes, pon el puntaje que esperas sacar.</small>
+        </div>
+        <div class="campo">
+          <label for="ciudadSim">Ciudad donde quieres estudiar</label>
+          <select id="ciudadSim">
+            <option value="todas">Cualquier ciudad</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="sueno">Tu carrera soñada (opcional)</label>
+          <select id="sueno">
+            <option value="">No tengo una en mente</option>
+            <option>Medicina</option>
+            <option>Ingeniería de Sistemas</option>
+            <option>Ingeniería Civil</option>
+            <option>Derecho</option>
+            <option>Psicología</option>
+            <option>Administración de Empresas</option>
+            <option>Enfermería</option>
+            <option>Contaduría Pública</option>
+            <option>Arquitectura</option>
+            <option>Comunicación Social</option>
+          </select>
+          <small>Si la eliges, te decimos qué te falta para llegar a ella.</small>
+        </div>
+      </div>
+      <button class="btn" id="btnSimular" type="button">Ver mis oportunidades →</button>
+      <p id="errorSim" class="oculto" style="color:#b91c1c;margin-top:14px;font-weight:600"></p>
+      <div class="resultado" id="resultado"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MOTIVACIÓN ============ -->
+<section id="motivacion" style="background:#fff">
+  <div class="contenedor">
+    <span class="etiqueta">No te desmotives</span>
+    <h2>Si tu puntaje no alcanza para lo que sueñas, no es el final</h2>
+    <p class="sub">La mayoría de las personas se desmotivan cuando ven que su puntaje no les sirve para la carrera que quieren. Pero el puntaje es un punto de partida, no una sentencia. Esto es lo que sí puedes hacer:</p>
+    <div class="grid grid-2">
+      <div class="tarjeta"><h3>🔁 Repite el ICFES</h3><p>La prueba se puede presentar de nuevo y las universidades toman el mejor resultado que presentes. Muchos estudiantes entran a su carrera soñada en el segundo intento, ya sabiendo en qué áreas deben mejorar.</p></div>
+      <div class="tarjeta"><h3>🗺️ Mira las sedes regionales</h3><p>Los cortes en las sedes regionales de las mismas universidades públicas suelen ser más bajos que en la sede principal, y el título es exactamente el mismo.</p></div>
+      <div class="tarjeta"><h3>🎓 La gratuidad no depende del puntaje</h3><p>Puedo Estudiar cubre la matrícula en universidades públicas por tu condición socioeconómica, no por tu ICFES. Tu puntaje no decide si puedes estudiar gratis.</p></div>
+      <div class="tarjeta"><h3>🪜 Llega por etapas</h3><p>Si tu meta es Medicina y tu puntaje aún no alcanza, puedes empezar por Enfermería o una tecnología en salud en el SENA, y luego presentarte a Medicina con más preparación. Es un camino más largo, pero llega al mismo lugar.</p></div>
+      <div class="tarjeta"><h3>📈 Un puntaje de 270 ya abre puertas</h3><p>El promedio nacional es de unos 256 puntos. Con 270 ya estás por encima de la media y puedes entrar a Administración, Contaduría, Comunicación, Psicología y varias ingenierías en públicas regionales.</p></div>
+      <div class="tarjeta"><h3>💡 Tu carrera no es solo un nombre</h3><p>Si te gusta la salud, no solo existe Medicina: Enfermería, Fisioterapia, Nutrición o Tecnología en salud también salvan vidas. Si te gusta la tecnología, hay muchas ingenierías y programas técnicos con gran futuro. Explora las parecidas.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="contenedor">
+    <h3>Tu Carrera Sí</h3>
+    <p>Orientación gratuita para aspirantes a la universidad en Colombia. Los puntajes de corte son de referencia: corresponden al último admitido de la convocatoria indicada y cambian cada semestre según cupos y aspirantes. Antes de inscribirte, verifica los requisitos y fechas en el portal de admisiones de cada universidad y en icfes.gov.co.</p>
+    <p style="margin-top:14px">Fuentes consultadas: ICFES (Guía de orientación Saber 11.° 2025-2), Ministerio de Educación Nacional, sabero.co, iasimulacros.com, saber911.com, Universidad Surcolombiana (puntajes de cierre 2025-2/2026-1), Universidad del Atlántico, UNAL, UNAD, ICETEX, Prosperidad Social, SENA, El Tiempo, Caracol, El Universal.</p>
+    <p style="margin-top:14px">Hecho con 💙 para quienes sueñan con estudiar. · 2026</p>
+  </div>
+</footer>
+
+<script>
+
+/* ================= DATOS ================= */
+// Universidades por ciudad (las más conocidas; selección, no exhaustiva)
+const UNIVERSIDADES = [
+  {ciudad:"Bogotá", publicas:["Universidad Nacional (sede Bogotá)","Universidad Distrital","Universidad Pedagógica Nacional","Universidad Militar Nueva Granada","Universidad Colegio Mayor de Cundinamarca","ESAP"], privadas:["Universidad de los Andes","Pontificia Universidad Javeriana","Universidad del Rosario","Universidad Externado","Universidad de la Sabana (sede Chía)","Universidad EAN","Universidad El Bosque","Universidad de América","Universidad Central","Universidad Católica de Colombia"]},
+  {ciudad:"Medellín", publicas:["Universidad de Antioquia","Universidad Nacional (sede Medellín)","ITM","Colegio Mayor de Antioquia"], privadas:["Universidad EAFIT","Universidad Pontificia Bolivariana","Universidad de Medellín","Universidad CES","Universidad EIA","Universidad Autónoma Latinoamericana"]},
+  {ciudad:"Cali", publicas:["Universidad del Valle"], privadas:["Universidad Icesi","Pontificia Universidad Javeriana (sede Cali)","Universidad Autónoma de Occidente","Universidad de San Buenaventura","Universidad Santiago de Cali","Universidad Libre"]},
+  {ciudad:"Barranquilla", publicas:["Universidad del Atlántico"], privadas:["Universidad del Norte","Universidad Simón Bolívar","Universidad de la Costa","Universidad Autónoma del Caribe","Universidad Libre"]},
+  {ciudad:"Bucaramanga", publicas:["Universidad Industrial de Santander (UIS)"], privadas:["UNAB","UPB (seccional)","UDES","Universidad Santo Tomás","Universidad Cooperativa de Colombia"]},
+  {ciudad:"Cartagena", publicas:["Universidad de Cartagena"], privadas:["Universidad Tecnológica de Bolívar","Universidad de San Buenaventura","Universidad Libre","Universidad del Sinú"]},
+  {ciudad:"Manizales", publicas:["Universidad de Caldas","Universidad Nacional (sede Manizales)"], privadas:["Universidad de Manizales","Universidad Católica de Manizales","Universidad Autónoma de Manizales"]},
+  {ciudad:"Pereira", publicas:["Universidad Tecnológica de Pereira (UTP)"], privadas:["Universidad Católica de Pereira","Universidad Libre","Universidad Cooperativa de Colombia","Universidad Autónoma de las Américas"]},
+  {ciudad:"Ibagué", publicas:["Universidad del Tolima"], privadas:["Universidad de Ibagué","Universidad Cooperativa de Colombia","Universidad de San Buenaventura"]},
+  {ciudad:"Pasto", publicas:["Universidad de Nariño"], privadas:["Universidad Mariana","Universidad CESMAG","Universidad Cooperativa de Colombia","Universidad de San Buenaventura"]},
+  {ciudad:"Cúcuta", publicas:["Universidad Francisco de Paula Santander"], privadas:["Universidad Simón Bolívar","Universidad Libre","UDES","Universidad de Pamplona (sede)"]},
+  {ciudad:"Santa Marta", publicas:["Universidad del Magdalena"], privadas:["Universidad Sergio Arboleda","Universidad Cooperativa de Colombia","Universidad del Norte (sede)"]},
+  {ciudad:"Villavicencio", publicas:["Universidad de los Llanos"], privadas:["Universidad Cooperativa de Colombia","Universidad Santo Tomás","Universidad Antonio Nariño"]},
+  {ciudad:"Armenia", publicas:["Universidad del Quindío"], privadas:["Universidad La Gran Colombia","Universidad de San Buenaventura","Universidad Alexander von Humboldt","Universidad del Área Andina"]},
+  {ciudad:"Popayán", publicas:["Universidad del Cauca","Universidad Autónoma Indígena Intercultural"], privadas:["Fundación Universitaria de Popayán","Universidad Cooperativa de Colombia"]},
+  {ciudad:"Tunja", publicas:["Universidad Pedagógica y Tecnológica de Colombia (UPTC)"], privadas:["Universidad de Boyacá","Universidad Santo Tomás","Universidad Antonio Nariño"]},
+  {ciudad:"Neiva", publicas:["Universidad Surcolombiana"], privadas:["Universidad Cooperativa de Colombia","Universidad Antonio Nariño","Universidad de la Sabana (sede)"]}
+];
+
+// Cortes en escala GLOBAL ICFES 0-500 (último admitido de la convocatoria indicada).
+// Solo se incluyen los que las fuentes publican en esta escala. Los demás van en REVISAR.
+const CORTES = [
+  {carrera:"Medicina", universidad:"Universidad Tecnológica de Pereira (UTP)", ciudad:"Pereira", tipo:"Pública", corte:399, periodo:"2026-2", nota:"Para colegios de Risaralda. Si tu colegio es de otro departamento, el corte fue 472.", fuente:"iasimulacros.com"},
+  {carrera:"Medicina", universidad:"Universidad Tecnológica de Pereira (UTP)", ciudad:"Pereira", tipo:"Pública", corte:472, periodo:"2026-2", nota:"Para colegios fuera de Risaralda.", fuente:"iasimulacros.com"},
+  {carrera:"Medicina", universidad:"Universidad del Magdalena", ciudad:"Santa Marta", tipo:"Pública", corte:403, periodo:"2026-I", nota:"", fuente:"iasimulacros.com"},
+  {carrera:"Medicina", universidad:"Universidad del Norte", ciudad:"Barranquilla", tipo:"Privada", corte:370, periodo:"2025–2026", nota:"Rango publicado 370–400 según programa y semestre.", fuente:"sabero.co"},
+  {carrera:"Medicina", universidad:"Universidad del Atlántico", ciudad:"Barranquilla", tipo:"Pública", corte:365, periodo:"2025-1", nota:"Aproximado: último admitido por mérito en el listado oficial. La universidad separa cupos por grupo poblacional.", fuente:"uniatlantico.edu.co"},
+  {carrera:"Ingeniería de Sistemas", universidad:"Universidad Tecnológica de Pereira (UTP)", ciudad:"Pereira", tipo:"Pública", corte:318, periodo:"2026-2", nota:"Para colegios de Risaralda. Fuera de Risaralda el corte fue 354.", fuente:"iasimulacros.com"},
+  {carrera:"Ingeniería de Sistemas", universidad:"Universidad Tecnológica de Pereira (UTP)", ciudad:"Pereira", tipo:"Pública", corte:354, periodo:"2026-2", nota:"Para colegios fuera de Risaralda.", fuente:"iasimulacros.com"},
+  {carrera:"Ingeniería de Sistemas", universidad:"Universidad del Magdalena", ciudad:"Santa Marta", tipo:"Pública", corte:355, periodo:"2026-I", nota:"", fuente:"iasimulacros.com"},
+  {carrera:"Ingeniería de Sistemas", universidad:"Universidad Distrital", ciudad:"Bogotá", tipo:"Pública", corte:280, periodo:"2024–2026", nota:"Rango publicado 280–350.", fuente:"sabero.co"},
+  {carrera:"Derecho", universidad:"Universidad del Magdalena", ciudad:"Santa Marta", tipo:"Pública", corte:330, periodo:"2026-I", nota:"", fuente:"iasimulacros.com"},
+  {carrera:"Psicología", universidad:"Universidad del Magdalena", ciudad:"Santa Marta", tipo:"Pública", corte:330, periodo:"2026-I", nota:"", fuente:"iasimulacros.com"},
+  {carrera:"Administración de Empresas", universidad:"Universidad Tecnológica de Pereira (UTP)", ciudad:"Pereira", tipo:"Pública", corte:262, periodo:"2026-2", nota:"Jornada nocturna, colegios de Risaralda.", fuente:"iasimulacros.com"},
+  {carrera:"Administración de Empresas", universidad:"Universidad del Norte", ciudad:"Barranquilla", tipo:"Privada", corte:320, periodo:"2025–2026", nota:"Rango publicado 320–350.", fuente:"sabero.co"},
+  {carrera:"Enfermería", universidad:"Universidad del Magdalena", ciudad:"Santa Marta", tipo:"Pública", corte:325, periodo:"2026-I", nota:"", fuente:"iasimulacros.com"},
+  {carrera:"Enfermería", universidad:"Universidad Distrital", ciudad:"Bogotá", tipo:"Pública", corte:300, periodo:"2024–2026", nota:"Rango publicado 300–350.", fuente:"sabero.co"},
+  {carrera:"Ingeniería Civil", universidad:"Universidad del Magdalena", ciudad:"Santa Marta", tipo:"Pública", corte:335, periodo:"2026-I", nota:"", fuente:"iasimulacros.com"},
+  {carrera:"Ingeniería Civil", universidad:"Universidad Tecnológica de Pereira (UTP)", ciudad:"Pereira", tipo:"Pública", corte:287, periodo:"2026-2", nota:"Para colegios de Risaralda.", fuente:"iasimulacros.com"},
+  {carrera:"Contaduría Pública", universidad:"Universidad del Magdalena", ciudad:"Santa Marta", tipo:"Pública", corte:301, periodo:"2026-I", nota:"", fuente:"iasimulacros.com"}
+];
+
+// Universidades que NO admiten por puntaje global: ponderado por áreas (0-100) o examen propio.
+// Se muestran como "también revisa" sin comparar tu puntaje global con su corte.
+const REVISAR = [
+  {carrera:"Medicina", universidad:"Universidad Industrial de Santander (UIS)", ciudad:"Bucaramanga", mecanismo:"Ponderado por áreas (0–100)", corte:"90,4", periodo:"2026-1", nota:"La UIS exige mínimo 31/100 en cada área para participar."},
+  {carrera:"Medicina", universidad:"Universidad del Valle", ciudad:"Cali", mecanismo:"Ponderado por áreas (0–100)", corte:"92,2", periodo:"2025-2", nota:"Univalle exige mínimo 190/500 en el global para participar."},
+  {carrera:"Medicina", universidad:"Universidad de Cartagena", ciudad:"Cartagena", mecanismo:"Ponderado por áreas (0–100)", corte:"84 – 89,2", periodo:"2025–2026", nota:""},
+  {carrera:"Medicina", universidad:"Universidad Pedagógica y Tecnológica de Colombia (UPTC)", ciudad:"Tunja", mecanismo:"Ponderado por áreas (0–100)", corte:"84,5 – 90,3", periodo:"2026", nota:""},
+  {carrera:"Medicina", universidad:"Universidad Surcolombiana", ciudad:"Neiva", mecanismo:"Ponderado por áreas (0–100)", corte:"89,55", periodo:"2026-1", nota:""},
+  {carrera:"Medicina", universidad:"Universidad Nacional (sede Bogotá)", ciudad:"Bogotá", mecanismo:"Examen propio (aprox. 500–900)", corte:"713 – 718", periodo:"2025", nota:"El Saber 11 solo es requisito de inscripción; la admisión la decide su examen."},
+  {carrera:"Medicina", universidad:"Universidad de Antioquia", ciudad:"Medellín", mecanismo:"Examen propio (0–100)", corte:"85 – 89", periodo:"2025-1", nota:"No exige puntaje mínimo del Saber 11."},
+  {carrera:"Ingeniería de Sistemas", universidad:"Universidad del Valle", ciudad:"Cali", mecanismo:"Ponderado por áreas (0–100)", corte:"76,5", periodo:"2025-2", nota:""},
+  {carrera:"Ingeniería de Sistemas", universidad:"Universidad Industrial de Santander (UIS)", ciudad:"Bucaramanga", mecanismo:"Ponderado por áreas (0–100)", corte:"65,9 – 78,3", periodo:"2021–2026", nota:"Rango histórico."},
+  {carrera:"Ingeniería de Sistemas", universidad:"Universidad de Cartagena", ciudad:"Cartagena", mecanismo:"Ponderado por áreas (0–100)", corte:"70,4 diurna / 64,8 nocturna", periodo:"2026-2", nota:""},
+  {carrera:"Ingeniería de Sistemas", universidad:"Universidad Nacional (sede Bogotá)", ciudad:"Bogotá", mecanismo:"Examen propio (aprox. 500–900)", corte:"667 – 668", periodo:"2025", nota:""},
+  {carrera:"Ingeniería de Sistemas", universidad:"Universidad de Antioquia", ciudad:"Medellín", mecanismo:"Examen propio (0–100)", corte:"~79", periodo:"2025-1", nota:""},
+  {carrera:"Derecho", universidad:"Universidad Surcolombiana", ciudad:"Neiva", mecanismo:"Ponderado por áreas (0–100)", corte:"71,4", periodo:"2026-1", nota:""},
+  {carrera:"Derecho", universidad:"Universidad Nacional (sede Bogotá)", ciudad:"Bogotá", mecanismo:"Examen propio (aprox. 500–900)", corte:"608 – 615", periodo:"2025", nota:""},
+  {carrera:"Psicología", universidad:"Universidad Surcolombiana", ciudad:"Neiva", mecanismo:"Ponderado por áreas (0–100)", corte:"67,4", periodo:"2026-1", nota:""},
+  {carrera:"Psicología", universidad:"Universidad Nacional (sede Bogotá)", ciudad:"Bogotá", mecanismo:"Examen propio (aprox. 500–900)", corte:"609", periodo:"2025", nota:""},
+  {carrera:"Administración de Empresas", universidad:"Universidad Surcolombiana", ciudad:"Neiva", mecanismo:"Ponderado por áreas (0–100)", corte:"62,12", periodo:"2026-1", nota:"Jornada diurna."},
+  {carrera:"Administración de Empresas", universidad:"Universidad Nacional (sede Bogotá)", ciudad:"Bogotá", mecanismo:"Examen propio (aprox. 500–900)", corte:"560 – 592", periodo:"2025", nota:""},
+  {carrera:"Enfermería", universidad:"Universidad Surcolombiana", ciudad:"Neiva", mecanismo:"Ponderado por áreas (0–100)", corte:"75,76", periodo:"2026-1", nota:""},
+  {carrera:"Ingeniería Civil", universidad:"Universidad Surcolombiana", ciudad:"Neiva", mecanismo:"Ponderado por áreas (0–100)", corte:"71,5", periodo:"2026-1", nota:""},
+  {carrera:"Ingeniería Civil", universidad:"Universidad Nacional (sede Bogotá)", ciudad:"Bogotá", mecanismo:"Examen propio (aprox. 500–900)", corte:"579", periodo:"2025", nota:""},
+  {carrera:"Contaduría Pública", universidad:"Universidad Surcolombiana", ciudad:"Neiva", mecanismo:"Ponderado por áreas (0–100)", corte:"64,76", periodo:"2026-1", nota:"Jornada diurna."},
+  {carrera:"Arquitectura", universidad:"Universidad Nacional (sede Bogotá)", ciudad:"Bogotá", mecanismo:"Examen propio (aprox. 500–900)", corte:"606 – 616", periodo:"2025", nota:""},
+  {carrera:"Comunicación Social", universidad:"Universidad de Cartagena", ciudad:"Cartagena", mecanismo:"Ponderado por áreas (0–100)", corte:"40,2", periodo:"2026-2", nota:""},
+  {carrera:"Comunicación Social", universidad:"Universidad Surcolombiana", ciudad:"Neiva", mecanismo:"Ponderado por áreas (0–100)", corte:"59,0", periodo:"2026-1", nota:""}
+];
+
+// Carreras parecidas, para ofrecer alternativas cuando el sueño pide más puntaje
+const PARECIDAS = {
+  "Medicina":["Enfermería","Psicología"],
+  "Ingeniería de Sistemas":["Ingeniería Civil","Administración de Empresas"],
+  "Ingeniería Civil":["Ingeniería de Sistemas","Arquitectura"],
+  "Derecho":["Comunicación Social","Psicología"],
+  "Psicología":["Enfermería","Comunicación Social"],
+  "Administración de Empresas":["Contaduría Pública","Ingeniería de Sistemas"],
+  "Enfermería":["Medicina","Psicología"],
+  "Contaduría Pública":["Administración de Empresas","Derecho"],
+  "Arquitectura":["Ingeniería Civil","Ingeniería de Sistemas"],
+  "Comunicación Social":["Derecho","Psicología"]
+};
+
+const RANGOS = {
+  "Medicina":"390 – 469","Ingeniería de Sistemas":"371 – 422","Ingeniería Civil":"370 – 455",
+  "Derecho":"347 – 448","Psicología":"320 – 380","Administración de Empresas":"331 – 420",
+  "Enfermería":"331 – 425","Contaduría Pública":"302 – 378","Arquitectura":"~330","Comunicación Social":"320 – 385"
+};
+
+/* ================= UNIVERSIDADES POR CIUDAD ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function poblarCiudades(){
+  const ciudades = UNIVERSIDADES.map(u => u.ciudad);
+  ["filtroCiudad","ciudadSim"].forEach(id => {
+    const sel = $(id);
+    ciudades.forEach(c => {
+      const op = document.createElement("option");
+      op.value = c; op.textContent = c;
+      sel.appendChild(op);
+    });
+  });
+}
+
+function pintarUniversidades(){
+  const ciudad = $("filtroCiudad").value;
+  const q = $("buscarUni").value.trim().toLowerCase();
+  const lista = $("listaUniversidades");
+  lista.innerHTML = "";
+  let visibles = 0;
+  UNIVERSIDADES.forEach(u => {
+    if (ciudad !== "todas" && u.ciudad !== ciudad) return;
+    const pub = u.publicas.filter(n => !q || n.toLowerCase().includes(q));
+    const priv = u.privadas.filter(n => !q || n.toLowerCase().includes(q));
+    if (q && pub.length === 0 && priv.length === 0) return;
+    visibles++;
+    const div = document.createElement("div");
+    div.className = "ciudad-bloque";
+    div.innerHTML =
+      "<h3>📍 " + esc(u.ciudad) + "</h3>" +
+      (pub.length ? "<h4>Públicas</h4><ul>" + pub.map(n => "<li>" + esc(n) + '<span class="pill pub">Pública</span></li>').join("") + "</ul>" : "") +
+      (priv.length ? "<h4>Privadas</h4><ul>" + priv.map(n => "<li>" + esc(n) + '<span class="pill priv">Privada</span></li>').join("") + "</ul>" : "");
+    lista.appendChild(div);
+  });
+  $("sinResultados").classList.toggle("oculto", visibles > 0);
+}
+
+/* ================= SIMULADOR ================= */
+function bandaPuntaje(p){
+  if (p < 250) return {texto:"por debajo de la media nacional", clase:"bajo"};
+  if (p < 300) return {texto:"alrededor de la media nacional", clase:"medio"};
+  if (p < 350) return {texto:"por encima de la media nacional", clase:"medio"};
+  if (p < 400) return {texto:"muy por encima de la media nacional", clase:"bueno"};
+  return {texto:"alto / excelente", clase:"bueno"};
+}
+
+function tarjetaOpcion(o, nivel, icono){
+  return '<div class="opcion"><div class="icono">' + icono + '</div><div><h4>' + esc(o.carrera) + ' <span class="nivel ' + nivel.clase + '">' + nivel.texto + '</span></h4>' +
+    '<p><b>' + esc(o.universidad) + '</b> · ' + esc(o.ciudad) + ' · ' + esc(o.tipo || o.mecanismo) + '</p>' +
+    (o.nota ? '<p>' + esc(o.nota) + '</p>' : '') +
+    (o.fuente ? '<p style="font-size:.82rem;color:var(--muted)">Corte ' + esc(o.periodo) + ' · Fuente: ' + esc(o.fuente) + '</p>' : '<p style="font-size:.82rem;color:var(--muted)">Corte ' + esc(o.periodo) + '</p>') +
+    '</div><div class="corte"><b>' + esc(String(o.corte)) + '</b><span>puntaje de corte</span></div></div>';
+}
+
+function simular(){
+  const err = $("errorSim");
+  const res = $("resultado");
+  err.classList.add("oculto");
+  res.innerHTML = "";
+  const puntaje = parseInt($("puntaje").value, 10);
+  if (isNaN(puntaje) || puntaje < 0 || puntaje > 500){
+    err.textContent = "Escribe tu puntaje global del ICFES, un número entre 0 y 500.";
+    err.classList.remove("oculto");
+    return;
+  }
+  const ciudad = $("ciudadSim").value;
+  const sueno = $("sueno").value;
+  const banda = bandaPuntaje(puntaje);
+  const enCiudad = o => ciudad === "todas" || o.ciudad === ciudad;
+
+  const directas = CORTES.filter(o => enCiudad(o) && puntaje >= o.corte)
+    .sort((a,b) => b.corte - a.corte);
+  const cerca = CORTES.filter(o => enCiudad(o) && puntaje < o.corte && puntaje >= o.corte - 40)
+    .sort((a,b) => a.corte - b.corte);
+  const revisar = REVISAR.filter(o => enCiudad(o) && (!sueno || o.carrera === sueno));
+
+  let html = "";
+
+  // Veredicto de la carrera soñada
+  if (sueno){
+    const deSueno = CORTES.filter(o => o.carrera === sueno && enCiudad(o));
+    const deSuenoRev = REVISAR.filter(o => o.carrera === sueno && enCiudad(o));
+    const mejor = deSueno.length ? Math.min(...deSueno.map(o => o.corte)) : null;
+    const mejorEntry = mejor !== null ? deSueno.find(o => o.corte === mejor) : null;
+    const notaMejor = mejorEntry && mejorEntry.nota ? " " + mejorEntry.nota : "";
+    if (mejor !== null && puntaje >= mejor){
+      html += '<div class="veredicto bueno"><h3>🎉 ¡Tu carrera soñada está al alcance!</h3><p>Con <b>' + puntaje + ' puntos</b>, tu puntaje ya supera el corte de referencia más bajo publicado para <b>' + esc(sueno) + '</b>' + (ciudad !== "todas" ? ' en ' + esc(ciudad) : '') + ' (' + mejor + ' puntos).' + esc(notaMejor) + ' Revisa las fechas de inscripción y preséntate: tienes una oportunidad real.</p></div>';
+    } else if (mejor !== null){
+      const falta = mejor - puntaje;
+      html += '<div class="veredicto medio"><h3>💪 ' + esc(sueno) + ' pide ' + mejor + ' puntos y tú tienes ' + puntaje + '</h3><p>Te faltan <b>' + falta + ' puntos</b> para el corte de referencia más bajo.' + esc(notaMejor) + ' Eso no significa que no puedas: el corte cambia cada semestre, puedes repetir el ICFES y hay rutas por etapas. Abajo tienes las oportunidades que sí tienes hoy y qué hacer para llegar a tu meta.</p></div>';
+    } else {
+      html += '<div class="veredicto medio"><h3>🔎 ' + esc(sueno) + ' en ' + (ciudad === "todas" ? 'el país' : esc(ciudad)) + '</h3><p>No encontramos un corte publicado en escala global 0–500 para esa carrera en esa ciudad (muchas universidades admiten por ponderado o examen propio). Abajo te mostramos cómo te admiten en cada universidad y el rango referencial nacional: <b>' + esc(RANGOS[sueno] || "") + '</b>.</p></div>';
+    }
+    if (deSuenoRev.length === 0 && deSueno.length === 0 && ciudad !== "todas"){
+      html += '<p style="color:var(--muted)">Prueba con “Cualquier ciudad” para ver todas las opciones del país para ' + esc(sueno) + '.</p>';
+    }
+  } else {
+    html += '<div class="veredicto ' + banda.clase + '"><h3>Tu puntaje: ' + puntaje + ' puntos — ' + banda.texto + '</h3><p>El promedio nacional es de unos 256 puntos. Esto es lo que puedes estudiar con ese puntaje' + (ciudad !== "todas" ? ' en ' + esc(ciudad) : ' en Colombia') + '.</p></div>';
+  }
+
+  // Oportunidades directas
+  if (directas.length){
+    html += '<div class="grupo-resultados"><h3>✅ Oportunidades directas — tu puntaje ya alcanza</h3>';
+    directas.forEach(o => {
+      const margen = puntaje - o.corte;
+      const nivel = margen >= 20 ? {clase:"seguro", texto:"Alcance seguro"} : {clase:"posible", texto:"Alcance posible"};
+      html += tarjetaOpcion(o, nivel, "🎓");
+    });
+    html += '</div>';
+  }
+
+  // Cerca
+  if (cerca.length){
+    html += '<div class="grupo-resultados"><h3>🎯 Cerca de lograrlo — a menos de 40 puntos</h3><p style="color:var(--muted);font-size:.93rem;margin-bottom:12px">El corte cambia cada semestre: si te presentas, puedes entrar. Y si repites el ICFES, lo más probable es que lo superes.</p>';
+    cerca.forEach(o => {
+      html += tarjetaOpcion(o, {clase:"cerca", texto:"Te faltan " + (o.corte - puntaje) + " puntos"}, "📌");
+    });
+    html += '</div>';
+  }
+
+  if (!directas.length && !cerca.length){
+    html += '<div class="veredicto bajo"><h3>Con ' + puntaje + ' puntos no encontramos cortes publicados que alcances' + (ciudad !== "todas" ? ' en ' + esc(ciudad) : '') + '</h3><p>Pero eso no significa que no puedas estudiar. Mira las opciones de abajo: el SENA es gratis, la gratuidad no depende del puntaje y puedes repetir el ICFES para subirlo.</p></div>';
+  }
+
+  // También revisa (ponderado / examen propio)
+  if (revisar.length){
+    html += '<div class="grupo-resultados"><h3>🔍 También revisa en ' + (ciudad === "todas" ? 'tu ciudad' : esc(ciudad)) + '</h3><p style="color:var(--muted);font-size:.93rem;margin-bottom:12px">Estas universidades no admiten por el puntaje global 0–500, así que tu puntaje no se compara directo con su corte. Te mostramos su mecanismo y su corte en su propia escala para que lo consultes en su portal de admisiones.</p>';
+    revisar.forEach(o => {
+      html += '<div class="opcion"><div class="icono">🏛️</div><div><h4>' + esc(o.carrera) + '</h4>' +
+        '<p><b>' + esc(o.universidad) + '</b> · ' + esc(o.ciudad) + ' · ' + esc(o.mecanismo) + '</p>' +
+        (o.nota ? '<p>' + esc(o.nota) + '</p>' : '') +
+        '<p style="font-size:.82rem;color:var(--muted)">Corte ' + esc(o.periodo) + '</p></div>' +
+        '<div class="corte"><b>' + esc(o.corte) + '</b><span>corte en su escala</span></div></div>';
+    });
+    html += '</div>';
+  }
+
+  // Alternativas parecidas
+  if (sueno && PARECIDAS[sueno]){
+    const alts = CORTES.filter(o => PARECIDAS[sueno].includes(o.carrera) && enCiudad(o) && puntaje >= o.corte);
+    if (alts.length){
+      html += '<div class="grupo-resultados"><h3>💡 Carreras parecidas que sí alcanzas hoy</h3><p style="color:var(--muted);font-size:.93rem;margin-bottom:12px">Si te gusta ' + esc(sueno) + ', estas carreras van por el mismo camino y ya las puedes estudiar mientras preparas tu meta.</p>';
+      alts.forEach(o => { html += tarjetaOpcion(o, {clase:"seguro", texto:"Alcance seguro"}, "🌱"); });
+      html += '</div>';
+    }
+  }
+
+  // Motivación y recomendaciones
+  const consejos = [];
+  if (puntaje < 250){
+    consejos.push("Tu puntaje está por debajo de la media, pero tienes puertas abiertas: el SENA es gratis y no exige puntaje ICFES, y hay licenciaturas en universidades regionales desde unos 242 puntos.");
+  } else if (puntaje < 300){
+    consejos.push("Ya estás alrededor de la media nacional. Con este puntaje puedes entrar a Administración, Contaduría, Comunicación, Psicología y varias ingenierías en públicas regionales.");
+  }
+  consejos.push("Repite el ICFES si tu carrera soñada pide más: las universidades toman tu mejor resultado.");
+  consejos.push("Revisa si te cubre Puedo Estudiar: la gratuidad en universidades públicas no depende de tu puntaje, sino de tu Sisbén o estrato.");
+  consejos.push("Mira las sedes regionales: los cortes suelen ser más bajos que en la sede principal y el título es el mismo.");
+  if (puntaje >= 285) consejos.push("Con 285 puntos o más ya puedes aspirar a becas en universidades privadas (por ejemplo, Icesi desde 285). Con más de 350, a Bachilleres Ecopetrol.");
+  if (sueno === "Medicina") consejos.push("Ruta por etapas para Medicina: empieza por Enfermería o una tecnología en salud en el SENA y luego preséntate a Medicina con más preparación.");
+  html += '<div class="motivacion"><p class="frase">“Tu puntaje es un punto de partida, no una sentencia.”</p><h3>Tu plan desde hoy</h3><ul>' +
+    consejos.map(c => "<li>" + esc(c) + "</li>").join("") +
+    '</ul></div>';
+
+  html += '<p style="color:var(--muted);font-size:.85rem;margin-top:16px">Recuerda: los cortes son de referencia y cambian cada semestre. Verifica requisitos, fechas y costos en el portal de admisiones de cada universidad.</p>';
+
+  res.innerHTML = html;
+  res.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+$("btnSimular").addEventListener("click", simular);
+$("puntaje").addEventListener("keydown", e => { if (e.key === "Enter") simular(); });
+$("filtroCiudad").addEventListener("change", pintarUniversidades);
+$("buscarUni").addEventListener("input", pintarUniversidades);
+
+poblarCiudades();
+pintarUniversidades();
+</script>
+</body>
+</html>

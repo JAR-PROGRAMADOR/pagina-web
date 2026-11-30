@@ -7,13 +7,13 @@ import { PENSUM_EJEMPLOS } from "../data/pensum";
     <h2>¿Qué es el pensum y qué vas a estudiar?</h2>
     <p class="sub">El pensum (o malla curricular) es el plan que organiza todas las materias de una carrera: qué se ve, en qué semestre, con cuántos créditos y en qué orden. Algunas materias exigen haber aprobado otras antes (prerrequisitos).</p>
 
-    <div class="grid grid-3 separacion">
+    <div class="grid grid-3 conceptos separacion">
       <div class="tarjeta"><h3>Semestres</h3><p>Un pregrado dura entre <b>8 y 12 semestres</b>. Lo más común son 10 semestres en ingenierías y Derecho, y 12 en Medicina (con internado al final).</p></div>
       <div class="tarjeta"><h3>Créditos</h3><p>En Colombia, <b>1 crédito = 48 horas de trabajo</b> del estudiante por periodo (clases + trabajo independiente). Un semestre típico tiene entre 15 y 18 créditos.</p></div>
       <div class="tarjeta"><h3>Componentes</h3><p>Fundamentación (bases científicas y generales), formación disciplinar o profesional (las materias propias de la carrera) y libre elección (electivas). Al final: prácticas o internado y trabajo de grado.</p></div>
     </div>
 
-    <div class="grid grid-3">
+    <div class="grid grid-3 ejemplos">
       {PENSUM_EJEMPLOS.map((p) => (
         <div class="tarjeta pensum-ejemplo">
           <span class="etiqueta">Ejemplo real</span>

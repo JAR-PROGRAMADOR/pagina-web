@@ -1,53 +1,30 @@
-<section id="pensum" style="background:#fff">
+---
+import { PENSUM_EJEMPLOS } from "../data/pensum";
+---
+<section id="pensum" class="blanca">
   <div class="contenedor">
     <span class="etiqueta">Pensum · Plan de estudios</span>
     <h2>¿Qué es el pensum y qué vas a estudiar?</h2>
     <p class="sub">El pensum (o malla curricular) es el plan que organiza todas las materias de una carrera: qué se ve, en qué semestre, con cuántos créditos y en qué orden. Algunas materias exigen haber aprobado otras antes (prerrequisitos).</p>
 
-    <div class="grid grid-3" style="margin-bottom:22px">
-      <div class="tarjeta"><h3>📚 Semestres</h3><p>Un pregrado dura entre <b>8 y 12 semestres</b>. Lo más común son 10 semestres en ingenierías y Derecho, y 12 en Medicina (con internado al final).</p></div>
-      <div class="tarjeta"><h3>🎓 Créditos</h3><p>En Colombia, <b>1 crédito = 48 horas de trabajo</b> del estudiante por periodo (clases + trabajo independiente). Un semestre típico tiene entre 15 y 18 créditos.</p></div>
-      <div class="tarjeta"><h3>🧩 Componentes</h3><p>Fundamentación (bases científicas y generales), formación disciplinar o profesional (las materias propias de la carrera) y libre elección (electivas). Al final: prácticas o internado y trabajo de grado.</p></div>
+    <div class="grid grid-3 separacion">
+      <div class="tarjeta"><h3>Semestres</h3><p>Un pregrado dura entre <b>8 y 12 semestres</b>. Lo más común son 10 semestres en ingenierías y Derecho, y 12 en Medicina (con internado al final).</p></div>
+      <div class="tarjeta"><h3>Créditos</h3><p>En Colombia, <b>1 crédito = 48 horas de trabajo</b> del estudiante por periodo (clases + trabajo independiente). Un semestre típico tiene entre 15 y 18 créditos.</p></div>
+      <div class="tarjeta"><h3>Componentes</h3><p>Fundamentación (bases científicas y generales), formación disciplinar o profesional (las materias propias de la carrera) y libre elección (electivas). Al final: prácticas o internado y trabajo de grado.</p></div>
     </div>
 
     <div class="grid grid-3">
-      <div class="tarjeta pensum-ejemplo">
-        <span class="etiqueta">Ejemplo real</span>
-        <h4>Medicina — Univ. Nacional (Bogotá)</h4>
-        <p class="meta">12 semestres · 256 créditos · Acuerdo 17 de 2025</p>
-        <ul>
-          <li><b>Sem. 1:</b> Embriología, Histología I, Química básica para la salud, Introducción a la fisiología, Salud y sociedad.</li>
-          <li><b>Sem. 2:</b> Histología II, Anatomía I, Bioquímica I, Fisiología I, Medicina y sociedad.</li>
-          <li><b>Sem. 3–4:</b> Anatomía II, Genética, Biología molecular, Fisiología II, Inmunología, Patología general.</li>
-          <li><b>Sem. 5:</b> Microbiología, Parasitología, Epidemiología, Patología especial, Introducción a la medicina interna.</li>
-          <li><b>Sem. 11–12:</b> Internado rotatorio (Cirugía, Pediatría, Medicina Interna, Ginecología, Urgencias) y trabajo de grado.</li>
-        </ul>
-      </div>
-      <div class="tarjeta pensum-ejemplo">
-        <span class="etiqueta">Ejemplo real</span>
-        <h4>Ingeniería de Sistemas — Univ. Nacional</h4>
-        <p class="meta">10 semestres · 165 créditos (Bogotá) / 168 (Medellín)</p>
-        <ul>
-          <li><b>Sem. 1:</b> Fundamentos de Programación, Matemáticas Discretas, Introducción a la Ingeniería de Sistemas, Competencias Comunicativas.</li>
-          <li><b>Sem. 2:</b> Programación Orientada a Objetos, Cálculo Diferencial, Álgebra Lineal.</li>
-          <li><b>Sem. 3:</b> Estructuras de Datos, Física I, Proyecto Integrador.</li>
-          <li><b>Sem. 4–5:</b> Bases de Datos, Ingeniería de Software, Programación Web, Estadística.</li>
-          <li><b>Sem. 6–10:</b> Análisis de Datos, electivas, Práctica Profesional y Proyecto de Grado.</li>
-        </ul>
-      </div>
-      <div class="tarjeta pensum-ejemplo">
-        <span class="etiqueta">Ejemplo real</span>
-        <h4>Derecho — UNAD</h4>
-        <p class="meta">10 periodos · 169 créditos · SNIES 110569</p>
-        <ul>
-          <li><b>Periodo 1:</b> Introducción al Derecho, Historia de las Ideas Políticas, Sujetos de Derecho.</li>
-          <li><b>Periodo 2:</b> Sociología Jurídica, Derecho Constitucional General, Derechos Humanos.</li>
-          <li><b>Periodo 3–4:</b> Filosofía del Derecho, Derecho Constitucional Colombiano, Derecho Penal Básico.</li>
-          <li><b>Periodo 5–6:</b> Derecho Procesal, Derecho Administrativo, Derecho de Familia, Mecanismos Alternativos de Solución de Conflictos.</li>
-          <li><b>Periodo 7–10:</b> Consultorios Jurídicos (Laboral, Penal, Privado y Público) e Investigación Jurídica.</li>
-        </ul>
-      </div>
+      {PENSUM_EJEMPLOS.map((p) => (
+        <div class="tarjeta pensum-ejemplo">
+          <span class="etiqueta">Ejemplo real</span>
+          <h4>{p.carrera} — {p.universidad}</h4>
+          <p class="meta">{p.meta}</p>
+          <ul>
+            {p.periodos.map((s) => <li><b>{s.titulo}:</b> {s.materias}</li>)}
+          </ul>
+        </div>
+      ))}
     </div>
-    <p style="color:var(--muted);font-size:.88rem;margin-top:16px">El pensum cambia un poco entre universidades, pero la estructura es parecida. Antes de elegir, revisa la malla curricular en la página oficial de la universidad: ahí ves exactamente qué materias vas a cursar.</p>
+    <p class="nota-pie">El pensum cambia un poco entre universidades, pero la estructura es parecida. Antes de elegir, revisa la malla curricular en la página oficial de la universidad: ahí ves exactamente qué materias vas a cursar.</p>
   </div>
 </section>

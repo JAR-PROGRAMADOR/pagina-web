@@ -16,8 +16,8 @@ for (const c of CARRERAS_CATALOGO) {
     <h2>Todas las carreras de Colombia</h2>
     <p class="sub">Las {CARRERAS_CATALOGO.length} carreras de pregrado que se ofrecen en el país, por área. El puntaje es el rango referencial nacional en escala global 0–500: si dice "sin dato publicado", la carrera existe pero no hay un rango nacional publicado para ella; consulta el portal de admisiones de la universidad.</p>
     {[...porArea.entries()].map(([area, carreras]) => (
-      <div style="margin-bottom:28px">
-        <h3 style="margin-bottom:10px">{area}</h3>
+      <div class="grupo-carreras">
+        <h3>{area}</h3>
         <table class="tabla">
           <thead>
             <tr><th>Carrera</th><th>Rango referencial (0–500)</th></tr>
@@ -33,6 +33,6 @@ for (const c of CARRERAS_CATALOGO) {
         </table>
       </div>
     ))}
-    <p style="color:var(--muted);font-size:.9rem">¿Quieres saber si tu puntaje alcanza para una de estas carreras? Ve a <a href="/simulador"><b>Te ayudamos</b></a> y elige tu carrera soñada en el simulador.</p>
+    <p class="nota-pie">¿Quieres saber si tu puntaje alcanza para una de estas carreras? Ve a <a href="/simulador"><b>Te ayudamos</b></a> y elige tu carrera soñada en el simulador.</p>
   </div>
 </section>

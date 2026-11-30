@@ -28,3 +28,15 @@ boton.addEventListener("click", ejecutar);
 puntajeInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") ejecutar();
 });
+
+// Cada opción tiene un botón "Ver pensum" que despliega el pensum de esa
+// carrera justo debajo, sin salir de los resultados.
+resultado.addEventListener("click", (e) => {
+  const btn = (e.target as HTMLElement).closest("[data-pensum]") as HTMLButtonElement | null;
+  if (!btn) return;
+  const opcion = btn.closest(".opcion");
+  const panel = opcion?.nextElementSibling as HTMLElement | null;
+  if (!panel || !panel.classList.contains("pensum-panel")) return;
+  const abierto = panel.classList.toggle("oculto") === false;
+  btn.textContent = abierto ? "Ocultar pensum" : "Ver pensum";
+});

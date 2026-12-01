@@ -2,7 +2,7 @@
 // lógica de src/lib/universidades.ts. No contiene lógica de filtrado.
 import { aplicarFiltroUniversidades } from "../lib/universidades";
 
-const filtro = document.getElementById("filtroCiudad") as HTMLSelectElement;
+const filtro = document.getElementById("filtroCiudad") as HTMLInputElement;
 const buscar = document.getElementById("buscarUni") as HTMLInputElement;
 const lista = document.getElementById("listaUniversidades") as HTMLElement;
 const sinResultados = document.getElementById("sinResultados") as HTMLElement;
@@ -11,7 +11,8 @@ function actualizar() {
   aplicarFiltroUniversidades(lista, sinResultados, filtro.value, buscar.value);
 }
 
-filtro.addEventListener("change", actualizar);
+// La ciudad se busca escribiendo: el filtro se estrecha mientras se escribe.
+filtro.addEventListener("input", actualizar);
 buscar.addEventListener("input", actualizar);
 
 // Cada universidad tiene un botón "Ver info" que despliega su ficha con

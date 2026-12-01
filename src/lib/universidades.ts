@@ -9,10 +9,16 @@ export function aplicarFiltroUniversidades(
   consulta: string,
 ): number {
   const q = consulta.trim().toLowerCase();
+  // La ciudad se busca por texto: vacía (o "todas") muestra todo; si no,
+  // el bloque coincide cuando su ciudad contiene lo escrito.
+  const qc = ciudad.trim().toLowerCase();
   let bloquesVisibles = 0;
 
   lista.querySelectorAll<HTMLElement>(".ciudad-bloque").forEach((bloque) => {
-    const enCiudad = ciudad === "todas" || bloque.dataset.ciudad === ciudad;
+    const enCiudad =
+      qc === "" ||
+      qc === "todas" ||
+      (bloque.dataset.ciudad ?? "").toLowerCase().includes(qc);
 
     let visiblesEnBloque = 0;
     bloque.querySelectorAll<HTMLLIElement>("li").forEach((li) => {

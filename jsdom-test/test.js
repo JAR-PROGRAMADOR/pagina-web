@@ -38,6 +38,24 @@ function fireChange(win, el, value) {
   el.value = value;
   el.dispatchEvent(new win.Event("change", { bubbles: true }));
 }
+function enviarForm(win, form) {
+  form.dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
+}
+function esperar(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+// Checks asíncronos (p. ej. envíos con fetch simulado): se registran
+// aquí y el resumen final espera a que todos terminen.
+const pendientes = [];
+function asyncTest(fn) {
+  pendientes.push(
+    fn().catch((err) => {
+      total++;
+      fallos++;
+      console.log("FALLO  test asíncrono: " + (err && err.stack ? err.stack : String(err)));
+    }),
+  );
+}
 
 // Carga una página del build y ejecuta sus scripts de cliente.
 // `opciones.hoy` ("YYYY-MM-DD") fija la fecha que ve el cliente (para
@@ -52,6 +70,9 @@ function loadPage(rel, opciones) {
     beforeParse(window) {
       const semillas = (opciones && opciones.storage) || {};
       for (const [k, v] of Object.entries(semillas)) window.localStorage.setItem(k, v);
+      // jsdom no trae fetch: los tests que simulan envíos lo inyectan
+      // con `opciones.fetch` (nunca se llama al Worker real).
+      if (opciones && opciones.fetch) window.fetch = opciones.fetch;
     },
   });
   const win = dom.window;
@@ -845,6 +866,307 @@ function calcularGlobal(win, doc, areas) {
   check("alertas-dom: 5 dic — Abiertas ahora (2)", text(doc.querySelector("#alertas")).includes("Abiertas ahora (2)"));
 }
 
+// ---------- Alertas por correo: endpoint calendario.json ----------
+{
+  const rutaJson = path.join(DIST, "calendario.json");
+  check("correo-json: dist/calendario.json existe", fs.existsSync(rutaJson));
+  let datos = null;
+  try {
+    datos = JSON.parse(fs.readFileSync(rutaJson, "utf8"));
+  } catch (e) {
+    datos = null;
+  }
+  check("correo-json: JSON válido con 21 entradas", Array.isArray(datos) && datos.length === 21, datos ? String(datos.length) : "inválido");
+  if (Array.isArray(datos)) {
+    check(
+      "correo-json: cada entrada con universidad, periodo, apertura, cierre, url y verificacion",
+      datos.every(
+        (e) =>
+          typeof e.universidad === "string" &&
+          typeof e.periodo === "string" &&
+          (typeof e.apertura === "string" || e.apertura === null) &&
+          typeof e.cierre === "string" &&
+          typeof e.url === "string" &&
+          ["oficial", "prensa", "redes"].includes(e.verificacion),
+      ),
+    );
+    check(
+      "correo-json: sin campos extra (inscripciones, examen, costo, nota)",
+      datos.every((e) => !("inscripciones" in e) && !("examen" in e) && !("costo" in e) && !("nota" in e)),
+    );
+    check("correo-json: todos los cierres ISO", datos.every((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.cierre)));
+    check(
+      "correo-json: aperturas ISO o null",
+      datos.every((e) => e.apertura === null || /^\d{4}-\d{2}-\d{2}$/.test(e.apertura)),
+    );
+    const sinApertura = datos.filter((e) => e.apertura === null).map((e) => e.universidad);
+    check(
+      "correo-json: apertura null solo en Magdalena y Pamplona",
+      sinApertura.length === 2 &&
+        sinApertura.some((n) => n.includes("Magdalena")) &&
+        sinApertura.some((n) => n.includes("Pamplona")),
+      sinApertura.join(" | "),
+    );
+    // Orden y valores iguales a la fuente (src/data/calendario.ts).
+    const esbuild = require("/home/hatch/workspace/pagina-web/node_modules/esbuild");
+    const tmpCalend = "/tmp/calendario-test.cjs";
+    esbuild.buildSync({ entryPoints: [path.join(ROOT, "src/data/calendario.ts")], bundle: true, format: "cjs", outfile: tmpCalend, logLevel: "silent" });
+    const CAL = require(tmpCalend).CALENDARIO;
+    check(
+      "correo-json: mismo orden y nombres que CALENDARIO",
+      datos.map((e) => e.universidad).join("|") === CAL.map((e) => e.universidad).join("|"),
+    );
+    check(
+      "correo-json: periodo, url y verificacion iguales a la fuente",
+      datos.every((e, i) => e.periodo === CAL[i].periodo && e.url === CAL[i].url && e.verificacion === CAL[i].verificacion),
+    );
+    check(
+      "correo-json: apertura/cierre iguales a la fuente (null si no hay)",
+      datos.every((e, i) => e.apertura === (CAL[i].apertura ?? null) && e.cierre === (CAL[i].cierre ?? null)),
+    );
+  }
+  check("correo-json: src/pages/calendario.json.ts existe", fs.existsSync(path.join(ROOT, "src/pages/calendario.json.ts")));
+  const srcJson = fs.readFileSync(path.join(ROOT, "src/pages/calendario.json.ts"), "utf8");
+  check(
+    "correo-json: endpoint exporta GET y responde application/json",
+    (srcJson.includes("export function GET") || srcJson.includes("export const GET")) &&
+      srcJson.includes("application/json"),
+  );
+  check("correo-json: endpoint importa CALENDARIO", srcJson.includes("CALENDARIO"));
+}
+
+// ---------- Alertas por correo: formulario en /calendario ----------
+{
+  // Interacción síncrona Todas <-> lista de universidades.
+  const { win, doc } = loadPage("/calendario");
+  const todas = doc.getElementById("alertas-todas");
+  const checks = [...doc.querySelectorAll('#form-alertas-correo input[name="universidades"]')];
+  const primera = checks[0];
+  primera.checked = true;
+  primera.dispatchEvent(new win.Event("change", { bubbles: true }));
+  check("correo-form: marcar una universidad desmarca Todas", todas.checked === false);
+  todas.checked = true;
+  todas.dispatchEvent(new win.Event("change", { bubbles: true }));
+  check(
+    "correo-form: marcar Todas desmarca las universidades",
+    [...doc.querySelectorAll('#form-alertas-correo input[name="universidades"]:checked')].length === 0,
+  );
+}
+asyncTest(async () => {
+  // Render y valores por defecto sin nada guardado: "Todas".
+  const { doc } = loadPage("/calendario");
+  const form = doc.getElementById("form-alertas-correo");
+  check("correo-form: formulario presente en Mis alertas", !!form);
+  const email = doc.getElementById("email-alertas");
+  check("correo-form: campo email type=email y required", !!email && email.type === "email" && email.required);
+  check(
+    "correo-form: botón Avisarme por correo",
+    !!doc.getElementById("btn-alertas-correo") && text(doc.getElementById("btn-alertas-correo")) === "Avisarme por correo",
+  );
+  check(
+    "correo-form: nota solo cuando abre o por cerrar",
+    text(form).includes("Solo te escribimos cuando una de tus universidades abre inscripciones o está por cerrar"),
+  );
+  check(
+    "correo-form: nota de baja en cada correo",
+    text(form).includes("Date de baja cuando quieras con el enlace de cada correo"),
+  );
+  const nombres = [...doc.querySelectorAll('#form-alertas-correo input[name="universidades"]')].map((c) => c.value);
+  check("correo-form: 21 casillas, una por universidad", nombres.length === 21, String(nombres.length));
+  const esperados = JSON.parse(fs.readFileSync(path.join(DIST, "calendario.json"), "utf8")).map((e) => e.universidad);
+  check(
+    "correo-form: casillas con los nombres exactos del calendario",
+    JSON.stringify(nombres) === JSON.stringify(esperados),
+    nombres.slice(0, 2).join(" | "),
+  );
+  check("correo-form: sin seguidas, Todas marcada por defecto", doc.getElementById("alertas-todas").checked === true);
+  check(
+    "correo-form: sin seguidas, ninguna universidad marcada",
+    [...doc.querySelectorAll('#form-alertas-correo input[name="universidades"]')].every((c) => !c.checked),
+  );
+});
+asyncTest(async () => {
+  // Con seguidas guardadas, el formulario las trae marcadas por defecto.
+  const { doc } = loadPage("/calendario", {
+    storage: { "tu-carrera-alertas": JSON.stringify(["Universidad del Cauca (Unicauca)", "Universidad del Tolima (UT)"]) },
+  });
+  check("correo-form: con seguidas, Todas desmarcada", doc.getElementById("alertas-todas").checked === false);
+  const marcadas = [...doc.querySelectorAll('#form-alertas-correo input[name="universidades"]:checked')].map((c) => c.value);
+  check(
+    "correo-form: con seguidas, marcadas Cauca y Tolima",
+    marcadas.length === 2 &&
+      marcadas.includes("Universidad del Cauca (Unicauca)") &&
+      marcadas.includes("Universidad del Tolima (UT)"),
+    marcadas.join(" | "),
+  );
+});
+asyncTest(async () => {
+  // Envío con "Todas": payload {email, universidades:"todas"}, éxito
+  // con confirmación y persistencia en localStorage.
+  const llamadas = [];
+  const { win, doc } = loadPage("/calendario", {
+    fetch: async (url, opciones) => {
+      llamadas.push({ url, opciones });
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    },
+  });
+  doc.getElementById("email-alertas").value = "juan@ejemplo.com";
+  enviarForm(win, doc.getElementById("form-alertas-correo"));
+  await esperar(30);
+  check(
+    "correo-form: envío Todas llama al Worker con POST JSON",
+    llamadas.length === 1 &&
+      llamadas[0].url === "https://tu-carrera-alertas.jerplay6.workers.dev/api/suscribir" &&
+      llamadas[0].opciones.method === "POST" &&
+      llamadas[0].opciones.headers["Content-Type"] === "application/json",
+    JSON.stringify(llamadas.map((l) => l.url)),
+  );
+  const cuerpo = JSON.parse(llamadas[0].opciones.body);
+  check(
+    'correo-form: payload Todas {email, universidades:"todas"}',
+    cuerpo.email === "juan@ejemplo.com" && cuerpo.universidades === "todas",
+    llamadas[0].opciones.body,
+  );
+  const msg = doc.getElementById("msg-alertas-correo");
+  check(
+    "correo-form: éxito muestra confirmación con el correo",
+    !msg.classList.contains("oculto") && msg.classList.contains("msg-correo--exito") && text(msg).includes("juan@ejemplo.com"),
+    text(msg),
+  );
+  const guardado = JSON.parse(win.localStorage.getItem("tu-carrera-alertas-email") || "null");
+  check(
+    "correo-form: éxito guarda la suscripción en localStorage",
+    !!guardado && guardado.email === "juan@ejemplo.com" && guardado.universidades === "todas",
+    win.localStorage.getItem("tu-carrera-alertas-email"),
+  );
+  check("correo-form: tras éxito, el correo sigue escrito", doc.getElementById("email-alertas").value === "juan@ejemplo.com");
+  check(
+    "correo-form: tras éxito, el botón vuelve a Avisarme por correo",
+    text(doc.getElementById("btn-alertas-correo")) === "Avisarme por correo" && !doc.getElementById("btn-alertas-correo").disabled,
+  );
+  check(
+    "correo-form: tras éxito, se muestra la suscripción activa",
+    !doc.getElementById("suscripcion-actual").classList.contains("oculto") &&
+      text(doc.getElementById("suscripcion-actual")).includes("juan@ejemplo.com"),
+    text(doc.getElementById("suscripcion-actual")),
+  );
+});
+asyncTest(async () => {
+  // Envío con lista: payload con los nombres exactos; al volver, la
+  // suscripción se precarga (correo + selección + estado).
+  const llamadas = [];
+  const { win, doc } = loadPage("/calendario", {
+    fetch: async (url, opciones) => {
+      llamadas.push({ url, opciones });
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    },
+  });
+  const todas = doc.getElementById("alertas-todas");
+  todas.checked = false;
+  todas.dispatchEvent(new win.Event("change", { bubbles: true }));
+  const checks = [...doc.querySelectorAll('#form-alertas-correo input[name="universidades"]')];
+  const cauca = checks.find((c) => c.value.includes("Cauca"));
+  const tolima = checks.find((c) => c.value.includes("Tolima"));
+  cauca.checked = true;
+  cauca.dispatchEvent(new win.Event("change", { bubbles: true }));
+  tolima.checked = true;
+  tolima.dispatchEvent(new win.Event("change", { bubbles: true }));
+  doc.getElementById("email-alertas").value = "linda@ejemplo.com";
+  enviarForm(win, doc.getElementById("form-alertas-correo"));
+  await esperar(30);
+  const cuerpo = JSON.parse(llamadas[0].opciones.body);
+  check(
+    "correo-form: payload lista con los nombres exactos",
+    cuerpo.email === "linda@ejemplo.com" &&
+      Array.isArray(cuerpo.universidades) &&
+      cuerpo.universidades.length === 2 &&
+      cuerpo.universidades.includes("Universidad del Cauca (Unicauca)") &&
+      cuerpo.universidades.includes("Universidad del Tolima (UT)"),
+    llamadas[0].opciones.body,
+  );
+  const guardado = JSON.parse(win.localStorage.getItem("tu-carrera-alertas-email") || "null");
+  check(
+    "correo-form: éxito con lista guarda la lista en localStorage",
+    !!guardado && Array.isArray(guardado.universidades) && guardado.universidades.length === 2,
+  );
+  const { doc: doc2 } = loadPage("/calendario", {
+    storage: { "tu-carrera-alertas-email": win.localStorage.getItem("tu-carrera-alertas-email") },
+  });
+  check("correo-form: al volver, el correo está precargado", doc2.getElementById("email-alertas").value === "linda@ejemplo.com");
+  const marcadas2 = [...doc2.querySelectorAll('#form-alertas-correo input[name="universidades"]:checked')].map((c) => c.value);
+  check(
+    "correo-form: al volver, la lista está precargada",
+    marcadas2.length === 2 &&
+      marcadas2.includes("Universidad del Cauca (Unicauca)") &&
+      marcadas2.includes("Universidad del Tolima (UT)"),
+    marcadas2.join(" | "),
+  );
+  check("correo-form: al volver, Todas desmarcada", doc2.getElementById("alertas-todas").checked === false);
+  check(
+    "correo-form: al volver, se muestra la suscripción activa",
+    !doc2.getElementById("suscripcion-actual").classList.contains("oculto") &&
+      text(doc2.getElementById("suscripcion-actual")).includes("linda@ejemplo.com"),
+    text(doc2.getElementById("suscripcion-actual")),
+  );
+});
+asyncTest(async () => {
+  // Respuesta no ok: error visible, sin borrar lo escrito ni guardar.
+  const { win, doc } = loadPage("/calendario", {
+    fetch: async () => ({ ok: false, status: 500, json: async () => ({ ok: false, error: "falla" }) }),
+  });
+  doc.getElementById("email-alertas").value = "juan@ejemplo.com";
+  enviarForm(win, doc.getElementById("form-alertas-correo"));
+  await esperar(30);
+  const msg = doc.getElementById("msg-alertas-correo");
+  check(
+    "correo-form: respuesta no ok muestra error",
+    !msg.classList.contains("oculto") && msg.classList.contains("msg-correo--error"),
+    text(msg),
+  );
+  check("correo-form: error no borra el correo escrito", doc.getElementById("email-alertas").value === "juan@ejemplo.com");
+  check("correo-form: error no borra la selección (Todas sigue marcada)", doc.getElementById("alertas-todas").checked === true);
+  check("correo-form: error no guarda suscripción", win.localStorage.getItem("tu-carrera-alertas-email") === null);
+  check("correo-form: tras error, el botón se reactiva", !doc.getElementById("btn-alertas-correo").disabled);
+});
+asyncTest(async () => {
+  // Error de red (fetch rechaza): mismo comportamiento.
+  const { win, doc } = loadPage("/calendario", {
+    fetch: async () => {
+      throw new Error("red caída");
+    },
+  });
+  doc.getElementById("email-alertas").value = "juan@ejemplo.com";
+  enviarForm(win, doc.getElementById("form-alertas-correo"));
+  await esperar(30);
+  const msg = doc.getElementById("msg-alertas-correo");
+  check(
+    "correo-form: error de red muestra error sin borrar el correo",
+    !msg.classList.contains("oculto") &&
+      msg.classList.contains("msg-correo--error") &&
+      doc.getElementById("email-alertas").value === "juan@ejemplo.com",
+    text(msg),
+  );
+  check("correo-form: error de red no guarda suscripción", win.localStorage.getItem("tu-carrera-alertas-email") === null);
+});
+asyncTest(async () => {
+  // Correo inválido: no se llama al Worker y se muestra error.
+  const llamadas = [];
+  const { win, doc } = loadPage("/calendario", {
+    fetch: async (url, opciones) => {
+      llamadas.push({ url, opciones });
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    },
+  });
+  doc.getElementById("email-alertas").value = "no-es-correo";
+  enviarForm(win, doc.getElementById("form-alertas-correo"));
+  await esperar(30);
+  check(
+    "correo-form: correo inválido no llama al Worker y muestra error",
+    llamadas.length === 0 && !doc.getElementById("msg-alertas-correo").classList.contains("oculto"),
+    text(doc.getElementById("msg-alertas-correo")),
+  );
+});
+
 // ---------- Alertas: franja en el inicio ----------
 {
   const { doc } = loadPage("/");
@@ -934,5 +1256,7 @@ function calcularGlobal(win, doc, areas) {
   }
 }
 
-console.log(`\n${total - fallos} OK, ${fallos} fallos`);
-process.exit(fallos ? 1 : 0);
+Promise.all(pendientes).then(() => {
+  console.log(`\n${total - fallos} OK, ${fallos} fallos`);
+  process.exit(fallos ? 1 : 0);
+});

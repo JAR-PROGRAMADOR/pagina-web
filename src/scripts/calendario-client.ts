@@ -166,6 +166,176 @@ if (datosEl) {
   renderMisAlertas();
   pintarBotonesSeguir();
 
+  // ---------- Avisos por correo (formulario de suscripción) ----------
+  // POST a https://tu-carrera-alertas.jerplay6.workers.dev/api/suscribir
+  // con { email, universidades: "todas" | string[] }. La suscripción se
+  // guarda en localStorage ("tu-carrera-alertas-email") para precargar
+  // el formulario al volver. El Worker (parte B) es quien envía los
+  // correos; aquí solo se registra la suscripción.
+
+  const URL_SUSCRIBIR = "https://tu-carrera-alertas.jerplay6.workers.dev/api/suscribir";
+  const CLAVE_ALERTAS_EMAIL = "tu-carrera-alertas-email";
+
+  type SuscripcionEmail = { email: string; universidades: "todas" | string[] };
+
+  function leerSuscripcionEmail(): SuscripcionEmail | null {
+    try {
+      const raw = localStorage.getItem(CLAVE_ALERTAS_EMAIL);
+      if (!raw) return null;
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      const { email, universidades } = parsed as { email?: unknown; universidades?: unknown };
+      if (typeof email !== "string" || !email) return null;
+      if (universidades === "todas") return { email, universidades: "todas" };
+      if (Array.isArray(universidades) && universidades.every((u) => typeof u === "string")) {
+        return { email, universidades: universidades as string[] };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  function guardarSuscripcionEmail(s: SuscripcionEmail): void {
+    try {
+      localStorage.setItem(CLAVE_ALERTAS_EMAIL, JSON.stringify(s));
+    } catch {
+      // Sin almacenamiento: la suscripción queda registrada en el servidor.
+    }
+  }
+
+  const formCorreo = document.getElementById("form-alertas-correo") as HTMLFormElement | null;
+  if (formCorreo) {
+    const emailInput = formCorreo.querySelector("#email-alertas") as HTMLInputElement | null;
+    const todasInput = formCorreo.querySelector("#alertas-todas") as HTMLInputElement | null;
+    const uniInputs = [...formCorreo.querySelectorAll('input[name="universidades"]')] as HTMLInputElement[];
+    const msgEl = formCorreo.querySelector("#msg-alertas-correo") as HTMLElement | null;
+    const estadoEl = formCorreo.querySelector("#suscripcion-actual") as HTMLElement | null;
+    const btnEnviar = formCorreo.querySelector("#btn-alertas-correo") as HTMLButtonElement | null;
+
+    function mostrarMensaje(texto: string, tipo: "exito" | "error"): void {
+      if (!msgEl) return;
+      msgEl.textContent = texto;
+      msgEl.classList.remove("oculto", "msg-correo--exito", "msg-correo--error");
+      msgEl.classList.add(tipo === "exito" ? "msg-correo--exito" : "msg-correo--error");
+    }
+
+    function ocultarMensaje(): void {
+      if (!msgEl) return;
+      msgEl.textContent = "";
+      msgEl.classList.add("oculto");
+      msgEl.classList.remove("msg-correo--exito", "msg-correo--error");
+    }
+
+    function pintarEstadoSuscripcion(s: SuscripcionEmail): void {
+      if (!estadoEl) return;
+      const alcance =
+        s.universidades === "todas"
+          ? "todas las universidades"
+          : `${s.universidades.length} ${s.universidades.length === 1 ? "universidad" : "universidades"}`;
+      estadoEl.textContent = `Suscripción activa: avisos a ${s.email} para ${alcance}.`;
+      estadoEl.classList.remove("oculto");
+    }
+
+    function aplicarSeleccion(universidades: "todas" | string[]): void {
+      if (!todasInput) return;
+      if (universidades === "todas") {
+        todasInput.checked = true;
+        for (const c of uniInputs) c.checked = false;
+        return;
+      }
+      todasInput.checked = false;
+      const elegidas = new Set(universidades);
+      for (const c of uniInputs) c.checked = elegidas.has(c.value);
+    }
+
+    function leerSeleccion(): "todas" | string[] | null {
+      if (todasInput?.checked) return "todas";
+      const elegidas = uniInputs.filter((c) => c.checked).map((c) => c.value);
+      return elegidas.length ? elegidas : null;
+    }
+
+    // Estado inicial: la suscripción guardada si existe; si no, las
+    // universidades seguidas en este navegador; si no sigue ninguna,
+    // "Todas las universidades".
+    const guardada = leerSuscripcionEmail();
+    if (guardada) {
+      if (emailInput) emailInput.value = guardada.email;
+      aplicarSeleccion(guardada.universidades);
+      pintarEstadoSuscripcion(guardada);
+    } else {
+      const seguidas = leerSeguidas();
+      aplicarSeleccion(seguidas.length ? seguidas : "todas");
+    }
+
+    todasInput?.addEventListener("change", () => {
+      if (todasInput.checked) for (const c of uniInputs) c.checked = false;
+    });
+    for (const c of uniInputs) {
+      c.addEventListener("change", () => {
+        if (c.checked && todasInput) todasInput.checked = false;
+      });
+    }
+
+    formCorreo.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      ocultarMensaje();
+      const email = emailInput?.value.trim() ?? "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        mostrarMensaje("Escribe un correo electrónico válido para avisarte.", "error");
+        return;
+      }
+      const universidades = leerSeleccion();
+      if (universidades === null) {
+        mostrarMensaje("Elige al menos una universidad o marca «Todas las universidades».", "error");
+        return;
+      }
+      if (typeof fetch !== "function") {
+        mostrarMensaje("Tu navegador no permite enviar la suscripción ahora. Inténtalo de nuevo en un momento.", "error");
+        return;
+      }
+      if (btnEnviar) {
+        btnEnviar.disabled = true;
+        btnEnviar.textContent = "Enviando…";
+      }
+      fetch(URL_SUSCRIBIR, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, universidades }),
+      })
+        .then(async (res) => {
+          let datos: unknown = null;
+          try {
+            datos = await res.json();
+          } catch {
+            datos = null;
+          }
+          if (!res.ok || !datos || typeof datos !== "object" || (datos as { ok?: unknown }).ok !== true) {
+            throw new Error("respuesta no ok");
+          }
+          const suscripcion: SuscripcionEmail = { email, universidades };
+          guardarSuscripcionEmail(suscripcion);
+          pintarEstadoSuscripcion(suscripcion);
+          mostrarMensaje(
+            `Listo: te avisaremos a ${email} cuando una de tus universidades abra inscripciones o esté por cerrar.`,
+            "exito",
+          );
+        })
+        .catch(() => {
+          mostrarMensaje(
+            "No pudimos guardar tu suscripción. Revisa tu conexión e inténtalo de nuevo; no se borró lo que escribiste.",
+            "error",
+          );
+        })
+        .finally(() => {
+          if (btnEnviar) {
+            btnEnviar.disabled = false;
+            btnEnviar.textContent = "Avisarme por correo";
+          }
+        });
+    });
+  }
+
   // Seguir / dejar de seguir (delegación: vale para tarjetas y tabla).
   document.addEventListener("click", (ev) => {
     const btn = (ev.target as HTMLElement).closest("[data-seguir-nombre]") as HTMLElement | null;

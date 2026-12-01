@@ -30,6 +30,28 @@ const conNota = CALENDARIO.filter((e) => e.nota);
       <p id="sin-alertas" class="fav-vacio">Aún no sigues ninguna universidad. Pulsa «Seguir» en una universidad y aparecerá aquí con su estado en vivo: si está abierta, en cuántos días cierra, o cuándo abre.</p>
     </div>
 
+    <form id="form-alertas-correo" class="form-correo">
+      <h4>Avisarme por correo</h4>
+      <p>Déjanos tu correo y te escribimos cuando una de tus universidades abra inscripciones o esté por cerrar. Sin spam: solo avisos de fechas.</p>
+      <div class="campo">
+        <label for="email-alertas">Tu correo electrónico</label>
+        <input type="email" id="email-alertas" name="email" required autocomplete="email" placeholder="tu@correo.com" />
+      </div>
+      <fieldset class="campo-unis">
+        <legend>Universidades de las que quieres avisos</legend>
+        <label class="check-todas"><input type="checkbox" id="alertas-todas" /> <b>Todas las universidades</b></label>
+        <div class="lista-unis-correo">
+          {CALENDARIO.map((e) => (
+            <label class="check-uni"><input type="checkbox" name="universidades" value={e.universidad} /> {e.universidad}</label>
+          ))}
+        </div>
+      </fieldset>
+      <p id="suscripcion-actual" class="suscripcion-actual oculto"></p>
+      <p id="msg-alertas-correo" class="msg-correo oculto" role="status"></p>
+      <button type="submit" class="btn" id="btn-alertas-correo">Avisarme por correo</button>
+      <p class="nota-form">Solo te escribimos cuando una de tus universidades abre inscripciones o está por cerrar. Date de baja cuando quieras con el enlace de cada correo.</p>
+    </form>
+
     <h3 class="titulo-bloque">Todas las fechas 2027-1</h3>
     <div class="tabla-scroll">
       <table>

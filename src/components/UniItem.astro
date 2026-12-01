@@ -1,5 +1,6 @@
 ---
 import { UNIVERSIDADES_INFO } from "../data/universidades-info";
+import { UNIVERSIDADES_INGRESO } from "../data/universidades-ingreso";
 
 interface Props {
   nombre: string;
@@ -13,6 +14,7 @@ const base = nombre
   .replace(/\s*\((sede[^)]*|seccional[^)]*|campus[^)]*|a distancia)\)\s*$/i, "")
   .trim();
 const info = UNIVERSIDADES_INFO[base];
+const ingreso = UNIVERSIDADES_INGRESO[base];
 ---
 <li>
   <span class="uni-nombre">{nombre}</span>
@@ -29,5 +31,26 @@ const info = UNIVERSIDADES_INFO[base];
     <p class={info?.resumen ? undefined : "texto-muted"}>
       {info?.resumen || "Aún no tenemos información verificada de esta institución."}
     </p>
+    <div class="uni-ingreso">
+      <h5>Ingreso</h5>
+      {ingreso?.resumen ? (
+        <>
+          {ingreso.mecanismo && (
+            <p class="uni-ficha"><span class="chip chip-amb">{ingreso.mecanismo}</span></p>
+          )}
+          <p>{ingreso.resumen}</p>
+          {ingreso.requisitos.length > 0 && (
+            <>
+              <p class="uni-req-titulo">Requisitos principales</p>
+              <ul class="uni-requisitos">
+                {ingreso.requisitos.map((r) => <li>{r}</li>)}
+              </ul>
+            </>
+          )}
+        </>
+      ) : (
+        <p class="texto-muted">Aún no tenemos información verificada sobre el ingreso a esta institución.</p>
+      )}
+    </div>
   </div>
 </li>

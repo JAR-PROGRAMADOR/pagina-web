@@ -21,7 +21,9 @@ export function aplicarFiltroUniversidades(
       (bloque.dataset.ciudad ?? "").toLowerCase().includes(qc);
 
     let visiblesEnBloque = 0;
-    bloque.querySelectorAll<HTMLLIElement>("li").forEach((li) => {
+    // Solo las li de primer nivel (cada universidad); las li anidadas de
+    // requisitos no participan en el filtro.
+    bloque.querySelectorAll<HTMLLIElement>("ul.pub > li, ul.priv > li").forEach((li) => {
       // El buscador compara solo con el nombre, no con el resumen de la ficha.
       const nombre = li.querySelector(".uni-nombre")?.textContent ?? li.textContent ?? "";
       const coincide = !q || nombre.toLowerCase().includes(q);
@@ -33,7 +35,7 @@ export function aplicarFiltroUniversidades(
     bloque.querySelectorAll<HTMLHeadingElement>("h4").forEach((h4) => {
       const ul = h4.nextElementSibling as HTMLUListElement | null;
       const hayVisible = ul
-        ? [...ul.querySelectorAll("li")].some((li) => !li.classList.contains("oculto"))
+        ? [...ul.querySelectorAll(":scope > li")].some((li) => !li.classList.contains("oculto"))
         : false;
       h4.classList.toggle("oculto", !hayVisible);
       if (ul) ul.classList.toggle("oculto", !hayVisible);

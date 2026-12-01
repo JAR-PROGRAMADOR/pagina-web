@@ -7,9 +7,14 @@ import { REVISAR } from "../data/revisar";
 import { RANGOS } from "../data/rangos";
 import { PARECIDAS } from "../data/parecidas";
 import { CARRERAS_CATALOGO } from "../data/carreras";
+import { BECAS_PUNTAJE } from "../data/becas-puntaje";
+import type { BecaPuntaje } from "../data/becas-puntaje";
 import { pensumDe } from "../data/pensum";
 import type { Corte, Revision } from "../data/tipos";
 import { esc } from "./formato";
+
+/** URL pública del sitio (para compartir resultados). */
+const URL_SITIO = "https://pagina-web.jerplay6.workers.dev";
 
 export interface Banda {
   texto: string;
@@ -43,6 +48,8 @@ export interface ResultadoSimulacion {
   alternativas: Corte[];
   /** Carreras cuyo rango referencial nacional ya alcanza el puntaje, sin corte exacto publicado. */
   porRango: Array<{ carrera: string; rango: string }>;
+  /** Becas por puntaje que el puntaje alcanza (umbral) o por puesto (sin mínimo fijo). */
+  becas: BecaPuntaje[];
   consejos: string[];
   sinOpciones: boolean;
 }
@@ -171,6 +178,12 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
     });
   }
 
+  // Becas por puntaje: las de umbral solo si el puntaje lo alcanza
+  // (">" si el mínimo es exclusivo); las por puesto siempre aplican.
+  const becas = BECAS_PUNTAJE.filter(
+    (b) => b.umbral === null || (b.masDe ? puntaje > b.umbral : puntaje >= b.umbral),
+  );
+
   const consejos: string[] = [];
   if (puntaje < 250) {
     consejos.push(
@@ -210,6 +223,7 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
     revisar,
     alternativas,
     porRango,
+    becas,
     consejos,
     sinOpciones: directas.length === 0 && cerca.length === 0 && porRango.length === 0,
   };
@@ -308,13 +322,35 @@ export function renderResultados(r: ResultadoSimulacion): string {
       "</h3><p>Pero eso no significa que no puedas estudiar. Mira las opciones de abajo: el SENA es gratis, la gratuidad no depende del puntaje y puedes repetir el ICFES para subirlo.</p></div>";
   }
 
+  // Becas según el puntaje: por umbral (si lo alcanza) y por puesto.
+  if (r.becas.length) {
+    const conUmbral = r.becas.filter((b) => b.umbral !== null);
+    html += '<div class="grupo-resultados"><h3>Becas según tu puntaje</h3>';
+    if (conUmbral.length) {
+      html +=
+        '<p class="nota-resultado">Con ' + r.puntaje +
+        " puntos, estas becas por puntaje podrían servirte. Cada universidad fija su propio mínimo y cobertura: confirma en su portal de admisiones.</p>";
+    } else {
+      html +=
+        '<p class="nota-resultado">Con ' + r.puntaje +
+        " puntos aún no alcanzas los mínimos de becas por puntaje (abren desde 285 puntos), pero estas dos no dependen de un puntaje fijo sino de tu puesto en el departamento o en el país.</p>";
+    }
+    r.becas.forEach((b) => {
+      html +=
+        '<div class="opcion"><div><h4>' + esc(b.nombre) + "</h4><p>" + esc(b.texto) + "</p></div>" +
+        '<div class="corte"><b>' + esc(b.etiqueta) + "</b><span>" + (b.umbral === null ? "sin puntaje mínimo" : "puntaje mínimo") + "</span></div></div>";
+    });
+    html +=
+      '<p class="nota-pie">Detalle de cada beca en la página <a href="/becas"><b>Becas y ayudas</b></a>.</p></div>';
+  }
+
   if (r.revisar.length) {
     // Sin carrera soñada, la lista completa es enorme: se muestran las 10 primeras.
     const mostrar = r.sueno ? r.revisar : r.revisar.slice(0, 10);
     const resto = r.revisar.length - mostrar.length;
     html +=
       '<div class="grupo-resultados"><h3>También revisa en ' + (r.ciudad === "todas" ? "tu ciudad" : esc(r.ciudad)) + "</h3>" +
-      '<p class="nota-resultado">Estas universidades no admiten por el puntaje global 0–500, así que tu puntaje no se compara directo con su corte. Te mostramos su mecanismo y su corte en su propia escala para que lo consultes en su portal de admisiones.</p>';
+      '<p class="nota-resultado">Estas universidades no admiten por el puntaje global 0–500, así que tu puntaje no se compara directo con su corte. Te mostramos su mecanismo y su corte en su propia escala para que lo consultes en su portal de admisiones. Si ponderan por áreas, calcula tu ponderado en la <a href="/ponderado"><b>calculadora de ponderado</b></a>.</p>';
     mostrar.forEach((o) => {
       html +=
         '<div class="opcion"><div><h4>' + esc(o.carrera) + "</h4>" +
@@ -347,8 +383,44 @@ export function renderResultados(r: ResultadoSimulacion): string {
     r.consejos.map((c) => "<li>" + esc(c) + "</li>").join("") +
     "</ul></div>";
 
+  // Guía de rutas cuando hay pocas o ninguna opción (o la soñada no alcanza).
+  if (r.sinOpciones || (r.sueno && r.veredicto.clase === "medio")) {
+    html +=
+      '<div class="compartir"><h3>¿Y si no me alcanza?</h3>' +
+      "<p>Hay más de un camino para llegar a tu carrera: SENA gratis, tecnólogo y transferencia, repetir el ICFES, sedes regionales o pedir el cambio. Mira las rutas paso a paso.</p>" +
+      '<a class="btn" href="/si-no-me-alcanza">Ver qué hacer si no me alcanza →</a></div>';
+  }
+
+  html +=
+    '<div class="compartir"><h3>Comparte tus oportunidades</h3>' +
+    "<p>Envíale tu resultado a tu familia o guárdalo para ti: por WhatsApp llega con tu puntaje y tus mejores opciones.</p>" +
+    '<a class="btn btn-whatsapp" href="https://wa.me/?text=' + encodeURIComponent(textoCompartir(r)) + '" target="_blank" rel="noopener">Compartir por WhatsApp</a></div>';
+
   html +=
     '<p class="nota-pie">Recuerda: los cortes son de referencia y cambian cada semestre. Verifica requisitos, fechas y costos en el portal de admisiones de cada universidad.</p>';
 
   return html;
+}
+
+/** Texto para compartir el resultado por WhatsApp: puntaje, las 3
+ * mejores opciones directas y 2 por rango, más la URL del simulador. */
+function textoCompartir(r: ResultadoSimulacion): string {
+  const lineas: string[] = [`Mi puntaje ICFES es ${r.puntaje} puntos.`];
+  if (r.directas.length) {
+    const top = r.directas
+      .slice(0, 3)
+      .map((o) => `${o.carrera} en ${o.universidad} (corte ${o.corte})`);
+    lineas.push("Puedo estudiar: " + top.join("; ") + ".");
+  }
+  if (r.porRango.length) {
+    const top = r.porRango.slice(0, 2).map((o) => `${o.carrera} (${o.rango})`);
+    lineas.push("También por rango referencial: " + top.join("; ") + ".");
+  }
+  if (r.sinOpciones) {
+    lineas.push(
+      "No encontré cortes publicados que alcance, pero hay rutas: el SENA es gratis, puedo repetir el ICFES y las sedes regionales tienen cortes más bajos.",
+    );
+  }
+  lineas.push("Lo calculé en Tu Carrera Sí: " + URL_SITIO + "/simulador");
+  return lineas.join(" ");
 }

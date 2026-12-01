@@ -14,7 +14,11 @@ for (const c of CARRERAS_CATALOGO) {
   <div class="contenedor">
     <span class="etiqueta">Catálogo completo</span>
     <h2>Todas las carreras de Colombia</h2>
-    <p class="sub">Las {CARRERAS_CATALOGO.length} carreras de pregrado que se ofrecen en el país, por área. El puntaje es el rango referencial nacional en escala global 0–500: si dice "sin dato publicado", la carrera existe pero no hay un rango nacional publicado para ella; consulta el portal de admisiones de la universidad.</p>
+    <p class="sub">Las {CARRERAS_CATALOGO.length} carreras de pregrado que se ofrecen en el país, por área. El puntaje es el rango referencial nacional en escala global 0–500: cada carrera tiene su rango, así sabes qué tan competida es antes de elegir.</p>
+    <div class="filtros">
+      <input type="search" id="buscarCarrera" placeholder="Buscar una carrera… (por ejemplo: Medicina, Ingeniería)" aria-label="Buscar una carrera" autocomplete="off" />
+    </div>
+    <p id="contadorCarreras" class="texto-muted">130 carreras</p>
     {[...porArea.entries()].map(([area, carreras]) => (
       <div class="grupo-carreras">
         <h3>{area}</h3>
@@ -33,6 +37,11 @@ for (const c of CARRERAS_CATALOGO) {
         </table>
       </div>
     ))}
-    <p class="nota-pie">¿Quieres saber si tu puntaje alcanza para una de estas carreras? Ve a <a href="/simulador"><b>Te ayudamos</b></a> y elige tu carrera soñada en el simulador.</p>
+    <p id="sinCarreras" class="oculto nota-pie">No encontramos carreras con ese filtro. Prueba con otra palabra.</p>
+    <p class="nota-pie">¿Quieres saber si tu puntaje alcanza para una de estas carreras? Ve a <a href="/simulador"><b>Te ayudamos</b></a> y elige tu carrera soñada en el simulador. ¿Quieres saber dónde se ofrece cada carrera? Mira <a href="/donde-estudiar"><b>¿Dónde puedo estudiar esta carrera?</b></a>.</p>
   </div>
 </section>
+
+<script>
+  import "../scripts/catalogo-client";
+</script>

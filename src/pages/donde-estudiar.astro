@@ -1,0 +1,46 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { indiceDondeEstudiar } from "../lib/donde-estudiar";
+
+const indice = indiceDondeEstudiar();
+const carreras = Object.keys(indice).sort((a, b) => a.localeCompare(b, "es"));
+const datos = JSON.stringify(indice);
+---
+
+<Layout
+  title="¿Dónde puedo estudiar esta carrera? — Tu Carrera Sí"
+  description="Elige una carrera y mira en qué universidades de Colombia se ofrece con dato publicado: corte global, ponderado o examen propio, con periodo y fuente."
+>
+  <Header />
+  <main>
+    <section id="donde-estudiar">
+      <div class="contenedor">
+        <span class="etiqueta">¿Dónde puedo estudiar?</span>
+        <h2>¿Dónde puedo estudiar esta carrera?</h2>
+        <p class="sub">Elige una carrera y te mostramos las universidades con <b>dato publicado</b> para ella: el corte (global o en su propia escala), el mecanismo de admisión, el periodo y la fuente. Son {carreras.length} carreras con al menos una universidad con dato publicado.</p>
+        <div class="simulador-caja">
+          <div class="form-grid">
+            <div class="campo">
+              <label for="carreraDonde">Carrera</label>
+              <select id="carreraDonde">
+                <option value="">Elige una carrera</option>
+                {carreras.map((c) => <option value={c}>{c}</option>)}
+              </select>
+              <small>Solo aparecen las carreras con al menos una universidad con dato publicado.</small>
+            </div>
+          </div>
+          <div class="resultado" id="resultadoDonde"></div>
+        </div>
+        <p class="nota-pie">Ojo: aquí solo aparecen las universidades con dato publicado (corte o mecanismo). Otras universidades pueden ofrecer la carrera sin corte publicado: búscalas en el <a href="/universidades"><b>directorio de Universidades</b></a> y consulta su portal de admisiones. Los cortes cambian cada semestre: tómalos como referencia, no como garantía.</p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script type="application/json" id="datos-donde" set:html={datos}></script>
+<script>
+  import "../scripts/donde-estudiar-client";
+</script>

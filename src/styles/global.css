@@ -208,8 +208,8 @@ footer .copyright{border-top:1px solid rgba(255,255,255,.14);margin-top:28px;pad
 .chip-verde{background:#dcfce7;color:#15803d}
 .chip-gris{background:#f1f5f9;color:#475569}
 .chip-amb{background:#fef3c7;color:#92400e}
-.uni-ingreso{margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0}
-.uni-ingreso h5{font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px}
+.uni-ingreso, .uni-ayudas{margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0}
+.uni-ingreso h5, .uni-ayudas h5{font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px}
 .uni-req-titulo{font-weight:600;font-size:.9rem;margin-bottom:4px}
 .uni-requisitos{list-style:none;margin:0;padding:0}
 .uni-requisitos li{font-weight:400;font-size:.95rem;padding:3px 0 3px 18px;position:relative;color:#1e293b}

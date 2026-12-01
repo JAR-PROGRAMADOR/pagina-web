@@ -1,6 +1,7 @@
 ---
 import { UNIVERSIDADES_INFO } from "../data/universidades-info";
 import { UNIVERSIDADES_INGRESO } from "../data/universidades-ingreso";
+import { UNIVERSIDADES_AYUDAS } from "../data/universidades-ayudas";
 
 interface Props {
   nombre: string;
@@ -15,6 +16,7 @@ const base = nombre
   .trim();
 const info = UNIVERSIDADES_INFO[base];
 const ingreso = UNIVERSIDADES_INGRESO[base];
+const ayudas = UNIVERSIDADES_AYUDAS[base];
 ---
 <li>
   <span class="uni-nombre">{nombre}</span>
@@ -50,6 +52,21 @@ const ingreso = UNIVERSIDADES_INGRESO[base];
         </>
       ) : (
         <p class="texto-muted">Aún no tenemos información verificada sobre el ingreso a esta institución.</p>
+      )}
+    </div>
+    <div class="uni-ayudas">
+      <h5>Ayudas para estudiantes</h5>
+      {ayudas?.resumen ? (
+        <>
+          <p>{ayudas.resumen}</p>
+          {ayudas.ayudas.length > 0 && (
+            <ul class="uni-requisitos">
+              {ayudas.ayudas.map((a) => <li>{a}</li>)}
+            </ul>
+          )}
+        </>
+      ) : (
+        <p class="texto-muted">Aún no tenemos información verificada sobre las ayudas de esta institución.</p>
       )}
     </div>
   </div>

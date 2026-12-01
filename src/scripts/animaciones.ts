@@ -1,5 +1,7 @@
 // Animaciones de Tu Carrera Sí: revelado al hacer scroll, contadores del
-// héroe y micro-interacciones. Sin dependencias, solo CSS + este script.
+// héroe, micro-interacciones y movimiento constante del héroe (partículas,
+// parallax con el mouse, barra de progreso y cinta). Sin dependencias,
+// solo CSS + este script.
 // Dirección ui-ux-pro-max (gsap: Scroll Reveal sutil + Stagger List):
 // fundido + subida pequeña (12-14px), 300-450ms, stagger ~70ms.
 // La página se ve completa sin JS, sin IntersectionObserver o con
@@ -101,19 +103,182 @@
     observadorCifras.observe(cajaStats);
   }
 
-  // ---------- Resultados del simulador (se renderizan al pulsar el botón) ----------
-  // Sin tocar la lógica del simulador: se observan los nodos nuevos que
-  // aparecen dentro de #resultado y se les aplica el mismo revelado.
-  var resultado = doc.getElementById("resultado");
-  if (resultado && typeof window.MutationObserver !== "undefined") {
-    var observadorResultados = new MutationObserver(function () {
-      var nuevos = resultado.querySelectorAll(
-        ".opcion:not(.reveal), .veredicto:not(.reveal), .motivacion:not(.reveal)"
-      );
-      nuevos.forEach(function (el) {
-        revelar(el);
+  // ---------- Movimiento constante del héroe ----------
+  // Fondo vivo: partículas (canvas ligero), parallax con el mouse,
+  // barra de progreso de scroll y cinta en movimiento. Todo corre solo
+  // cuando hay IntersectionObserver y sin movimiento reducido (las
+  // guardas de arriba ya lo garantizan); la rejilla, los orbes y el
+  // degradado del título son CSS puro y se mueven hasta sin JS.
+  var hero = doc.querySelector(".hero") as HTMLElement | null;
+
+  // Partículas flotantes (canvas): puntos ámbar/celeste/blanco que
+  // suben despacio y titilan. El bucle se detiene cuando el héroe no
+  // está en pantalla o la pestaña está oculta.
+  if (hero) {
+    var canvas = doc.createElement("canvas");
+    canvas.className = "particulas";
+    canvas.setAttribute("aria-hidden", "true");
+    hero.insertBefore(canvas, hero.firstChild);
+    var ctx = canvas.getContext ? canvas.getContext("2d") : null;
+    if (ctx && typeof window.requestAnimationFrame === "function") {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var coloresParticulas = ["#fbbf24", "#38bdf8", "#e2e8f0"];
+      var puntos: {
+        x: number;
+        y: number;
+        r: number;
+        vy: number;
+        fase: number;
+        vel: number;
+        color: string;
+      }[] = [];
+      var anchoHeroe = 0;
+      var altoHeroe = 0;
+      var heroeVisible = true;
+      var bucleActivo = false;
+      var dimensionar = function () {
+        anchoHeroe = hero.offsetWidth;
+        altoHeroe = hero.offsetHeight;
+        canvas.width = Math.max(1, Math.floor(anchoHeroe * dpr));
+        canvas.height = Math.max(1, Math.floor(altoHeroe * dpr));
+        var n = Math.max(18, Math.min(42, Math.floor(anchoHeroe / 26)));
+        puntos = [];
+        for (var i = 0; i < n; i++) {
+          puntos.push({
+            x: Math.random() * anchoHeroe,
+            y: Math.random() * altoHeroe,
+            r: 0.8 + Math.random() * 1.6,
+            vy: 0.06 + Math.random() * 0.2,
+            fase: Math.random() * Math.PI * 2,
+            vel: 0.004 + Math.random() * 0.01,
+            color: coloresParticulas[i % coloresParticulas.length],
+          });
+        }
+      };
+      dimensionar();
+      window.addEventListener("resize", dimensionar);
+      var observadorHeroe = new IntersectionObserver(function (entries) {
+        heroeVisible = entries[0] ? entries[0].isIntersecting : true;
+        pedirBucle();
       });
+      observadorHeroe.observe(hero);
+      var dibujar = function () {
+        bucleActivo = false;
+        if (!heroeVisible || doc.hidden) return;
+        bucleActivo = true;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, anchoHeroe, altoHeroe);
+        puntos.forEach(function (p) {
+          p.y -= p.vy;
+          p.fase += p.vel;
+          if (p.y < -6) {
+            p.y = altoHeroe + 6;
+            p.x = Math.random() * anchoHeroe;
+          }
+          ctx.globalAlpha = 0.35 + 0.35 * Math.sin(p.fase);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x + Math.sin(p.fase * 0.7) * 8, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        window.requestAnimationFrame(dibujar);
+      };
+      var pedirBucle = function () {
+        if (!bucleActivo && heroeVisible && !doc.hidden) {
+          dibujar();
+        }
+      };
+      doc.addEventListener("visibilitychange", pedirBucle);
+      pedirBucle();
+    }
+  }
+
+  // Parallax suave del fondo con el mouse (solo puntero fino): mueve
+  // la rejilla y los orbes en direcciones opuestas con interpolación.
+  if (
+    hero &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer:fine)").matches &&
+    typeof window.requestAnimationFrame === "function"
+  ) {
+    var objetivoX = 0;
+    var objetivoY = 0;
+    var actualX = 0;
+    var actualY = 0;
+    var rafParallax: number | null = null;
+    var aplicarParallax = function () {
+      rafParallax = null;
+      actualX += (objetivoX - actualX) * 0.08;
+      actualY += (objetivoY - actualY) * 0.08;
+      hero.style.setProperty("--mx", actualX.toFixed(3));
+      hero.style.setProperty("--my", actualY.toFixed(3));
+      if (
+        Math.abs(objetivoX - actualX) > 0.001 ||
+        Math.abs(objetivoY - actualY) > 0.001
+      ) {
+        rafParallax = window.requestAnimationFrame(aplicarParallax);
+      }
+    };
+    var pedirParallax = function () {
+      if (rafParallax === null) {
+        rafParallax = window.requestAnimationFrame(aplicarParallax);
+      }
+    };
+    hero.addEventListener("mousemove", function (e) {
+      var r = hero.getBoundingClientRect();
+      if (r.width === 0) return;
+      objetivoX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      objetivoY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      pedirParallax();
     });
-    observadorResultados.observe(resultado, { childList: true, subtree: false });
+    hero.addEventListener("mouseleave", function () {
+      objetivoX = 0;
+      objetivoY = 0;
+      pedirParallax();
+    });
+  }
+
+  // Barra de progreso de scroll + encabezado más sólido al bajar.
+  if (typeof window.requestAnimationFrame === "function") {
+    var barra = doc.createElement("div");
+    barra.className = "progreso-scroll";
+    barra.setAttribute("aria-hidden", "true");
+    doc.body.insertBefore(barra, doc.body.firstChild);
+    var encabezado = doc.querySelector("header");
+    var enCola = false;
+    var alDesplazar = function () {
+      if (enCola) return;
+      enCola = true;
+      window.requestAnimationFrame(function () {
+        enCola = false;
+        var max = doc.documentElement.scrollHeight - window.innerHeight;
+        var p = max > 0 ? window.scrollY / max : 0;
+        barra.style.transform = "scaleX(" + p.toFixed(3) + ")";
+        if (encabezado) {
+          encabezado.classList.toggle("con-scroll", window.scrollY > 12);
+        }
+      });
+    };
+    window.addEventListener("scroll", alDesplazar, { passive: true });
+    alDesplazar();
+  }
+
+  // Cinta en movimiento bajo el héroe (solo home, donde hay .hero).
+  if (hero) {
+    var cinta = doc.createElement("div");
+    cinta.className = "cinta";
+    cinta.setAttribute("aria-hidden", "true");
+    var pista = doc.createElement("div");
+    pista.className = "cinta-pista";
+    var frases =
+      "Tu puntaje sí alcanza  •  Hay más de un camino  •  Tu carrera te espera  •  El ICFES se puede repetir  •  Becas y ayudas para estudiar  •  ";
+    for (var k = 0; k < 2; k++) {
+      var tramo = doc.createElement("span");
+      tramo.textContent = frases;
+      pista.appendChild(tramo);
+    }
+    cinta.appendChild(pista);
+    hero.insertAdjacentElement("afterend", cinta);
   }
 })();

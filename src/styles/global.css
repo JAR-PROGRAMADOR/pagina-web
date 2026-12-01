@@ -299,6 +299,40 @@ footer .copyright{border-top:1px solid rgba(255,255,255,.1);margin-top:28px;padd
 .opcion:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.5);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .nav nav a{transition:color .2s ease,background .2s ease}
 .btn-info{transition:background .2s ease,border-color .2s ease}
+/* ---------- Movimiento constante del héroe ---------- */
+/* El fondo del héroe nunca se queda quieto: la rejilla se desplaza,
+   los orbes de luz flotan y derivan, el acento ámbar cambia de tono y
+   unas partículas suben despacio (canvas, ver animaciones.ts). Todo con
+   transform/opacity (sin tocar el layout) y con parallax suave del
+   mouse vía las variables --mx/--my (propiedad `translate`, que se
+   suma a las animaciones de transform). Sin JS el fondo se mueve
+   igual; con movimiento reducido, todo quieto (ver el media query). */
+@keyframes pan-rejilla{from{transform:translateX(0)}to{transform:translateX(56px)}}
+@keyframes flota-orbe-azul{from{transform:translate(0,0) scale(1)}to{transform:translate(-70px,56px) scale(1.16)}}
+@keyframes flota-orbe-ambar{from{transform:translate(0,0) scale(1)}to{transform:translate(64px,-44px) scale(1.12)}}
+@keyframes gradiente-texto{from{background-position:0% center}to{background-position:100% center}}
+@keyframes cinta-mover{to{transform:translateX(-50%)}}
+.hero::before{left:-56px;animation:pan-rejilla 48s linear infinite;translate:calc(var(--mx,0)*10px) calc(var(--my,0)*6px)}
+.hero::after{translate:calc(var(--mx,0)*-16px) calc(var(--my,0)*-10px)}
+.hero .contenedor::before{content:"";position:absolute;top:-140px;right:4%;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.22),rgba(56,189,248,0) 65%);z-index:-1;pointer-events:none;animation:flota-orbe-azul 26s ease-in-out infinite alternate;translate:calc(var(--mx,0)*22px) calc(var(--my,0)*14px)}
+.hero .contenedor::after{content:"";position:absolute;bottom:-90px;left:6%;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.22),rgba(245,158,11,0) 65%);z-index:-1;pointer-events:none;animation:flota-orbe-ambar 20s ease-in-out infinite alternate;translate:calc(var(--mx,0)*-12px) calc(var(--my,0)*-8px)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,#f59e0b,#fcd34d,#fbbf24,#38bdf8,#f59e0b);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:gradiente-texto 6s ease-in-out infinite alternate}
+}
+.particulas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+/* Brillo que cruza la tarjeta al pasar el mouse */
+.tarjeta.elevable{position:relative;overflow:hidden}
+.tarjeta.elevable::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.09) 50%,transparent 58%);transform:translateX(-130%);transition:transform .8s ease;pointer-events:none}
+.tarjeta.elevable:hover::after{transform:translateX(130%)}
+/* Barra de progreso de scroll + encabezado al bajar */
+.progreso-scroll{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;background:linear-gradient(90deg,var(--ambar),var(--celeste));transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+header{transition:background .3s ease,box-shadow .3s ease}
+header.con-scroll{background:rgba(7,13,26,.95);box-shadow:0 10px 32px rgba(0,0,0,.55)}
+/* Cinta en movimiento bajo el héroe (solo home, la inyecta el JS) */
+.cinta{overflow:hidden;background:linear-gradient(90deg,#0b1e3a,#123a7a);border-bottom:1px solid rgba(255,255,255,.08);padding:11px 0}
+.cinta-pista{display:flex;width:max-content;animation:cinta-mover 34s linear infinite}
+.cinta:hover .cinta-pista{animation-play-state:paused}
+.cinta span{white-space:nowrap;color:#cbd5e1;font-size:.92rem;font-weight:600;padding:0 20px}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}

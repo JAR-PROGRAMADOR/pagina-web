@@ -1,0 +1,33 @@
+---
+import { UNIVERSIDADES_INFO } from "../data/universidades-info";
+
+interface Props {
+  nombre: string;
+  sector: "Pública" | "Privada";
+}
+
+const { nombre, sector } = Astro.props;
+// El nombre base quita el marcador de sede para buscar la ficha, que es
+// una sola por institución aunque aparezca en varias ciudades.
+const base = nombre
+  .replace(/\s*\((sede[^)]*|seccional[^)]*|campus[^)]*|a distancia)\)\s*$/i, "")
+  .trim();
+const info = UNIVERSIDADES_INFO[base];
+---
+<li>
+  <span class="uni-nombre">{nombre}</span>
+  <button type="button" class="btn-info" data-info>Ver info</button>
+  <div class="uni-info oculto">
+    <p class="uni-ficha">
+      <span class="chip">{sector}</span>
+      {info?.caracter && <span class="chip">{info.caracter}</span>}
+      {info?.fundada && <span class="chip">Fundada en {info.fundada}</span>}
+      {info?.acreditacion === true && <span class="chip chip-verde">Acreditación de alta calidad</span>}
+      {info?.acreditacion === false && <span class="chip chip-gris">Sin acreditación institucional</span>}
+      {info?.programas && <span class="chip">≈{info.programas} pregrados</span>}
+    </p>
+    <p class={info?.resumen ? undefined : "texto-muted"}>
+      {info?.resumen || "Aún no tenemos información verificada de esta institución."}
+    </p>
+  </div>
+</li>

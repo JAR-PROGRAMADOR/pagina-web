@@ -134,7 +134,7 @@ export const UNIVERSIDADES = [
       "Fundación Universitaria Católica Lumen Gentium",
       "Fundación Universitaria San Martín (sede Cali)",
       "Corporación Universitaria Iberoamericana (sede Cali)",
-      "Corporación Universitaria de Ciencias Empresariales, Educación y Salud (UNICUCES)",
+      "Corporación Universitaria Centro Superior (UNICUCES)",
       "Fundación Academia de Dibujo Profesional",
       "Centro Colombiano de Estudios Profesionales (FCECEP)",
       "Fundación Tecnológica Autónoma del Pacífico",

@@ -16,7 +16,9 @@ export function aplicarFiltroUniversidades(
 
     let visiblesEnBloque = 0;
     bloque.querySelectorAll<HTMLLIElement>("li").forEach((li) => {
-      const coincide = !q || (li.textContent ?? "").toLowerCase().includes(q);
+      // El buscador compara solo con el nombre, no con el resumen de la ficha.
+      const nombre = li.querySelector(".uni-nombre")?.textContent ?? li.textContent ?? "";
+      const coincide = !q || nombre.toLowerCase().includes(q);
       li.classList.toggle("oculto", !coincide);
       if (coincide) visiblesEnBloque++;
     });

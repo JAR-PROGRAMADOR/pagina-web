@@ -13,3 +13,14 @@ function actualizar() {
 
 filtro.addEventListener("change", actualizar);
 buscar.addEventListener("input", actualizar);
+
+// Cada universidad tiene un botón "Ver info" que despliega su ficha con
+// el resumen, sin salir del directorio.
+lista.addEventListener("click", (e) => {
+  const btn = (e.target as HTMLElement).closest("[data-info]") as HTMLButtonElement | null;
+  if (!btn) return;
+  const panel = btn.parentElement?.querySelector(".uni-info") as HTMLElement | null;
+  if (!panel) return;
+  const abierto = panel.classList.toggle("oculto") === false;
+  btn.textContent = abierto ? "Ocultar info" : "Ver info";
+});

@@ -1,5 +1,6 @@
 ---
 import { UNIVERSIDADES, CIUDADES } from "../data/universidades";
+import UniItem from "./UniItem.astro";
 
 const total = UNIVERSIDADES.reduce(
   (n, c) => n + c.publicas.length + c.privadas.length,
@@ -10,7 +11,7 @@ const total = UNIVERSIDADES.reduce(
   <div class="contenedor">
     <span class="etiqueta">Universidades por ciudad</span>
     <h2>¿Qué universidades hay en tu ciudad?</h2>
-    <p class="sub">Todas las universidades e instituciones universitarias de Colombia, públicas y privadas: <b>{CIUDADES.length} ciudades · {total} instituciones</b>. Las públicas son gratuitas con la política de gratuidad si cumples los requisitos, y las privadas tienen becas por puntaje ICFES.</p>
+    <p class="sub">Todas las universidades e instituciones universitarias de Colombia, públicas y privadas: <b>{CIUDADES.length} ciudades · {total} instituciones</b>. Las públicas son gratuitas con la política de gratuidad si cumples los requisitos, y las privadas tienen becas por puntaje ICFES. Hunde en «Ver info» junto a cada universidad para ver su resumen: qué tipo de institución es, en qué año se fundó, si tiene acreditación de alta calidad y cuántos pregrados ofrece.</p>
     <div class="filtros">
       <select id="filtroCiudad" aria-label="Filtrar por ciudad">
         <option value="todas">Todas las ciudades</option>
@@ -26,7 +27,7 @@ const total = UNIVERSIDADES.reduce(
             <>
               <h4>Públicas</h4>
               <ul class="pub">
-                {u.publicas.map((n) => <li>{n}</li>)}
+                {u.publicas.map((n) => <UniItem nombre={n} sector="Pública" />)}
               </ul>
             </>
           )}
@@ -34,7 +35,7 @@ const total = UNIVERSIDADES.reduce(
             <>
               <h4>Privadas</h4>
               <ul class="priv">
-                {u.privadas.map((n) => <li>{n}</li>)}
+                {u.privadas.map((n) => <UniItem nombre={n} sector="Privada" />)}
               </ul>
             </>
           )}

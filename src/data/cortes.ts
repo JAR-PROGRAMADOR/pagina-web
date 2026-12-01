@@ -94,6 +94,16 @@ export const CORTES = [
     "fuente": "iasimulacros.com"
   },
   {
+    "carrera": "Ingeniería de Sistemas",
+    "universidad": "Universidad del Norte",
+    "ciudad": "Barranquilla",
+    "tipo": "Privada",
+    "corte": 350,
+    "periodo": "2025–2026",
+    "nota": "Rango publicado 350–380.",
+    "fuente": "sabero.co"
+  },
+  {
     "carrera": "Derecho",
     "universidad": "Universidad del Magdalena",
     "ciudad": "Santa Marta",
@@ -102,6 +112,16 @@ export const CORTES = [
     "periodo": "2026-I",
     "nota": "",
     "fuente": "iasimulacros.com"
+  },
+  {
+    "carrera": "Derecho",
+    "universidad": "Universidad del Norte",
+    "ciudad": "Barranquilla",
+    "tipo": "Privada",
+    "corte": 330,
+    "periodo": "2025–2026",
+    "nota": "Rango publicado 330–360.",
+    "fuente": "sabero.co"
   },
   {
     "carrera": "Psicología",
@@ -162,6 +182,16 @@ export const CORTES = [
     "periodo": "2026-2",
     "nota": "Para colegios de Risaralda.",
     "fuente": "iasimulacros.com"
+  },
+  {
+    "carrera": "Ingeniería Civil",
+    "universidad": "Universidad del Norte",
+    "ciudad": "Barranquilla",
+    "tipo": "Privada",
+    "corte": 360,
+    "periodo": "2025–2026",
+    "nota": "Rango publicado 360–390.",
+    "fuente": "sabero.co"
   },
   {
     "carrera": "Contaduría Pública",

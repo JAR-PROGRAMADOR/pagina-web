@@ -1,5 +1,6 @@
 // Datos verificados 2026-11-30 (ver ~/workspace/investigacion-orientacion-universitaria.md
-// y ~/workspace/investigacion-cortes-ampliados.md). Cortes en escala global ICFES 0-500.
+// y ~/workspace/investigacion-cortes-ampliados.md; ronda 2 en
+// ~/workspace/investigacion-cortes-carreras-2.md). Cortes en escala global ICFES 0-500.
 export interface Corte {
   carrera: string;
   universidad: string;
@@ -881,7 +882,157 @@ export const CORTES = [
     "periodo": "2024–2026",
     "nota": "Puntaje de referencia publicado por sabero.co",
     "fuente": "sabero.co — Puntaje de corte U. Distrital"
-  }
+  },
+  {
+    "carrera": "Ingeniería Agroindustrial",
+    "universidad": "Universidad del Atlántico",
+    "ciudad": "Sabanalarga",
+    "tipo": "Pública",
+    "corte": 255,
+    "periodo": "2022-2",
+    "nota": "Último \"Admitido por mérito\" (#29 de 29)",
+    "fuente": "uniatlantico.edu.co — Listado de admitidos 2022-2"
+  },
+  {
+    "carrera": "Ingeniería Biomédica",
+    "universidad": "Pontificia Universidad Javeriana Cali",
+    "ciudad": "Cali",
+    "tipo": "Privada",
+    "corte": 250,
+    "periodo": "vigente 2026",
+    "nota": "Mínimo de inscripción publicado (no corte de último admitido)",
+    "fuente": "javerianacali.edu.co — Página oficial del programa"
+  },
+  {
+    "carrera": "Finanzas",
+    "universidad": "Pontificia Universidad Javeriana Cali",
+    "ciudad": "Cali",
+    "tipo": "Privada",
+    "corte": 250,
+    "periodo": "vigente 2026",
+    "nota": "Mínimo de inscripción Saber 11",
+    "fuente": "javerianacali.edu.co — Página oficial del programa"
+  },
+  {
+    "carrera": "Negocios Internacionales",
+    "universidad": "Pontificia Universidad Javeriana Cali",
+    "ciudad": "Cali",
+    "tipo": "Privada",
+    "corte": 250,
+    "periodo": "vigente 2026",
+    "nota": "Mínimo de inscripción Saber 11",
+    "fuente": "javerianacali.edu.co — Página oficial del programa"
+  },
+  {
+    "carrera": "Mercadeo",
+    "universidad": "Pontificia Universidad Javeriana Cali",
+    "ciudad": "Cali",
+    "tipo": "Privada",
+    "corte": 250,
+    "periodo": "vigente 2026",
+    "nota": "Mínimo de inscripción Saber 11; texto verificado en la página oficial del programa",
+    "fuente": "javerianacali.edu.co — Página oficial del programa"
+  },
+  {
+    "carrera": "Gastronomía",
+    "universidad": "Pontificia Universidad Javeriana Cali",
+    "ciudad": "Cali",
+    "tipo": "Privada",
+    "corte": 250,
+    "periodo": "vigente 2026",
+    "nota": "Mínimo general de inscripción de la universidad (250 para todos los pregrados salvo Medicina); programa oficial \"Gastronomía y Artes Culinarias\"",
+    "fuente": "javerianacali.edu.co"
+  },
+  {
+    "carrera": "Antropología",
+    "universidad": "Universidad del Magdalena",
+    "ciudad": "Santa Marta",
+    "tipo": "Pública",
+    "corte": 250,
+    "periodo": "2019-II",
+    "nota": "Mínimo de admitidos por cupo regular (también 263 en 2019-I y 274 en 2020-I)",
+    "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos 2019–2020"
+  },
+  {
+    "carrera": "Música",
+    "universidad": "Universidad de los Andes",
+    "ciudad": "Bogotá",
+    "tipo": "Privada",
+    "corte": 300,
+    "periodo": "2027-1",
+    "nota": "Programa \"Música\", Facultad de Artes y Humanidades; exige además audición/examen individual",
+    "fuente": "Universidad de los Andes — Puntajes de corte ICFES 2027-1 (aplicativo oficial de admisiones)"
+  },
+  {
+    "carrera": "Licenciatura en Matemáticas",
+    "universidad": "Universidad del Magdalena",
+    "ciudad": "Santa Marta",
+    "tipo": "Pública",
+    "corte": 275,
+    "periodo": "2026-I",
+    "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
+  },
+  {
+    "carrera": "Licenciatura en Literatura y Lengua Castellana",
+    "universidad": "Universidad del Magdalena",
+    "ciudad": "Santa Marta",
+    "tipo": "Pública",
+    "corte": 297,
+    "periodo": "2026-I",
+    "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
+  },
+  {
+    "carrera": "Licenciatura en Tecnología",
+    "universidad": "Universidad del Magdalena",
+    "ciudad": "Santa Marta",
+    "tipo": "Pública",
+    "corte": 265,
+    "periodo": "2026-I",
+    "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
+  },
+  {
+    "carrera": "Licenciatura en Etnoeducación",
+    "universidad": "Universidad del Magdalena",
+    "ciudad": "Santa Marta",
+    "tipo": "Pública",
+    "corte": 246,
+    "periodo": "2026-I",
+    "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
+  },
+  {
+    "carrera": "Licenciatura en Ciencias Naturales y Educación Ambiental",
+    "universidad": "Universidad del Magdalena",
+    "ciudad": "Santa Marta",
+    "tipo": "Pública",
+    "corte": 269,
+    "periodo": "2026-I",
+    "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
+  },
+  {
+    "carrera": "Licenciatura en Artes",
+    "universidad": "Universidad del Magdalena",
+    "ciudad": "Santa Marta",
+    "tipo": "Pública",
+    "corte": 277,
+    "periodo": "2026-I",
+    "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
+  },
+  {
+    "carrera": "Licenciatura en Química",
+    "universidad": "Universidad del Magdalena",
+    "ciudad": "Santa Marta",
+    "tipo": "Pública",
+    "corte": 246,
+    "periodo": "2026-I",
+    "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
+  },
 ];
 
 // Carreras con al menos un corte global publicado.
@@ -904,7 +1055,9 @@ export const CARRERAS: string[] = [
   "Estudios Dirigidos",
   "Estudios Globales",
   "Filosofía",
+  "Finanzas",
   "Física",
+  "Gastronomía",
   "Geociencias",
   "Historia",
   "Historia del Arte",
@@ -925,6 +1078,7 @@ export const CARRERAS: string[] = [
   "Licenciatura en Artes Visuales",
   "Licenciatura en Bilingüismo",
   "Licenciatura en Biología",
+  "Licenciatura en Ciencias Naturales y Educación Ambiental",
   "Licenciatura en Ciencias Sociales",
   "Licenciatura en Educación",
   "Licenciatura en Educación Infantil",
@@ -941,8 +1095,11 @@ export const CARRERAS: string[] = [
   "Matemáticas",
   "Medicina",
   "Medicina Veterinaria",
+  "Mercadeo",
   "Microbiología",
+  "Música",
   "Narrativas Digitales",
+  "Negocios Internacionales",
   "Psicología",
-  "Química"
+  "Química",
 ];

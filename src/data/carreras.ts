@@ -1,5 +1,6 @@
 // Datos verificados 2026-11-30 (ver ~/workspace/investigacion-orientacion-universitaria.md
-// y ~/workspace/investigacion-cortes-ampliados.md). Cortes en escala global ICFES 0-500.
+// y ~/workspace/investigacion-cortes-ampliados.md; ronda 2 en
+// ~/workspace/investigacion-cortes-carreras-2.md). Cortes en escala global ICFES 0-500.
 // Catálogo completo de carreras de pregrado que se ofrecen en Colombia
 // (130 carreras en 11 áreas). El campo `rango` es el rango referencial nacional
 // en escala global 0-500 cuando hay uno publicado; "" significa "sin dato publicado"
@@ -146,7 +147,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Ingeniería Agroindustrial",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "170 – 255"
   },
   {
     "carrera": "Ingeniería de Petróleos",
@@ -156,7 +157,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Ingeniería Biomédica",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "250 – 310"
   },
   {
     "carrera": "Ingeniería de Telecomunicaciones",
@@ -166,7 +167,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Ingeniería Mecatrónica",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "190 – 330"
   },
   {
     "carrera": "Ingeniería Sanitaria",
@@ -286,7 +287,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Antropología",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "250 – 300"
   },
   {
     "carrera": "Lenguas Modernas",
@@ -366,12 +367,12 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Matemáticas",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "275 – 300"
   },
   {
     "carrera": "Licenciatura en Ciencias Sociales",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "173 – 208"
   },
   {
     "carrera": "Licenciatura en Educación Física, Recreación y Deportes",
@@ -381,12 +382,12 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Filosofía",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "230 – 300"
   },
   {
     "carrera": "Licenciatura en Literatura y Lengua Castellana",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "198 – 297"
   },
   {
     "carrera": "Licenciatura en Pedagogía Infantil",
@@ -396,7 +397,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Música",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "150 – 159"
   },
   {
     "carrera": "Comunicación Social",
@@ -416,7 +417,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Diseño Industrial",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "230 – 330"
   },
   {
     "carrera": "Diseño de Modas",
@@ -426,7 +427,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Artes Plásticas",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "230 – 330"
   },
   {
     "carrera": "Música",
@@ -446,12 +447,12 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Periodismo",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "260 – 350"
   },
   {
     "carrera": "Comunicación Audiovisual",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "260 – 350"
   },
   {
     "carrera": "Historia del Arte",
@@ -541,7 +542,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Turismo",
     "area": "Turismo, Gastronomía y Hotelería",
-    "rango": ""
+    "rango": "150 – 295"
   },
   {
     "carrera": "Gastronomía",
@@ -561,22 +562,22 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Tecnología",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "166 – 265"
   },
   {
     "carrera": "Administración Ambiental",
     "area": "Ciencias Económicas y Administrativas",
-    "rango": ""
+    "rango": "165 – 361"
   },
   {
     "carrera": "Licenciatura en Artes Visuales",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "172 – 174"
   },
   {
     "carrera": "Licenciatura en Etnoeducación",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "246 – 356"
   },
   {
     "carrera": "Licenciatura en Ciencias Naturales y Educación Ambiental",
@@ -636,7 +637,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Artes",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "277 – 300"
   },
   {
     "carrera": "Licenciatura en Biología",
@@ -656,7 +657,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Química",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "246 – 300"
   },
   {
     "carrera": "Procesos Petroquímicos",

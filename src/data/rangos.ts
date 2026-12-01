@@ -1,5 +1,6 @@
 // Datos verificados 2026-11-30 (ver ~/workspace/investigacion-orientacion-universitaria.md
-// y ~/workspace/investigacion-cortes-ampliados.md). Cortes en escala global ICFES 0-500.
+// y ~/workspace/investigacion-cortes-ampliados.md; ronda 2 en
+// ~/workspace/investigacion-cortes-carreras-2.md). Cortes en escala global ICFES 0-500.
 // Rangos referenciales nacionales por carrera (escala global 0-500).
 // Son orientativos: el corte real cambia cada semestre y por universidad.
 
@@ -45,5 +46,25 @@ export const RANGOS = {
   "Licenciatura en Bilingüismo": "313 – 322",
   "Ciencias del Deporte y la Recreación": "284 – 297",
   "Diseño": "230 – 330",
-  "Arte": "230 – 330"
+  "Arte": "230 – 330",
+  "Ingeniería Agroindustrial": "170 – 255",
+  "Ingeniería Biomédica": "250 – 310",
+  "Ingeniería Mecatrónica": "190 – 330",
+  "Administración Ambiental": "165 – 361",
+  "Turismo": "150 – 295",
+  "Diseño Industrial": "230 – 330",
+  "Artes Plásticas": "230 – 330",
+  "Periodismo": "260 – 350",
+  "Comunicación Audiovisual": "260 – 350",
+  "Licenciatura en Artes Visuales": "172 – 174",
+  "Antropología": "250 – 300",
+  "Licenciatura en Matemáticas": "275 – 300",
+  "Licenciatura en Ciencias Sociales": "173 – 208",
+  "Licenciatura en Filosofía": "230 – 300",
+  "Licenciatura en Literatura y Lengua Castellana": "198 – 297",
+  "Licenciatura en Música": "150 – 159",
+  "Licenciatura en Tecnología": "166 – 265",
+  "Licenciatura en Etnoeducación": "246 – 356",
+  "Licenciatura en Artes": "277 – 300",
+  "Licenciatura en Química": "246 – 300",
 };

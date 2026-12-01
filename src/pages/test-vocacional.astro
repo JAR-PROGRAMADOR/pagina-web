@@ -1,0 +1,50 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { AREAS_TEST, PREGUNTAS_TEST } from "../data/test-vocacional";
+import { CARRERAS_CATALOGO } from "../data/carreras";
+import { indiceDondeEstudiar } from "../lib/donde-estudiar";
+
+const datos = JSON.stringify({
+  areas: AREAS_TEST,
+  preguntas: PREGUNTAS_TEST,
+  catalogo: CARRERAS_CATALOGO,
+  conDato: Object.keys(indiceDondeEstudiar()),
+});
+---
+
+<Layout
+  title="Test vocacional — Tu Carrera Sí"
+  description="¿No sabes qué estudiar? Responde 9 preguntas cortas y te mostramos las áreas que más van contigo, con carreras de ejemplo de nuestro catálogo y dónde estudiarlas. Es solo una orientación, no un examen."
+>
+  <Header />
+  <main>
+    <section id="test-vocacional">
+      <div class="contenedor">
+        <span class="etiqueta">Test vocacional</span>
+        <h2>¿Qué carrera va contigo?</h2>
+        <p class="sub">Responde 9 preguntas cortas sobre lo que te gusta hacer, en qué eres bueno y en qué ambiente te ves trabajando. Al final te mostramos las 3 áreas que más van contigo, con carreras de ejemplo de nuestro catálogo y dónde estudiarlas.</p>
+
+        <div class="aviso separacion">
+          <b>Esto es solo una orientación, no un examen ni un diagnóstico.</b> No hay respuestas correctas ni incorrectas, y el resultado no decide por ti: es un punto de partida para explorar carreras. Tu puntaje ICFES, tus gustos y tu realidad son los que mandan.
+        </div>
+
+        <div class="simulador-caja">
+          <p class="progreso-test" id="progresoTest">Respondiste 0 de 9 preguntas</p>
+          <div id="preguntasTest"></div>
+          <button class="btn" id="btnTest" type="button">Ver mis áreas →</button>
+          <p id="errorTest" class="oculto"></p>
+          <div class="resultado" id="resultadoTest"></div>
+        </div>
+        <p class="nota-pie">Las carreras de ejemplo salen del catálogo de 130 carreras de Tu Carrera Sí, con su rango referencial. Para ver tu puntaje frente a cada carrera, usa el <a href="/simulador"><b>simulador</b></a>.</p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script type="application/json" id="datos-test" set:html={datos}></script>
+<script>
+  import "../scripts/test-vocacional-client";
+</script>

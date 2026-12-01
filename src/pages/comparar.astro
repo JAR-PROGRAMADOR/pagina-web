@@ -1,0 +1,62 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { CARRERAS_CATALOGO } from "../data/carreras";
+import { cortesPorCarrera } from "../lib/comparar";
+
+const carreras = [...CARRERAS_CATALOGO].sort((a, b) => a.carrera.localeCompare(b.carrera, "es"));
+const datos = JSON.stringify({ carreras, cortes: cortesPorCarrera() });
+---
+
+<Layout
+  title="Comparar carreras — Tu Carrera Sí"
+  description="Compara 2 o 3 carreras lado a lado con datos ya verificados: área, rango referencial y cortes exactos publicados por universidad. Sin duración ni costos: solo lo que está publicado."
+>
+  <Header />
+  <main>
+    <section id="comparar">
+      <div class="contenedor">
+        <span class="etiqueta">Comparar carreras</span>
+        <h2>Compara 2 o 3 carreras</h2>
+        <p class="sub">Elige las carreras y compáralas lado a lado con <b>solo datos ya verificados</b>: su área, su rango referencial nacional y los cortes exactos publicados por universidad. Si una carrera no tiene corte publicado, lo decimos así: sin inventar nada.</p>
+
+        <div class="simulador-caja">
+          <div class="form-grid">
+            <div class="campo">
+              <label for="compCarrera1">Carrera 1</label>
+              <select id="compCarrera1">
+                <option value="">Elige una carrera</option>
+                {carreras.map((c) => <option value={c.carrera}>{c.carrera}</option>)}
+              </select>
+            </div>
+            <div class="campo">
+              <label for="compCarrera2">Carrera 2</label>
+              <select id="compCarrera2">
+                <option value="">Elige una carrera</option>
+                {carreras.map((c) => <option value={c.carrera}>{c.carrera}</option>)}
+              </select>
+            </div>
+            <div class="campo">
+              <label for="compCarrera3">Carrera 3 (opcional)</label>
+              <select id="compCarrera3">
+                <option value="">Sin tercera carrera</option>
+                {carreras.map((c) => <option value={c.carrera}>{c.carrera}</option>)}
+              </select>
+            </div>
+          </div>
+          <button class="btn" id="btnComparar" type="button">Comparar →</button>
+          <p id="errorComparar" class="oculto"></p>
+          <div class="resultado" id="resultadoComparar"></div>
+        </div>
+        <p class="nota-pie">Los rangos son referenciales y los cortes cambian cada semestre y por universidad: tómalos como referencia, no como garantía. No mostramos duración ni costos porque no los tenemos verificados por carrera.</p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script type="application/json" id="datos-comparar" set:html={datos}></script>
+<script>
+  import "../scripts/comparar-client";
+</script>

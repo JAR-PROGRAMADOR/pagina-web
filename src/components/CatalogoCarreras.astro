@@ -24,13 +24,14 @@ for (const c of CARRERAS_CATALOGO) {
         <h3>{area}</h3>
         <table class="tabla">
           <thead>
-            <tr><th>Carrera</th><th>Rango referencial (0–500)</th></tr>
+            <tr><th>Carrera</th><th>Rango referencial (0–500)</th><th>Favorita</th></tr>
           </thead>
           <tbody>
             {carreras.map((c) => (
               <tr>
                 <td>{c.carrera}</td>
                 <td>{c.rango || "Sin dato publicado"}</td>
+                <td><button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre={c.carrera} aria-label={`Guardar ${c.carrera} en favoritas`} aria-pressed="false">☆</button></td>
               </tr>
             ))}
           </tbody>

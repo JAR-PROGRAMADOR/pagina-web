@@ -2,6 +2,11 @@
 // puntaje y llama a la lógica de src/lib/simulador.ts. No contiene lógica
 // de clasificación ni de render.
 import { simular, renderResultados } from "../lib/simulador";
+import { inicializarBotonesFavoritos, pintarBotonesFavoritos } from "../lib/favoritas";
+
+// Las estrellas de los resultados se pintan con delegación (los
+// resultados se renderizan por JS), así que valen también al re-simular.
+inicializarBotonesFavoritos();
 
 const puntajeInput = document.getElementById("puntaje") as HTMLInputElement;
 const ciudadSelect = document.getElementById("ciudadSim") as HTMLSelectElement;
@@ -21,6 +26,7 @@ function ejecutar() {
   }
   const r = simular(puntaje, ciudadSelect.value, suenoSelect.value);
   resultado.innerHTML = renderResultados(r);
+  pintarBotonesFavoritos(resultado);
   resultado.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 

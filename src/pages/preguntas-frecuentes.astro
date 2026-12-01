@@ -1,0 +1,81 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import PreguntasFrecuentes from "../components/PreguntasFrecuentes.astro";
+import Footer from "../components/Footer.astro";
+
+// JSON-LD FAQPage: mismo contenido que la página, en texto plano.
+// Se valida como JSON en el test jsdom (faq: JSON-LD válido).
+const faqs: Array<{ q: string; a: string }> = [
+  {
+    q: "¿Se puede repetir el ICFES?",
+    a: "Sí. Puedes presentar el Saber 11 las veces que quieras y las universidades toman tu mejor resultado. Hay dos aplicaciones al año (calendario A y B). Antes de volver a presentarlo, revisa en qué áreas te fue peor: tu resultado trae el puntaje por área y ahí es donde más puedes subir.",
+  },
+  {
+    q: "¿Qué es el puntaje global?",
+    a: "Es el número de 0 a 500 que resume tu Saber 11. Se calcula con tus 5 áreas, cada una de 0 a 100: Lectura Crítica, Matemáticas, Sociales y Ciudadanas y Ciencias Naturales pesan 3 cada una, e Inglés pesa 1. El promedio nacional de los últimos años ha estado entre 250 y 260 puntos.",
+  },
+  {
+    q: "¿Qué es el ponderado?",
+    a: "Es la forma en que algunas universidades públicas convierten tus 5 puntajes por área en un solo número, normalmente de 0 a 100, dándole más peso a las áreas que más importan para cada carrera: en Medicina pesan más Ciencias Naturales y Lectura Crítica; en Ingenierías, Matemáticas. Lo usan, entre otras, la UIS, la UPTC, la Universidad de Cartagena, Univalle y la Universidad Surcolombiana.",
+  },
+  {
+    q: "¿Qué es el corte?",
+    a: "El puntaje del último admitido en una convocatoria. No es un mínimo fijo ni una garantía para la siguiente: cambia cada semestre según los cupos y la cantidad de aspirantes. Por eso en este sitio los cortes son de referencia y siempre indicamos el periodo y la fuente.",
+  },
+  {
+    q: "¿Qué es el SNIES?",
+    a: "El Sistema Nacional de Información de la Educación Superior, el registro oficial del Ministerio de Educación Nacional donde están registradas las instituciones y los programas de educación superior. Que una institución o un programa esté en el SNIES es lo que lo hace oficial.",
+  },
+  {
+    q: "¿Qué es el registro calificado?",
+    a: "La autorización que el Ministerio de Educación Nacional le da a un programa para poder ofrecerse. Sin registro calificado vigente, el programa no puede admitir estudiantes nuevos. Es obligatorio y distinto de la acreditación, que es voluntaria.",
+  },
+  {
+    q: "¿Qué es la acreditación de alta calidad?",
+    a: "Un reconocimiento del Ministerio de Educación Nacional (con el Consejo Nacional de Acreditación) a las instituciones y programas que cumplen estándares altos de calidad. Es voluntaria: una institución puede tener registro calificado y ofrecer sus programas sin estar acreditada.",
+  },
+  {
+    q: "¿Qué es el Sisbén?",
+    a: "El Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales: la clasificación del Gobierno que mide la condición socioeconómica de los hogares. Los grupos A, B y C del Sisbén IV son los que dan acceso a la gratuidad Puedo Estudiar, junto con el estrato 1, 2 o 3.",
+  },
+  {
+    q: "¿Cómo funciona la gratuidad (Puedo Estudiar)?",
+    a: "Es la política de gratuidad del Gobierno Nacional (Ley 2307 de 2023, antes llamada Matrícula Cero). Cubre hasta el 100% de la matrícula en 67 instituciones públicas. No pide puntaje ICFES ni tiene convocatoria: el beneficio se aplica al matricularse si estás en una IES pública y perteneces a Sisbén IV grupos A, B o C, o a estrato 1, 2 o 3 (entre otras poblaciones vulnerables).",
+  },
+  {
+    q: "¿Qué pasa si no me alcanza el puntaje?",
+    a: "Nada se acaba. Las rutas reales son: estudiar en el SENA gratis (para la mayoría de programas no exige ICFES), hacer un tecnólogo y homologar hacia el pregrado, repetir el ICFES y usar tu mejor puntaje, presentarte a una sede regional (mismo título, corte más bajo) o entrar a una carrera parecida y pedir el cambio interno. Y la gratuidad no depende de tu puntaje.",
+  },
+  {
+    q: "¿Cuánto cuesta estudiar?",
+    a: "En las universidades públicas la matrícula no depende de la carrera sino de tu situación socioeconómica, y con Puedo Estudiar puede ser $0. En las privadas varía por universidad y por carrera: en 2026, Medicina llegaba a $38.220.000 por semestre en la Universidad de los Andes. La inscripción también varía por universidad y se paga una sola vez por proceso de admisión.",
+  },
+  {
+    q: "¿Cuándo son las inscripciones?",
+    a: "Cada universidad publica su propio calendario y las fechas cambian cada semestre. Para el periodo 2027-1, la mayoría de las públicas inscribió entre julio y noviembre de 2026 y al 1 de diciembre de 2026 solo quedaban abiertas unas pocas: UIS a distancia/virtual, Cauca, Quindío, Tolima y Pamplona. Verifica siempre en el portal oficial de cada universidad.",
+  },
+];
+
+const faqJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+});
+---
+
+<Layout
+  title="Preguntas frecuentes y glosario — Tu Carrera Sí"
+  description="Respuestas cortas sobre el ICFES, el puntaje global, el ponderado, el corte, el SNIES, el registro calificado, la acreditación, el Sisbén y la gratuidad Puedo Estudiar, más un glosario de términos universitarios."
+  jsonLd={faqJsonLd}
+>
+  <Header />
+  <main>
+    <PreguntasFrecuentes />
+  </main>
+  <Footer />
+</Layout>

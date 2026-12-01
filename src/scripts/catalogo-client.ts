@@ -1,6 +1,10 @@
 // Cableado del buscador del catálogo de carreras: filtra las 130
 // carreras por nombre o por área mientras se escribe, con contador
 // de resultados y estado vacío.
+import { inicializarBotonesFavoritos } from "../lib/favoritas";
+
+inicializarBotonesFavoritos();
+
 const buscar = document.getElementById("buscarCarrera") as HTMLInputElement;
 const contador = document.getElementById("contadorCarreras") as HTMLElement;
 const sinResultados = document.getElementById("sinCarreras") as HTMLElement;

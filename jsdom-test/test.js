@@ -1,0 +1,809 @@
+// Test jsdom de Tu Carrera Sí (durable: ~/workspace/pagina-web/jsdom-test/).
+// Corre con: cd ~/workspace/pagina-web/jsdom-test && node test.js
+// tras `npm run build` en ~/workspace/pagina-web.
+// jsdom NO ejecuta scripts type="module": se inyectan los chunks de
+// dist/_astro/ y los scripts en línea como <script> clásicos envueltos
+// en IIFE. Sin IntersectionObserver, el script de animaciones retorna
+// antes de esconder nada (sin .reveal), así que el revelado no se prueba
+// aquí; se prueba su red de seguridad en el código.
+const fs = require("fs");
+const path = require("path");
+const { JSDOM } = require("jsdom");
+
+const ROOT = "/home/hatch/workspace/pagina-web";
+const DIST = path.join(ROOT, "dist");
+const ASTRO = path.join(DIST, "_astro");
+
+let total = 0;
+let fallos = 0;
+function check(name, ok, extra) {
+  total++;
+  if (ok) console.log("OK  " + name + (extra ? " — " + extra : ""));
+  else {
+    fallos++;
+    console.log("FALLO  " + name + (extra ? " — " + extra : ""));
+  }
+}
+function text(el) {
+  return el ? el.textContent.replace(/\s+/g, " ").trim() : "";
+}
+function click(win, el) {
+  el.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
+}
+function fireInput(win, el, value) {
+  el.value = value;
+  el.dispatchEvent(new win.Event("input", { bubbles: true }));
+}
+function fireChange(win, el, value) {
+  el.value = value;
+  el.dispatchEvent(new win.Event("change", { bubbles: true }));
+}
+
+// Carga una página del build y ejecuta sus scripts de cliente.
+function loadPage(rel) {
+  const file = rel === "/" ? "index.html" : rel.replace(/^\//, "").replace(/\/$/, "") + "/index.html";
+  const html = fs.readFileSync(path.join(DIST, file), "utf8");
+  const dom = new JSDOM(html, {
+    url: "https://pagina-web.jerplay6.workers.dev" + (rel === "/" ? "/" : rel + "/"),
+    runScripts: "dangerously",
+  });
+  const win = dom.window;
+  const doc = win.document;
+  win.Element.prototype.scrollIntoView = function () {};
+  const scripts = [...doc.querySelectorAll('script[type="module"]')];
+  for (const s of scripts) {
+    let code = "";
+    if (s.src) {
+      const p = path.join(ASTRO, s.src.split("/").pop());
+      if (!fs.existsSync(p)) continue;
+      // Vite parte en chunks compartidos lo que usan varias entradas
+      // (p. ej. src/lib/favoritas.ts): un chunk con `import` no corre
+      // como script clásico, así que se resuelven los imports
+      // estáticos en línea, recursivamente, y se quitan los `export`.
+      code = resolverChunk(s.src.split("/").pop(), new Set());
+      code = code.replace(/^export\s+(default\s+)?/gm, "");
+      code = code.replace(/export\s*\{[^}]*\};?/g, "");
+    } else {
+      code = s.textContent;
+    }
+    if (!code.trim()) continue;
+    const el = doc.createElement("script");
+    el.textContent = "(function(){\n" + code + "\n})();";
+    doc.body.appendChild(el);
+  }
+  return { dom, win, doc };
+}
+
+// Devuelve el código de un chunk de dist/_astro con sus imports
+// estáticos relativos resueltos en línea (recursivo) y sin `export`.
+// Cada chunk importado va en su propia IIFE y devuelve sus exports:
+// así sus identificadores minificados (una letra) no chocan con los
+// del chunk que lo importa.
+function resolverChunk(nombre, vistos) {
+  if (vistos.has(nombre)) return "";
+  vistos.add(nombre);
+  let code = fs.readFileSync(path.join(ASTRO, nombre), "utf8");
+  code = code.replace(
+    /import\s*(?:([\w${},\s*]+?)\s*from\s*)?["']\.\/([^"']+)["'];?/g,
+    (_m, clause, dep) => {
+      const depCode = resolverChunk(dep, vistos);
+      return importarChunk(depCode, clause);
+    },
+  );
+  // No se quitan aquí los `export`: los necesita importarChunk para
+  // saber qué devuelve cada chunk importado; es importarChunk quien
+  // los quita de su código. Los del propio chunk de entrada (si los
+  // hay) se quitan en loadPage.
+  return code;
+}
+
+// Envuelve el código ya resuelto de un chunk importado en una IIFE que
+// devuelve sus exports, y lo liga a los nombres que pide el `import`.
+// `clause` es la parte entre `import` y `from` (o undefined si es solo
+// efecto lateral). Solo se soportan imports nombrados, que son los que
+// emite Vite en este build.
+function importarChunk(depCode, clause) {
+  // Mapa local -> exportado, del `export{a as b, c};` del chunk.
+  const mapa = new Map();
+  const exp = depCode.match(/export\s*\{([^}]*)\}/);
+  if (exp) {
+    for (const parte of exp[1].split(",")) {
+      const m = parte.trim().match(/^([\w$]+)(?:\s+as\s+([\w$]+))?$/);
+      if (m) mapa.set(m[1], m[2] || m[1]);
+    }
+  }
+  depCode = depCode.replace(/export\s*\{[^}]*\};?/g, "");
+  const cuerpo = depCode + "\nreturn {" + [...mapa.entries()].map(([loc, exp2]) => exp2 + ":" + loc).join(",") + "};";
+  if (!clause) return "(() => {\n" + cuerpo + "\n})();";
+  // Nombres que pide el import: "{a as b, c}" o "a as b, c".
+  const nombres = clause.replace(/[{}]/g, "").split(",").map((s) => s.trim()).filter(Boolean);
+  const ligas = nombres
+    .map((n) => {
+      const m = n.match(/^([\w$]+)(?:\s+as\s+([\w$]+))?$/);
+      if (!m) return null;
+      return (m[1] === "*" ? null : m[1]) + ":" + (m[2] || m[1]);
+    })
+    .filter(Boolean);
+  // `import * as ns`: se liga el objeto entero.
+  const ns = nombres.find((n) => n.startsWith("*"));
+  if (ns) {
+    const alias = ns.replace(/^\*\s+as\s+/, "").trim();
+    return "const " + alias + " = (() => {\n" + cuerpo + "\n})();";
+  }
+  return "const {" + ligas.join(",") + "} = (() => {\n" + cuerpo + "\n})();";
+}
+
+function cssCompilado() {
+  const f = fs.readdirSync(ASTRO).find((n) => n.endsWith(".css"));
+  return fs.readFileSync(path.join(ASTRO, f), "utf8");
+}
+const css = cssCompilado();
+
+// ---------- Layout y diseño ----------
+{
+  const { doc } = loadPage("/");
+  check("home: título", text(doc.querySelector("title")).includes("Tu Carrera Sí"));
+  check(
+    "home: meta Open Graph",
+    !!doc.querySelector('meta[property="og:title"]') &&
+      !!doc.querySelector('meta[property="og:description"]') &&
+      (doc.querySelector('meta[property="og:description"]') || { content: "" }).content.length > 20,
+  );
+  check(
+    "home: fuentes Cal Sans + Inter",
+    [...doc.querySelectorAll('link[href*="fonts.googleapis"]')].some((l) => l.href.includes("Cal+Sans")),
+  );
+  check("home: logo", text(doc.querySelector(".logo")).includes("Tu Carrera"));
+  const nav = [...doc.querySelectorAll(".nav nav a")].map((a) => a.getAttribute("href"));
+  check(
+    "home: menú con 6 enlaces",
+    ["/puntajes", "/pensum", "/universidades", "/becas", "/simulador", "/quienes-somos"].every((h) =>
+      nav.includes(h),
+    ),
+    nav.join(","),
+  );
+  check("home: pie con copyright Juan Romero", text(doc.querySelector("footer")).includes("© 2026 Juan Romero"));
+  check("home: sin emojis en títulos", !/[\u{1F300}-\u{1FAFF}]/u.test(text(doc.querySelector("main"))));
+}
+check("CSS compilado sin movimiento reducido (siempre prendido)", !css.includes("prefers-reduced-motion"));
+check("CSS compilado con fondo oscuro #070d1a", css.includes("#070d1a") || css.includes("#070D1A"));
+check("CSS compilado con animación de rejilla", css.includes("@keyframes pan-rejilla"));
+check("CSS compilado con cinta en movimiento", css.includes("@keyframes cinta-mover"));
+{
+  const anim = fs.readFileSync(path.join(ASTRO, fs.readdirSync(ASTRO).find((n) => n.startsWith("Layout.astro"))), "utf8");
+  check("home: red de seguridad del revelado", anim.includes(".reveal:not(.reveal-visible)"));
+}
+
+// ---------- Home ----------
+{
+  const { doc } = loadPage("/");
+  check("home: héroe con título", text(doc.querySelector(".hero h1")).includes("Tu puntaje ICFES"));
+  const stats = [...doc.querySelectorAll(".stat b")].map((b) => text(b));
+  check("home: estadísticas 78/368/130", stats.join(",").includes("78") && stats.join(",").includes("368") && stats.join(",").includes("130"), stats.join(","));
+  const tarjetas = [...doc.querySelectorAll("#inicio ~ section .tarjeta, .grid .tarjeta")].map((t) => text(t.querySelector("h3")));
+  check("home: Explora con los 6 temas originales", ["Puntajes ICFES", "Pensum", "Universidades", "Becas y ayudas", "Quiénes somos", "Te ayudamos"].every((t) => tarjetas.includes(t)), tarjetas.join(" | "));
+}
+
+// ---------- Puntajes ----------
+{
+  const { doc } = loadPage("/puntajes");
+  const bandas = [...doc.querySelectorAll(".banda .rango")].map((b) => text(b));
+  check(
+    "puntajes: 5 bandas",
+    ["Menos de 250", "250 – 299", "300 – 349", "350 – 399", "400 – 500"].every((b) => bandas.includes(b)),
+    bandas.join(","),
+  );
+  check("puntajes: fórmula del puntaje global", text(doc.querySelector(".formula")).includes("Lectura Crítica"));
+  check("puntajes: aviso de mecanismos", text(doc.querySelector(".aviso")).includes("ponderado"));
+  const filas = doc.querySelectorAll(".grupo-carreras tbody tr");
+  check("puntajes: catálogo con 130 carreras", filas.length === 130, String(filas.length));
+  const catalogo = [...doc.querySelectorAll(".grupo-carreras")].map((g) => text(g)).join(" ");
+  check("puntajes: Medicina 420 – 469 en catálogo", catalogo.includes("420 – 469"));
+  check("puntajes: Bacteriología 290 – 360 en catálogo", catalogo.includes("290 – 360"));
+  check("puntajes: Astronomía 320 – 390 en catálogo", catalogo.includes("320 – 390"));
+  check("puntajes: enlace al simulador", !!doc.querySelector('.grupo-carreras ~ .nota-pie a[href="/simulador"], .nota-pie a[href="/simulador"]'));
+  // Buscador del catálogo (función 2)
+  const { win: winP, doc: docP } = loadPage("/puntajes");
+  check("puntajes: barrita de búsqueda del catálogo", !!docP.getElementById("buscarCarrera"));
+  check("puntajes: contador inicial 130 carreras", text(docP.getElementById("contadorCarreras")) === "130 carreras");
+  const filasVisibles = () =>
+    [...docP.querySelectorAll(".grupo-carreras tbody tr")].filter((f) => !f.classList.contains("oculto"));
+  fireInput(winP, docP.getElementById("buscarCarrera"), "medicina");
+  check('puntajes: buscar "medicina" deja 2 carreras', filasVisibles().length === 2, filasVisibles().map((f) => text(f.querySelector("td"))).join(" | "));
+  check('puntajes: contador dice "2 de 130 carreras"', text(docP.getElementById("contadorCarreras")) === "2 de 130 carreras");
+  fireInput(winP, docP.getElementById("buscarCarrera"), "ingenieria");
+  check('puntajes: buscar "ingenieria" (sin tilde) encuentra varias', filasVisibles().length > 10, String(filasVisibles().length));
+  fireInput(winP, docP.getElementById("buscarCarrera"), "zzzsincoincidencia");
+  check("puntajes: sin coincidencia muestra aviso", !docP.getElementById("sinCarreras").classList.contains("oculto"));
+  check('puntajes: contador dice "0 de 130 carreras"', text(docP.getElementById("contadorCarreras")) === "0 de 130 carreras");
+  fireInput(winP, docP.getElementById("buscarCarrera"), "");
+  check("puntajes: al limpiar vuelven las 130", filasVisibles().length === 130, String(filasVisibles().length));
+}
+
+// ---------- Simulador ----------
+// Texto de la sección "Becas según tu puntaje" dentro de un resultado.
+function seccionBecas(res) {
+  const g = [...res.querySelectorAll(".grupo-resultados")].find((x) =>
+    text(x.querySelector("h3")).includes("Becas según tu puntaje"),
+  );
+  return g ? text(g) : "";
+}
+
+function simular(win, doc, puntaje, ciudad, sueno) {
+  const p = doc.getElementById("puntaje");
+  p.value = String(puntaje);
+  fireChange(win, doc.getElementById("ciudadSim"), ciudad);
+  fireChange(win, doc.getElementById("sueno"), sueno || "");
+  click(win, doc.getElementById("btnSimular"));
+  return doc.getElementById("resultado");
+}
+{
+  const { win, doc } = loadPage("/simulador");
+  check("sim: campo puntaje", !!doc.getElementById("puntaje"));
+  check("sim: 78 ciudades + todas", doc.getElementById("ciudadSim").querySelectorAll("option").length === 79, String(doc.getElementById("ciudadSim").querySelectorAll("option").length));
+  check("sim: 130 carreras soñadas + vacía", doc.getElementById("sueno").querySelectorAll("option").length === 131, String(doc.getElementById("sueno").querySelectorAll("option").length));
+  // Puntaje inválido
+  doc.getElementById("puntaje").value = "600";
+  click(win, doc.getElementById("btnSimular"));
+  check("sim: puntaje inválido muestra error", !doc.getElementById("errorSim").classList.contains("oculto"));
+  // Puntaje 320, todas las ciudades, sin sueño
+  const res = simular(win, doc, 320, "todas", "");
+  check("sim: 320 muestra oportunidades directas", text(res).includes("Oportunidades directas"));
+  check("sim: 320 muestra veredicto", !!res.querySelector(".veredicto"));
+  check("sim: 320 muestra plan (motivación)", text(res).includes("Tu plan desde hoy"));
+  // Becas según tu puntaje (función 3)
+  check("sim: 320 muestra sección Becas según tu puntaje", text(res).includes("Becas según tu puntaje"));
+  check("sim: 320 incluye Icesi 285", text(res).includes("Icesi") && text(res).includes("285"));
+  check("sim: 320 incluye becas por puesto (Andrés Bello)", text(res).includes("Andrés Bello"));
+  check("sim: 320 NO incluye Ecopetrol en becas (pide más de 350)", !seccionBecas(res).includes("Ecopetrol"));
+  check("sim: becas enlazan a /becas", !!res.querySelector('a[href="/becas"]'));
+  check("sim: 320 muestra nota de cortes", text(res).includes("cambian cada semestre"));
+  // Compartir por WhatsApp (función 1)
+  const btnWa = res.querySelector('a[href^="https://wa.me/?text="]');
+  check("sim: botón Compartir por WhatsApp", !!btnWa && text(btnWa).includes("Compartir por WhatsApp"));
+  if (btnWa) {
+    const msg = decodeURIComponent(btnWa.getAttribute("href").split("text=")[1]);
+    check("sim: WhatsApp lleva el puntaje 320", msg.includes("320"), msg.slice(0, 120));
+    check("sim: WhatsApp lleva una opción directa", msg.includes("Puedo estudiar:"), msg.slice(0, 200));
+    check("sim: WhatsApp lleva la URL del sitio", msg.includes("pagina-web.jerplay6.workers.dev/simulador"));
+  }
+  // Pensum toggle en la primera opción
+  const btnPensum = res.querySelector("[data-pensum]");
+  check("sim: botón Ver pensum presente", !!btnPensum);
+  if (btnPensum) {
+    const panel = btnPensum.closest(".opcion").nextElementSibling;
+    check("sim: panel de pensum oculto al inicio", panel.classList.contains("oculto"));
+    click(win, btnPensum);
+    check("sim: Ver pensum muestra el panel", !panel.classList.contains("oculto"));
+    check("sim: botón cambia a Ocultar pensum", text(btnPensum) === "Ocultar pensum");
+    click(win, btnPensum);
+    check("sim: Ocultar pensum lo esconde", panel.classList.contains("oculto"));
+  }
+  // Carrera soñada Medicina con 320
+  const res2 = simular(win, doc, 320, "todas", "Medicina");
+  check("sim: Medicina 320 dice que faltan puntos", text(res2).includes("Te faltan") || text(res2).includes("faltan"));
+  check("sim: Medicina 320 muestra parecidas", text(res2).includes("parecidas"));
+  // Puntaje bajo sin opciones directas (100: por debajo del menor rango, 150)
+  const res3 = simular(win, doc, 100, "todas", "");
+  check("sim: 100 muestra mensaje sin opciones", text(res3).includes("no encontramos cortes publicados"));
+  check("sim: 100 dice que aún no alcanza becas por puntaje", text(res3).includes("aún no alcanzas los mínimos de becas"));
+  check("sim: 100 NO incluye Icesi", !text(res3).includes("Icesi"));
+  check("sim: 100 sí incluye becas por puesto", text(res3).includes("Mejores Resultados Saber 11"));
+  const btnWa3 = res3.querySelector('a[href^="https://wa.me/?text="]');
+  if (btnWa3) {
+    const msg3 = decodeURIComponent(btnWa3.getAttribute("href").split("text=")[1]);
+    check("sim: WhatsApp sin opciones menciona rutas (SENA)", msg3.includes("SENA"), msg3.slice(0, 160));
+  } else {
+    check("sim: WhatsApp sin opciones menciona rutas (SENA)", false);
+  }
+  // Puntaje 400: todas las becas por umbral
+  const res4 = simular(win, doc, 400, "todas", "");
+  check("sim: 400 incluye Ecopetrol", text(res4).includes("Ecopetrol"));
+  check("sim: 400 incluye Sergio Arboleda", text(res4).includes("Sergio Arboleda"));
+}
+{
+  // Pensum real de Medicina en el panel
+  const { win, doc } = loadPage("/simulador");
+  const res = simular(win, doc, 450, "todas", "Medicina");
+  const btn = [...res.querySelectorAll("[data-pensum]")].find((b) => {
+    const h4 = b.closest(".opcion").querySelector("h4");
+    return h4 && h4.childNodes[0] && h4.childNodes[0].textContent.trim() === "Medicina";
+  });
+  check("sim: hay opción Medicina con 450", !!btn);
+  if (btn) {
+    click(win, btn);
+    const panel = btn.closest(".opcion").nextElementSibling;
+    check("sim: Ver pensum muestra el pensum de Medicina", text(panel).includes("UNAL") || text(panel).includes("12 sem"));
+  }
+}
+
+// ---------- Universidades ----------
+{
+  const { win, doc } = loadPage("/universidades");
+  check("uni: 78 ciudades en el datalist", doc.querySelectorAll("#listaCiudades option").length === 78, String(doc.querySelectorAll("#listaCiudades option").length));
+  const bloques = [...doc.querySelectorAll(".ciudad-bloque")];
+  check("uni: 78 bloques de ciudad", bloques.length === 78, String(bloques.length));
+  check("uni: primer bloque Aguachica (orden alfabético)", text(bloques[0].querySelector("h3")).startsWith("Aguachica"));
+  check("uni: 368 instituciones", doc.querySelectorAll(".uni-nombre").length === 368, String(doc.querySelectorAll(".uni-nombre").length));
+  // Filtro por ciudad
+  fireInput(win, doc.getElementById("filtroCiudad"), "santa");
+  const visibles = [...doc.querySelectorAll(".ciudad-bloque")].filter((b) => !b.classList.contains("oculto"));
+  check('uni: filtro "santa" deja 2 ciudades', visibles.length === 2, visibles.map((b) => text(b.querySelector("h3"))).join(" | "));
+  fireInput(win, doc.getElementById("filtroCiudad"), "bogotá");
+  const visBog = [...doc.querySelectorAll(".ciudad-bloque")].filter((b) => !b.classList.contains("oculto"));
+  check('uni: filtro "bogotá" deja 1 ciudad', visBog.length === 1);
+  fireInput(win, doc.getElementById("filtroCiudad"), "zzzsincoincidencia");
+  check("uni: sin coincidencia muestra aviso", !doc.getElementById("sinResultados").classList.contains("oculto"));
+  fireInput(win, doc.getElementById("filtroCiudad"), "");
+  // Buscar universidad por nombre
+  fireInput(win, doc.getElementById("buscarUni"), "Magdalena");
+  const visMag = [...doc.querySelectorAll(".ciudad-bloque")].filter((b) => !b.classList.contains("oculto"));
+  check('uni: buscar "Magdalena" encuentra bloques', visMag.length >= 1, String(visMag.length));
+  fireInput(win, doc.getElementById("buscarUni"), "");
+  // Ver info
+  const btnInfo = doc.querySelector("[data-info]");
+  check("uni: botón Ver info presente", !!btnInfo);
+  if (btnInfo) {
+    const panel = btnInfo.parentElement.querySelector(".uni-info");
+    check("uni: ficha oculta al inicio", panel.classList.contains("oculto"));
+    click(win, btnInfo);
+    check("uni: Ver info muestra la ficha", !panel.classList.contains("oculto"));
+    check("uni: ficha con sector y carácter", text(panel).includes("Pública") || text(panel).includes("Privada"));
+    check("uni: botón cambia a Ocultar info", text(btnInfo) === "Ocultar info");
+  }
+  const ficha = text(doc.querySelector(".uni-info"));
+  check("uni: ficha con Ingreso", ficha.includes("Ingreso"));
+  check("uni: ficha con Ayudas para estudiantes", ficha.includes("Ayudas para estudiantes"));
+}
+
+// ---------- Becas ----------
+{
+  const { doc } = loadPage("/becas");
+  const becas = text(doc.querySelector("#becas"));
+  check("becas: Puedo Estudiar presente", becas.includes("Puedo Estudiar"));
+  check("becas: 6 tarjetas de becas", doc.querySelectorAll(".beca").length === 6, String(doc.querySelectorAll(".beca").length));
+  check("becas: etiqueta Vigente con ✓", becas.includes("✓ Vigente"));
+  check("becas: aviso Ser Pilo Paga cerrado", becas.includes("Ser Pilo Paga"));
+  check("becas: Icesi 285 y Ecopetrol 350", becas.includes("285") && becas.includes("350"));
+}
+
+// ---------- Guía "Si no me alcanza" (función 5) ----------
+{
+  const { doc } = loadPage("/si-no-me-alcanza");
+  const guia = text(doc.querySelector("main"));
+  check("guia: 6 rutas presentes", ["SENA", "Tecnólogo", "Repetir el ICFES", "Sedes regionales", "cambio de carrera", "dinero"].every((r) => guia.includes(r)), guia.slice(0, 200));
+  check("guia: ejemplo UTP 399 / 472", guia.includes("399") && guia.includes("472"));
+  check("guia: enlaza a Becas", !!doc.querySelector('a[href="/becas"]'));
+  check("guia: enlaza al simulador", !!doc.querySelector('a[href="/simulador"]'));
+  check("guia: cita de Juan (puntaje es un dato)", guia.includes("El puntaje es un dato"));
+  const { doc: home } = loadPage("/");
+  check("guia: Explora tiene la tarjeta Si no me alcanza", !!home.querySelector('a[href="/si-no-me-alcanza"]'));
+  const nav = [...home.querySelectorAll(".nav nav a")].map((a) => a.getAttribute("href"));
+  check("guia: NO está en el menú principal", !nav.includes("/si-no-me-alcanza"), nav.join(","));
+}
+{
+  // El simulador enlaza la guía cuando no hay opciones o la soñada no alcanza
+  const { win, doc } = loadPage("/simulador");
+  const res100 = simular(win, doc, 100, "todas", "");
+  check("guia: simulador 100 enlaza la guía", !!res100.querySelector('a[href="/si-no-me-alcanza"]'));
+  const resMed = simular(win, doc, 320, "todas", "Medicina");
+  check("guia: Medicina 320 (no alcanza) enlaza la guía", !!resMed.querySelector('a[href="/si-no-me-alcanza"]'));
+  const res320 = simular(win, doc, 320, "todas", "");
+  check("guia: 320 sin sueño NO muestra la guía", !res320.querySelector('a[href="/si-no-me-alcanza"]'));
+}
+
+// ---------- ¿Dónde puedo estudiar? (función 6) ----------
+{
+  const { win, doc } = loadPage("/donde-estudiar");
+  check("donde: 83 carreras con dato + placeholder", doc.getElementById("carreraDonde").querySelectorAll("option").length === 84, String(doc.getElementById("carreraDonde").querySelectorAll("option").length));
+  check("donde: estado inicial pide elegir carrera", text(doc.getElementById("resultadoDonde")).includes("Elige una carrera"));
+  check("donde: Astronomía NO está (sin dato publicado)", ![...doc.getElementById("carreraDonde").querySelectorAll("option")].some((o) => o.value === "Astronomía"));
+  check("donde: aviso solo dato publicado", text(doc.querySelector("main")).includes("solo aparecen las universidades con dato publicado"));
+  fireChange(win, doc.getElementById("carreraDonde"), "Medicina");
+  const res = doc.getElementById("resultadoDonde");
+  check("donde: Medicina muestra UTP", text(res).includes("Universidad Tecnológica de Pereira"));
+  check("donde: Medicina muestra Unimagdalena", text(res).includes("Universidad del Magdalena"));
+  check("donde: Medicina muestra UIS (ponderado)", text(res).includes("Universidad Industrial de Santander"));
+  check("donde: Medicina etiqueta corte global", text(res).includes("Corte global ICFES (0–500)"));
+  check("donde: Medicina etiqueta ponderado", text(res).includes("Ponderado"));
+  const nMed = parseInt((text(res.querySelector("h3")).match(/(\d+)/) || ["0"])[0], 10);
+  check("donde: Medicina con 5+ universidades", nMed >= 5, String(nMed));
+  const { doc: home } = loadPage("/");
+  check("donde: Explora tiene la tarjeta ¿Dónde puedo estudiar?", !!home.querySelector('a[href="/donde-estudiar"]'));
+  const { doc: docP } = loadPage("/puntajes");
+  check("donde: Puntajes enlaza a dónde estudiar", !!docP.querySelector('a[href="/donde-estudiar"]'));
+}
+
+// ---------- Pensum y Quiénes somos ----------
+{
+  const { doc } = loadPage("/pensum");
+  check("pensum: ejemplo Medicina UNAL", text(doc.querySelector("main")).includes("Medicina"));
+  const { doc: doc2 } = loadPage("/quienes-somos");
+  check("quienes: historia de Juan Andrés Romero", text(doc2.querySelector("main")).includes("Juan Andrés Romero"));
+  check("quienes: 4 lecciones", text(doc2.querySelector("main")).includes("El puntaje es un dato"));
+}
+
+// ---------- Calculadora de ponderado (función 4) ----------
+function ponderar(win, doc, areas, universidad, programa) {
+  doc.getElementById("pondLc").value = String(areas.lc);
+  doc.getElementById("pondMat").value = String(areas.mat);
+  doc.getElementById("pondSoc").value = String(areas.soc);
+  doc.getElementById("pondCn").value = String(areas.cn);
+  doc.getElementById("pondIng").value = String(areas.ing);
+  fireChange(win, doc.getElementById("pondUni"), universidad);
+  fireChange(win, doc.getElementById("pondProg"), programa);
+  click(win, doc.getElementById("btnPonderado"));
+  return doc.getElementById("resultadoPonderado");
+}
+{
+  const { win, doc } = loadPage("/ponderado");
+  check("pond: título de la página", text(doc.querySelector("h2")).includes("puntaje ponderado"));
+  check("pond: fórmula visible", text(doc.querySelector(".formula")).includes("Ponderado"));
+  check("pond: 5 campos de área", ["pondLc", "pondMat", "pondSoc", "pondCn", "pondIng"].every((id) => !!doc.getElementById(id)));
+  check("pond: 3 universidades", doc.getElementById("pondUni").querySelectorAll("option").length === 3, String(doc.getElementById("pondUni").querySelectorAll("option").length));
+  check("pond: Univalle con 60 programas", doc.getElementById("pondProg").querySelectorAll("option").length === 61, String(doc.getElementById("pondProg").querySelectorAll("option").length));
+  // Medicina Univalle 2026-2: 92,54 (corte 93,10 → faltan 0,56)
+  const rMed = ponderar(win, doc, { lc: 90, mat: 92, soc: 88, cn: 95, ing: 100 }, "Universidad del Valle", "Medicina (diurna)");
+  check("pond: Medicina Univalle da 92,54", text(rMed).includes("92,54"), text(rMed).slice(0, 160));
+  check("pond: Medicina Univalle dice que faltan 0,56", text(rMed).includes("0,56"));
+  check("pond: Medicina muestra el desglose por área", text(rMed).includes("Lectura Crítica") && text(rMed).includes("30%"));
+  // Ing. de Sistemas Univalle: 93,27 ≥ corte 78,6 → alcanza
+  const rSis = ponderar(win, doc, { lc: 90, mat: 92, soc: 88, cn: 95, ing: 100 }, "Universidad del Valle", "Ing. de Sistemas (diurna)");
+  check("pond: Sistemas Univalle da 93,27", text(rSis).includes("93,27"));
+  check("pond: Sistemas Univalle alcanza el corte", text(rSis).includes("Alcanzas el corte"));
+  // Arquitectura: prueba específica 50% → sin comparación con corte
+  const rArq = ponderar(win, doc, { lc: 90, mat: 92, soc: 88, cn: 95, ing: 100 }, "Universidad del Valle", "Arquitectura (diurna)");
+  check("pond: Arquitectura advierte prueba específica", text(rArq).includes("prueba específica"));
+  check("pond: Arquitectura NO compara con corte", !text(rArq).includes("Alcanzas el corte"));
+  check("pond: Arquitectura dice su parte del ICFES de 50", text(rArq).includes("45,6 de 50"));
+  check("pond: Arquitectura muestra la fila de prueba específica", text(rArq).includes("Prueba específica") && text(rArq).includes("Parte del ICFES"));
+  // Distrital Sistemas: todo 70 → ponderado 70, referencia 73,65
+  const rDis = ponderar(win, doc, { lc: 70, mat: 70, soc: 70, cn: 70, ing: 70 }, "Universidad Distrital", "Ingeniería de Sistemas");
+  check("pond: Distrital Sistemas da 70", text(rDis).includes("Tu ponderado es 70"));
+  check("pond: Distrital muestra referencia (no corte)", text(rDis).includes("73,65") && text(rDis).includes("referencia"));
+  // Córdoba Enfermería: 70,25 (corte 70,75 → faltan 0,5)
+  const rCor = ponderar(win, doc, { lc: 70, mat: 60, soc: 65, cn: 80, ing: 55 }, "Universidad de Córdoba", "Enfermería");
+  check("pond: Córdoba Enfermería da 70,25", text(rCor).includes("70,25"), text(rCor).slice(0, 160));
+  check("pond: Córdoba Enfermería dice que faltan 0,5", text(rCor).includes("0,5"));
+  // Área vacía → error
+  doc.getElementById("pondLc").value = "";
+  click(win, doc.getElementById("btnPonderado"));
+  check("pond: área vacía muestra error", !doc.getElementById("errorPonderado").classList.contains("oculto"));
+  // Tarjeta informativa Cartagena (sin pesos)
+  check("pond: Cartagena como informativa (sin pesos)", text(doc.querySelector("main")).includes("sin ponderación por área"));
+  check("pond: Cartagena enlaza a su simulador oficial", !!doc.querySelector('a[href*="unicartagena.edu.co"]'));
+  // Enlaces a la calculadora desde Puntajes y el simulador
+  const { doc: docP } = loadPage("/puntajes");
+  check("pond: Puntajes enlaza a la calculadora", !!docP.querySelector('a[href="/ponderado"]'));
+}
+
+// ---------- Calculadora de puntaje global (en /ponderado) ----------
+function calcularGlobal(win, doc, areas) {
+  doc.getElementById("globLc").value = String(areas.lc);
+  doc.getElementById("globMat").value = String(areas.mat);
+  doc.getElementById("globSoc").value = String(areas.soc);
+  doc.getElementById("globCn").value = String(areas.cn);
+  doc.getElementById("globIng").value = String(areas.ing);
+  click(win, doc.getElementById("btnGlobal"));
+  return doc.getElementById("resultadoGlobal");
+}
+{
+  const { win, doc } = loadPage("/ponderado");
+  check("glob: 5 campos propios (glob*)", ["globLc", "globMat", "globSoc", "globCn", "globIng"].every((id) => !!doc.getElementById(id)));
+  check("glob: fórmula oficial visible", text(doc.querySelector("main")).includes("÷ 13 × 5"));
+  // 72,68,65,70,58 → (216+204+195+210+58)/13*5 = 339,6 → 340
+  const r340 = calcularGlobal(win, doc, { lc: 72, mat: 68, soc: 65, cn: 70, ing: 58 });
+  check("glob: 72/68/65/70/58 da 340", text(r340).includes("340"), text(r340).slice(0, 140));
+  check("glob: 340 es Por encima de la media", text(r340).includes("Por encima de la media"));
+  check("glob: banda etiquetada como orientativa, no oficial", text(r340).includes("orientativa") && text(r340).includes("no oficial"));
+  check("glob: desglose con pesos × 3 y × 1", text(r340).includes("× 3") && text(r340).includes("× 1"));
+  check("glob: enlaza al simulador", !!r340.querySelector('a[href="/simulador"]'));
+  // Todo 100 → 500, banda Alto
+  const r500 = calcularGlobal(win, doc, { lc: 100, mat: 100, soc: 100, cn: 100, ing: 100 });
+  check("glob: todo 100 da 500", text(r500).includes("500"));
+  check("glob: 500 es banda Alto", text(r500).includes("Alto"));
+  // Todo 50 → 250 exacto, banda 250–299 Alrededor de la media
+  const r250 = calcularGlobal(win, doc, { lc: 50, mat: 50, soc: 50, cn: 50, ing: 50 });
+  check("glob: todo 50 da 250", text(r250).includes("250"));
+  check("glob: 250 es Alrededor de la media", text(r250).includes("Alrededor de la media"));
+  // Todo 30 → 150, banda baja
+  const r150 = calcularGlobal(win, doc, { lc: 30, mat: 30, soc: 30, cn: 30, ing: 30 });
+  check("glob: todo 30 da 150 y es Por debajo de la media", text(r150).includes("150") && text(r150).includes("Por debajo de la media"));
+  // Área vacía → error
+  doc.getElementById("globLc").value = "";
+  click(win, doc.getElementById("btnGlobal"));
+  check("glob: área vacía muestra error", !doc.getElementById("errorGlobal").classList.contains("oculto"));
+  // La calculadora de ponderado sigue intacta en la misma página
+  check("glob: ponderado sigue presente (btnPonderado)", !!doc.getElementById("btnPonderado"));
+}
+
+// ---------- Test vocacional ----------
+{
+  const { win, doc } = loadPage("/test-vocacional");
+  check("test: 9 preguntas dibujadas", doc.querySelectorAll(".pregunta-test").length === 9, String(doc.querySelectorAll(".pregunta-test").length));
+  check("test: 4 opciones por pregunta", doc.querySelectorAll(".pregunta-test")[0].querySelectorAll(".opcion-test").length === 4);
+  check("test: progreso inicial 0 de 9", text(doc.getElementById("progresoTest")).includes("0 de 9"));
+  check("test: aviso de orientación, no examen", text(doc.querySelector("main")).includes("no un examen ni un diagnóstico"));
+  // Sin responder → error
+  click(win, doc.getElementById("btnTest"));
+  check("test: sin respuestas muestra error", !doc.getElementById("errorTest").classList.contains("oculto"));
+  // Responder la primera opción de cada pregunta
+  const preguntas = [...doc.querySelectorAll(".pregunta-test")];
+  preguntas.forEach((p) => click(win, p.querySelector(".opcion-test")));
+  check("test: progreso 9 de 9 tras responder todo", text(doc.getElementById("progresoTest")).includes("9 de 9"));
+  click(win, doc.getElementById("btnTest"));
+  const res = doc.getElementById("resultadoTest");
+  // Primera opción de cada pregunta: Salud 11, Básicas 3, Ingenierías 2
+  check("test: top 1 es Salud", text(res).includes("Salud"));
+  check("test: top incluye Ciencias Básicas e Ingenierías", text(res).includes("Ciencias Básicas") && text(res).includes("Ingenierías"));
+  check("test: ejemplo Medicina con su rango 420 – 469", text(res).includes("Medicina") && text(res).includes("420 – 469"));
+  check("test: ejemplo Ingeniería Civil con su rango", text(res).includes("Ingeniería Civil") && text(res).includes("370 – 455"));
+  check("test: enlace a dónde estudiar Medicina", !!res.querySelector('a[href^="/donde-estudiar?carrera=Medicina"]'));
+  check("test: enlaza al simulador", !!res.querySelector('a[href="/simulador"]'));
+  check("test: resultado repite que es orientación", text(res).includes("solo una orientación"));
+  // Volver a hacer el test
+  const btnRep = doc.getElementById("btnRepetir");
+  check("test: botón Volver a hacer el test", !!btnRep);
+  if (btnRep) {
+    click(win, btnRep);
+    check("test: al repetir, progreso vuelve a 0 de 9", text(doc.getElementById("progresoTest")).includes("0 de 9"));
+    check("test: al repetir, resultado vacío", text(doc.getElementById("resultadoTest")) === "");
+  }
+  const { doc: home } = loadPage("/");
+  check("test: Explora tiene la tarjeta Test vocacional", !!home.querySelector('a[href="/test-vocacional"]'));
+}
+
+// ---------- Comparar carreras ----------
+{
+  const { win, doc } = loadPage("/comparar");
+  check("comp: 3 selectores", ["compCarrera1", "compCarrera2", "compCarrera3"].every((id) => !!doc.getElementById(id)));
+  check("comp: 130 carreras + placeholder por selector", doc.getElementById("compCarrera1").querySelectorAll("option").length === 131, String(doc.getElementById("compCarrera1").querySelectorAll("option").length));
+  // Solo 1 carrera → error
+  fireChange(win, doc.getElementById("compCarrera1"), "Medicina");
+  click(win, doc.getElementById("btnComparar"));
+  check("comp: 1 carrera muestra error", !doc.getElementById("errorComparar").classList.contains("oculto"));
+  // Misma carrera 2 veces → error
+  fireChange(win, doc.getElementById("compCarrera2"), "Medicina");
+  click(win, doc.getElementById("btnComparar"));
+  check("comp: carrera repetida muestra error", !doc.getElementById("errorComparar").classList.contains("oculto"));
+  // Medicina vs Astronomía
+  fireChange(win, doc.getElementById("compCarrera2"), "Astronomía");
+  click(win, doc.getElementById("btnComparar"));
+  const res = doc.getElementById("resultadoComparar");
+  check("comp: tabla con Medicina y Astronomía", text(res).includes("Medicina") && text(res).includes("Astronomía"));
+  check("comp: áreas Salud y Ciencias Básicas", text(res).includes("Salud") && text(res).includes("Ciencias Básicas"));
+  check("comp: rangos 420 – 469 y 320 – 390", text(res).includes("420 – 469") && text(res).includes("320 – 390"));
+  check("comp: corte UTP Medicina 399", text(res).includes("Universidad Tecnológica de Pereira") && text(res).includes("399"));
+  check("comp: Astronomía sin corte publicado", text(res).includes("sin corte publicado"));
+  check("comp: NO muestra duración ni costos", !/duración|costo/i.test(text(res)));
+  check("comp: enlace a dónde estudiar Medicina", !!res.querySelector('a[href="/donde-estudiar?carrera=Medicina"]'));
+  check("comp: enlaza al simulador", !!res.querySelector('a[href="/simulador"]'));
+  // 3 carreras: Medicina, Derecho, Psicología
+  fireChange(win, doc.getElementById("compCarrera3"), "Derecho");
+  fireChange(win, doc.getElementById("compCarrera2"), "Psicología");
+  click(win, doc.getElementById("btnComparar"));
+  const res3 = doc.getElementById("resultadoComparar");
+  check("comp: 3 carreras en la tabla", text(res3).includes("Medicina") && text(res3).includes("Psicología") && text(res3).includes("Derecho"));
+  check("comp: Derecho y Psicología con sus rangos", text(res3).includes("347 – 448") && text(res3).includes("320 – 380"));
+  const { doc: home } = loadPage("/");
+  check("comp: Explora tiene la tarjeta Comparar carreras", !!home.querySelector('a[href="/comparar"]'));
+}
+
+// ---------- Mis favoritas ----------
+{
+  // Tarjeta en Explora (home)
+  const { doc: home } = loadPage("/");
+  check("fav: Explora tiene la tarjeta Mis favoritas", !!home.querySelector('a[href="/favoritas"]'));
+}
+{
+  // Página /favoritas vacía
+  const { doc } = loadPage("/favoritas");
+  check("fav: etiqueta Mis favoritas", text(doc.querySelector("#favoritas .etiqueta")).includes("Mis favoritas"));
+  check("fav: estado vacío visible", !doc.getElementById("sinFavoritas").classList.contains("oculto"));
+  check("fav: estado vacío dice Aún no tienes favoritas", text(doc.getElementById("sinFavoritas")).includes("Aún no tienes favoritas"));
+  check("fav: vacío enlaza a puntajes, universidades y simulador", !!doc.querySelector('a[href="/puntajes"]') && !!doc.querySelector('a[href="/universidades"]') && !!doc.querySelector('a[href="/simulador"]'));
+  check("fav: sin grupos al inicio", doc.querySelectorAll(".fav-grupo").length === 0);
+}
+{
+  // Estrella en el catálogo de Puntajes: guardar y quitar
+  const { win, doc } = loadPage("/puntajes");
+  const estrellas = doc.querySelectorAll(".grupo-carreras [data-fav-tipo='carrera']");
+  check("fav: catálogo con 130 estrellas", estrellas.length === 130, String(estrellas.length));
+  const primera = estrellas[0];
+  check("fav: estrella inicial ☆ y no guardada", text(primera) === "☆" && primera.getAttribute("aria-pressed") === "false");
+  click(win, primera);
+  check("fav: clic guarda la estrella (★)", text(primera) === "★" && primera.getAttribute("aria-pressed") === "true");
+  const guardadas = JSON.parse(win.localStorage.getItem("tu-carrera-favoritas") || "[]");
+  check("fav: localStorage guarda Medicina como carrera", guardadas.some((f) => f.tipo === "carrera" && f.nombre === "Medicina"), JSON.stringify(guardadas));
+  click(win, primera);
+  check("fav: segundo clic la quita (☆)", text(primera) === "☆");
+  check("fav: localStorage queda vacío al quitar", JSON.parse(win.localStorage.getItem("tu-carrera-favoritas") || "[]").length === 0);
+}
+{
+  // Estrella en el directorio de universidades, con su ciudad
+  const { win, doc } = loadPage("/universidades");
+  const estrellas = doc.querySelectorAll("[data-fav-tipo='universidad']");
+  check("fav: directorio con 368 estrellas", estrellas.length === 368, String(estrellas.length));
+  const primera = estrellas[0];
+  check("fav: estrella de universidad lleva su ciudad", primera.dataset.favCiudad === "Aguachica", primera.dataset.favCiudad);
+  click(win, primera);
+  check("fav: clic guarda la universidad (★)", text(primera) === "★");
+  const guardadas = JSON.parse(win.localStorage.getItem("tu-carrera-favoritas") || "[]");
+  check("fav: localStorage guarda la universidad con ciudad", guardadas.some((f) => f.tipo === "universidad" && f.ciudad === "Aguachica"), JSON.stringify(guardadas));
+}
+{
+  // Estrella en los resultados del simulador (render dinámico)
+  const { win, doc } = loadPage("/simulador");
+  const res = simular(win, doc, 320, "todas", "");
+  const estrellas = res.querySelectorAll("[data-fav-tipo='carrera']");
+  check("fav: resultados del simulador con estrellas", estrellas.length > 0, String(estrellas.length));
+  const primera = estrellas[0];
+  click(win, primera);
+  check("fav: estrella del simulador se guarda (★)", text(primera) === "★");
+  const guardadas = JSON.parse(win.localStorage.getItem("tu-carrera-favoritas") || "[]");
+  check("fav: simulador guarda la carrera en localStorage", guardadas.some((f) => f.tipo === "carrera" && f.nombre === primera.dataset.favNombre), JSON.stringify(guardadas));
+}
+{
+  // Página /favoritas con datos guardados: grupos, rangos y quitar
+  const { win, doc } = loadPage("/favoritas");
+  win.localStorage.setItem(
+    "tu-carrera-favoritas",
+    JSON.stringify([
+      { tipo: "carrera", nombre: "Medicina" },
+      { tipo: "universidad", nombre: "Universidad del Magdalena", ciudad: "Santa Marta" },
+    ]),
+  );
+  doc.dispatchEvent(new win.Event("favoritas-cambio"));
+  check("fav: con datos, el vacío se oculta", doc.getElementById("sinFavoritas").classList.contains("oculto"));
+  check("fav: grupo Carreras (1)", text(doc.querySelector("#listaFavoritas")).includes("Carreras (1)"));
+  check("fav: grupo Universidades (1)", text(doc.querySelector("#listaFavoritas")).includes("Universidades (1)"));
+  check("fav: Medicina con su rango 420 – 469", text(doc.querySelector("#listaFavoritas")).includes("Medicina") && text(doc.querySelector("#listaFavoritas")).includes("420 – 469"));
+  check("fav: Medicina enlaza a dónde estudiar", !!doc.querySelector('#listaFavoritas a[href="/donde-estudiar?carrera=Medicina"]'));
+  check("fav: Medicina enlaza al simulador", !!doc.querySelector('#listaFavoritas a[href="/simulador"]'));
+  check("fav: universidad con ciudad y sector", text(doc.querySelector("#listaFavoritas")).includes("Santa Marta") && text(doc.querySelector("#listaFavoritas")).includes("Pública"));
+  check("fav: universidad enlaza al directorio", !!doc.querySelector('#listaFavoritas a[href="/universidades"]'));
+  const btnQuitar = doc.querySelector('[data-quitar-nombre="Medicina"]');
+  check("fav: botón Quitar en Medicina", !!btnQuitar);
+  if (btnQuitar) {
+    click(win, btnQuitar);
+    check("fav: Quitar saca a Medicina de la lista", !text(doc.querySelector("#listaFavoritas")).includes("Medicina"));
+    const quedan = JSON.parse(win.localStorage.getItem("tu-carrera-favoritas") || "[]");
+    check("fav: Quitar la saca de localStorage", quedan.length === 1 && quedan[0].tipo === "universidad", JSON.stringify(quedan));
+  }
+  const btnQuitarUni = doc.querySelector('[data-quitar-nombre="Universidad del Magdalena"]');
+  if (btnQuitarUni) {
+    click(win, btnQuitarUni);
+    check("fav: al quitar todo, vuelve el estado vacío", !doc.getElementById("sinFavoritas").classList.contains("oculto"));
+  } else {
+    check("fav: al quitar todo, vuelve el estado vacío", false);
+  }
+}
+
+// ---------- ¿Cuánto cuesta estudiar? ----------
+{
+  // Tarjetas en Explora (home)
+  const { doc: home } = loadPage("/");
+  check("costos: Explora tiene la tarjeta ¿Cuánto cuesta estudiar?", !!home.querySelector('a[href="/costos"]'));
+  check("calend: Explora tiene la tarjeta Calendario de inscripciones", !!home.querySelector('a[href="/calendario"]'));
+}
+{
+  const { doc } = loadPage("/costos");
+  check("costos: etiqueta Costos", text(doc.querySelector(".etiqueta")).includes("Costos"));
+  check("costos: título ¿Cuánto cuesta estudiar?", text(doc.querySelector("h2")).includes("¿Cuánto cuesta estudiar?"));
+  check("costos: aviso valores de referencia 2026", text(doc.querySelector(".aviso")).includes("Valores de referencia, no precios fijos") && text(doc.querySelector(".aviso")).includes("confirma el valor en la página oficial"));
+  check("costos: Puedo Estudiar 100% en 67 IES", text(doc.body).includes("Puedo Estudiar") && text(doc.body).includes("67 instituciones") && text(doc.body).includes("Ley 2307 de 2023"));
+  check("costos: UNAL PBM sin valor en pesos", text(doc.body).includes("Puntaje Básico de Matrícula") && text(doc.body).includes("no se pudo verificar"));
+  check("costos: UdeA máximo $19.259.955", text(doc.body).includes("$19.259.955") && text(doc.body).includes("$146.980"));
+  check("costos: UNAD crédito $170.000", text(doc.body).includes("$170.000"));
+  check("costos: Uniandes $38.220.000 Medicina", text(doc.body).includes("$38.220.000"));
+  check("costos: Rosario Medicina $37.881.000", text(doc.body).includes("$37.881.000"));
+  check("costos: Sabana Medicina nuevos $34.419.000", text(doc.body).includes("$34.419.000"));
+  check("costos: Uninorte Medicina $19.022.300 con discrepancia $28.431.000", text(doc.body).includes("$19.022.300") && text(doc.body).includes("$28.431.000") && text(doc.body).includes("Discrepancia sin resolver"));
+  check("costos: Sergio Arboleda Santa Marta $4.799.300", text(doc.body).includes("$4.799.300"));
+  check("costos: UPB Trabajo Social $7.251.200", text(doc.body).includes("$7.251.200"));
+  check("costos: inscripción UdeA $90.800 y EAFIT $224.300", text(doc.body).includes("$90.800") && text(doc.body).includes("$224.300"));
+  check("costos: inscripción Uninorte $150.000 con discrepancia $115.500", text(doc.body).includes("$150.000") && text(doc.body).includes("$115.500"));
+  check("costos: sostenimiento etiquetado como referencia no oficial", text(doc.body).includes("estimaciones de referencia") && text(doc.body).includes("no cifras oficiales"));
+  check("costos: enlace a /becas", !!doc.querySelector('a[href="/becas"]'));
+  check("costos: NO publica valores no verificados (El Bosque, CES)", !/El Bosque|CES \$25\.300\.000/.test(text(doc.body)));
+}
+
+// ---------- Calendario de inscripciones ----------
+{
+  const { doc } = loadPage("/calendario");
+  check("calend: etiqueta Calendario", text(doc.querySelector(".etiqueta")).includes("Calendario"));
+  check("calend: título Calendario de inscripciones 2027-1", text(doc.querySelector("h2")).includes("Calendario de inscripciones 2027-1"));
+  check("calend: aviso verifica siempre en la página oficial", text(doc.querySelector(".aviso")).includes("Verifica siempre en la página oficial"));
+  check("calend: 5 universidades aún abiertas", text(doc.body).includes("Universidad del Cauca") && text(doc.body).includes("Universidad de Pamplona") && text(doc.body).includes("Universidad del Tolima") && text(doc.body).includes("Universidad del Quindío") && text(doc.body).includes("IPRED"));
+  const tablas = doc.querySelectorAll(".tabla-scroll table");
+  check("calend: tabla principal con 21 filas", tablas[0].querySelectorAll("tbody tr").length === 21, String(tablas[0].querySelectorAll("tbody tr").length));
+  check("calend: UNAL 6 jul – 24 ago 2026", text(doc.body).includes("6 jul – 24 ago 2026"));
+  check("calend: Pamplona hasta 30 dic 2026", text(doc.body).includes("30 dic 2026"));
+  check("calend: UNAL etiquetada Según prensa", text(doc.body).includes("Según prensa"));
+  check("calend: Quindío etiquetada según redes sociales, pendiente de confirmar", text(doc.body).includes("Según redes sociales, pendiente de confirmar"));
+  check("calend: Cundinamarca con verificación débil", text(doc.body).includes("Universidad de Cundinamarca") && text(doc.body).includes("no muestra el calendario de fechas"));
+  const filaCartagena = [...tablas[0].querySelectorAll("tbody tr")].find((tr) => text(tr).includes("Cartagena"));
+  check("calend: Cartagena con fechas oficiales, sin ampliación de redes", !!filaCartagena && text(filaCartagena).includes("23 nov 2026") && !/17 nov|18 nov/.test(text(filaCartagena)));
+  check("calend: nota Cartagena dice que la ampliación NO está confirmada", text(doc.body).includes("NO está confirmada en la página oficial"));
+  check("calend: enlace oficial UNAL", !!doc.querySelector('a[href="https://admisiones.unal.edu.co"]'));
+  check("calend: enlace oficial UTP", !!doc.querySelector('a[href="https://registro.utp.edu.co/calendario-vigente/calendario-inscripciones-primer-semestre-de-2027/"]'));
+  check("calend: sin fechas — UPN aún no publica fechas", text(doc.body).includes("Universidad Pedagógica Nacional") && text(doc.body).includes("Aún no publica fechas"));
+  check("calend: sin fechas — 9 universidades en la tabla", tablas[1].querySelectorAll("tbody tr").length === 9, String(tablas[1].querySelectorAll("tbody tr").length));
+  check("calend: enlace a si-no-me-alcanza", !!doc.querySelector('a[href="/si-no-me-alcanza"]'));
+}
+
+// ---------- Preguntas frecuentes + glosario y SEO técnico ----------
+{
+  // Tarjetas y enlaces
+  const { doc: home } = loadPage("/");
+  check("faq: Explora tiene la tarjeta Preguntas frecuentes y glosario", !!home.querySelector('a[href="/preguntas-frecuentes"]'));
+  check("faq: footer enlaza a preguntas frecuentes", !!home.querySelector('footer a[href="/preguntas-frecuentes"]'));
+}
+{
+  const { doc } = loadPage("/preguntas-frecuentes");
+  check("faq: etiqueta Preguntas frecuentes", text(doc.querySelector(".etiqueta")).includes("Preguntas frecuentes"));
+  check("faq: título Preguntas frecuentes y glosario", text(doc.querySelector("h2")).includes("Preguntas frecuentes y glosario"));
+  check("faq: 12 preguntas", doc.querySelectorAll("details.faq").length === 12, String(doc.querySelectorAll("details.faq").length));
+  check("faq: primera pregunta abierta por defecto", doc.querySelector("details.faq").hasAttribute("open"));
+  const cuerpo = text(doc.body);
+  check("faq: repetir ICFES las veces que quieras y mejor resultado", cuerpo.includes("las veces que quieras") && cuerpo.includes("mejor resultado"));
+  check("faq: puntaje global 0 a 500 y promedio 250 y 260", cuerpo.includes("0 a 500") && cuerpo.includes("250 y 260"));
+  check("faq: ponderado 0 a 100 y UIS/UPTC/Univalle", cuerpo.includes("0 a 100") && cuerpo.includes("UIS") && cuerpo.includes("Univalle"));
+  check("faq: corte es el último admitido", cuerpo.includes("último admitido"));
+  check("faq: SNIES registro oficial del MEN", cuerpo.includes("Sistema Nacional de Información de la Educación Superior"));
+  check("faq: registro calificado autorización del MEN", cuerpo.includes("autorización que el Ministerio de Educación Nacional"));
+  check("faq: acreditación voluntaria", cuerpo.includes("voluntaria"));
+  check("faq: Sisbén grupos A, B y C", cuerpo.includes("grupos A, B y C del Sisbén IV"));
+  check("faq: gratuidad Ley 2307 de 2023 y 67 instituciones", cuerpo.includes("Ley 2307 de 2023") && cuerpo.includes("67 instituciones públicas"));
+  check("faq: si no alcanza enlaza a si-no-me-alcanza", !!doc.querySelector('a[href="/si-no-me-alcanza"]'));
+  check("faq: cuánto cuesta enlaza a costos y cita $38.220.000", !!doc.querySelector('a[href="/costos"]') && cuerpo.includes("$38.220.000"));
+  check("faq: inscripciones enlaza a calendario y cita 1 de diciembre de 2026", !!doc.querySelector('a[href="/calendario"]') && cuerpo.includes("1 de diciembre de 2026"));
+  check("faq: glosario con 17 términos", doc.querySelectorAll(".glosario dt").length === 17, String(doc.querySelectorAll(".glosario dt").length));
+  check("faq: glosario tiene PBM, PIN, percentil y homologación", cuerpo.includes("Puntaje Básico de Matrícula") && cuerpo.includes("código de pago de la inscripción") && cuerpo.includes("percentil 70") && cuerpo.includes("reconocimiento de materias ya cursadas"));
+  check("faq: aviso de verificar en el portal oficial", cuerpo.includes("verifica los requisitos y fechas en el portal de admisiones"));
+  check("faq: enlaza al simulador", !!doc.querySelector('a[href="/simulador"]'));
+  // JSON-LD FAQPage válido
+  const ld = doc.querySelector('script[type="application/ld+json"]');
+  let json = null;
+  try { json = ld ? JSON.parse(ld.textContent) : null; } catch (e) { json = null; }
+  check("faq: JSON-LD presente y JSON válido", !!json);
+  check("faq: JSON-LD es FAQPage con 12 preguntas", !!json && json["@type"] === "FAQPage" && Array.isArray(json.mainEntity) && json.mainEntity.length === 12, json ? String(json.mainEntity && json.mainEntity.length) : "sin JSON");
+  check("faq: JSON-LD incluye gratuidad y corte", !!json && json.mainEntity.some((e) => e.name.includes("gratuidad")) && json.mainEntity.some((e) => e.name.includes("corte")));
+}
+{
+  // Sitemap y robots en dist/
+  check("seo: sitemap.xml existe en dist/", fs.existsSync(path.join(DIST, "sitemap.xml")));
+  check("seo: robots.txt existe en dist/", fs.existsSync(path.join(DIST, "robots.txt")));
+  const sitemap = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8");
+  const rutas = ["/", "/becas", "/calendario", "/comparar", "/costos", "/donde-estudiar", "/favoritas", "/pensum", "/ponderado", "/preguntas-frecuentes", "/puntajes", "/quienes-somos", "/si-no-me-alcanza", "/simulador", "/test-vocacional", "/universidades"];
+  check("seo: sitemap con las 16 páginas", rutas.every((r) => sitemap.includes("<loc>https://pagina-web.jerplay6.workers.dev" + (r === "/" ? "/" : r) + "</loc>")), String((sitemap.match(/<loc>/g) || []).length) + " loc");
+  const robots = fs.readFileSync(path.join(DIST, "robots.txt"), "utf8");
+  check("seo: robots permite todo y apunta al sitemap", robots.includes("User-agent: *") && robots.includes("Allow: /") && robots.includes("Sitemap: https://pagina-web.jerplay6.workers.dev/sitemap.xml"));
+  // Meta description propia en las 16 páginas
+  const descripciones = {
+    "/": "simula con tu puntaje",
+    "/becas": "Puedo Estudiar, ICETEX, SENA, Renta Joven",
+    "/calendario": "Fechas de inscripción y admisión 2027-1",
+    "/comparar": "Compara 2 o 3 carreras lado a lado",
+    "/costos": "Cuánto cuesta estudiar en Colombia",
+    "/donde-estudiar": "Elige una carrera y mira en qué universidades",
+    "/favoritas": "Tus carreras y universidades favoritas",
+    "/pensum": "qué materias se cursan en las carreras más pedidas",
+    "/ponderado": "Calcula tu puntaje ponderado 0–100",
+    "/preguntas-frecuentes": "Respuestas cortas sobre el ICFES",
+    "/puntajes": "puntaje global ICFES Saber 11 (0–500)",
+    "/quienes-somos": "historia de Juan Andrés Romero",
+    "/si-no-me-alcanza": "rutas reales paso a paso",
+    "/simulador": "Pon tu puntaje ICFES y tu ciudad",
+    "/test-vocacional": "Responde 9 preguntas cortas",
+    "/universidades": "Directorio de 368 instituciones",
+  };
+  for (const [ruta, frase] of Object.entries(descripciones)) {
+    const { doc } = loadPage(ruta);
+    const meta = doc.querySelector('meta[name="description"]');
+    check("seo: meta description en " + ruta, !!meta && meta.getAttribute("content").includes(frase), meta ? meta.getAttribute("content").slice(0, 60) + "…" : "sin meta");
+  }
+}
+
+console.log(`\n${total - fallos} OK, ${fallos} fallos`);
+process.exit(fallos ? 1 : 0);

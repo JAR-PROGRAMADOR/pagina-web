@@ -6,9 +6,11 @@ import { UNIVERSIDADES_AYUDAS } from "../data/universidades-ayudas";
 interface Props {
   nombre: string;
   sector: "Pública" | "Privada";
+  /** Ciudad del bloque donde aparece, para guardar la favorita con su sede. */
+  ciudad?: string;
 }
 
-const { nombre, sector } = Astro.props;
+const { nombre, sector, ciudad } = Astro.props;
 // El nombre base quita el marcador de sede para buscar la ficha, que es
 // una sola por institución aunque aparezca en varias ciudades.
 const base = nombre
@@ -21,6 +23,7 @@ const ayudas = UNIVERSIDADES_AYUDAS[base];
 <li>
   <span class="uni-nombre">{nombre}</span>
   <button type="button" class="btn-info" data-info>Ver info</button>
+  <button type="button" class="btn-fav" data-fav-tipo="universidad" data-fav-nombre={nombre} data-fav-ciudad={ciudad} aria-label={`Guardar ${nombre} en favoritas`} aria-pressed="false">☆</button>
   <div class="uni-info oculto">
     <p class="uni-ficha">
       <span class="chip">{sector}</span>

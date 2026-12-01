@@ -184,6 +184,19 @@ section h2{font-size:clamp(2rem,4.5vw,2.7rem);font-weight:600;letter-spacing:-.0
 .compartir p{color:#cbd5e1;font-size:.96rem;margin-bottom:14px}
 .btn-whatsapp{background:#25d366;color:#06281a}
 .btn-whatsapp:hover{box-shadow:0 12px 28px rgba(37,211,102,.35)}
+/* ---------- Test vocacional ---------- */
+.progreso-test{color:var(--muted);font-weight:600;margin-bottom:20px}
+.pregunta-test{margin-bottom:26px}
+.pregunta-test h3{font-size:1.15rem;margin-bottom:12px}
+.opciones-test{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opcion-test{font:inherit;font-weight:600;text-align:left;padding:13px 16px;border:2px solid rgba(148,163,184,.28);border-radius:12px;background:#0f1b33;color:var(--texto);cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.opcion-test:hover{border-color:var(--celeste)}
+.opcion-test.seleccionada{border-color:var(--ambar);background:rgba(245,158,11,.14);color:#fff}
+.opcion-test:focus-visible{outline:3px solid rgba(245,158,11,.7);outline-offset:2px}
+/* ---------- Comparar carreras ---------- */
+.lista-cortes{list-style:none;margin:0;padding:0}
+.lista-cortes li{padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font-size:.95rem;color:#e2e8f0}
+.lista-cortes li:first-child{border-top:0;padding-top:0}
 /* ---------- Tabla rangos ---------- */
 .tabla-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;background:#0f1b33;border:1px solid var(--borde);border-radius:var(--radio);overflow:hidden;font-size:.95rem;box-shadow:var(--sombra)}
@@ -223,6 +236,36 @@ footer .copyright{border-top:1px solid rgba(255,255,255,.1);margin-top:28px;padd
 #becas .grid .beca:first-child{grid-column:1/-1;background:linear-gradient(135deg,#0b1e3a,#1d4ed8);border:1px solid rgba(245,158,11,.4);color:#fff}
 #becas .grid .beca:first-child h3{color:#fff}
 #becas .grid .beca:first-child p{color:#dbeafe}
+
+/* ---------- Preguntas frecuentes y glosario ---------- */
+.faq{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 22px;font-family:var(--fuente);font-weight:700;color:#fff;font-size:1.05rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;color:var(--ambar);font-weight:800;font-size:1.2rem;line-height:1}
+.faq[open ] summary::after{content:"–"}
+.faq p{padding:0 22px 18px;color:#cbd5e1}
+.faq p b{color:#fff}
+.glosario{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.glosario div{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px 18px}
+.glosario dt{font-family:var(--fuente);font-weight:700;color:#fff;margin-bottom:4px}
+.glosario dd{color:#cbd5e1;font-size:.97rem}
+.enlaces-pie a{margin-right:16px;white-space:nowrap}
+
+/* ---------- Mis favoritas ---------- */
+.btn-fav{font-family:var(--fuente);font-size:1.15rem;line-height:1;color:#94a3b8;background:transparent;border:1px solid rgba(148,163,184,.3);border-radius:999px;padding:4px 10px;cursor:pointer;transition:color .15s ease,border-color .15s ease,background .15s ease}
+.btn-fav:hover{color:var(--ambar-claro);border-color:rgba(245,158,11,.6)}
+.btn-fav.activa{color:var(--ambar);border-color:rgba(245,158,11,.6);background:var(--ambar-suave)}
+.tabla td .btn-fav{margin-left:2px}
+.fav-vacio{background:var(--tarjeta);border:1px dashed rgba(148,163,184,.4);border-radius:16px;padding:26px;text-align:center;color:var(--muted);font-size:1.02rem}
+.fav-grupo{margin-bottom:28px}
+.fav-grupo h3{margin-bottom:12px}
+.fav-item{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;background:var(--tarjeta);border:1px solid var(--borde);border-left:3px solid var(--ambar);border-radius:16px;padding:18px 20px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.fav-item h4{font-size:1.06rem}
+.fav-item p{font-size:.96rem;color:#94a3b8}
+.fav-item p b{color:#e2e8f0}
+.fav-enlaces{margin-top:8px}
+.btn-quitar{font:inherit;font-size:.88rem;font-weight:700;color:#fca5a5;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.4);border-radius:999px;padding:7px 14px;cursor:pointer;flex-shrink:0;transition:background .15s ease}
+.btn-quitar:hover{background:rgba(248,113,113,.22)}
 
 /* ---------- Ficha de universidad (directorio) ---------- */
 .uni-nombre{font-weight:600}

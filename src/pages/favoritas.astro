@@ -1,0 +1,44 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { CARRERAS_CATALOGO } from "../data/carreras";
+import { UNIVERSIDADES } from "../data/universidades";
+
+// Datos ya verificados para resolver cada favorita guardada: rango de la
+// carrera y ciudad/sector de la universidad. Nada inventado: si una
+// favorita ya no está en el catálogo o el directorio, se muestra solo
+// su nombre para poder quitarla.
+const carreras = CARRERAS_CATALOGO.map((c) => ({ carrera: c.carrera, area: c.area, rango: c.rango }));
+const universidades = UNIVERSIDADES.flatMap((u) => [
+  ...u.publicas.map((nombre) => ({ nombre, ciudad: u.ciudad, sector: "Pública" as const })),
+  ...u.privadas.map((nombre) => ({ nombre, ciudad: u.ciudad, sector: "Privada" as const })),
+]);
+const datos = JSON.stringify({ carreras, universidades });
+---
+
+<Layout
+  title="Mis favoritas — Tu Carrera Sí"
+  description="Tus carreras y universidades favoritas, guardadas en tu navegador. Vuelve cuando quieras y compáralas con tu puntaje."
+>
+  <Header />
+  <main>
+    <section id="favoritas">
+      <div class="contenedor">
+        <span class="etiqueta">Mis favoritas</span>
+        <h2>Tus carreras y universidades favoritas</h2>
+        <p class="sub">Lo que guardes con la estrella ★ en el catálogo, en el simulador o en el directorio aparece aquí. Se guarda solo en tu navegador, en este dispositivo.</p>
+        <div id="listaFavoritas">
+          <p id="sinFavoritas" class="fav-vacio">Aún no tienes favoritas. Guarda carreras y universidades con la estrella ★ para verlas aquí.</p>
+        </div>
+        <p class="nota-pie">¿Buscas algo que guardar? Empieza en <a href="/puntajes"><b>el catálogo de carreras</b></a>, en <a href="/universidades"><b>el directorio de universidades</b></a> o en <a href="/simulador"><b>el simulador</b></a>.</p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script type="application/json" id="datos-favoritas" set:html={datos}></script>
+<script>
+  import "../scripts/favoritas-client";
+</script>

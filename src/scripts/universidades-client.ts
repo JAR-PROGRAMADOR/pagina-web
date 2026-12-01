@@ -1,6 +1,9 @@
 // Cableado del directorio de universidades: lee los controles y llama a la
 // lógica de src/lib/universidades.ts. No contiene lógica de filtrado.
 import { aplicarFiltroUniversidades } from "../lib/universidades";
+import { inicializarBotonesFavoritos } from "../lib/favoritas";
+
+inicializarBotonesFavoritos();
 
 const filtro = document.getElementById("filtroCiudad") as HTMLInputElement;
 const buscar = document.getElementById("buscarUni") as HTMLInputElement;

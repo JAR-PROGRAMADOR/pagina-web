@@ -213,3 +213,127 @@ boton.addEventListener("click", calcular);
   });
 });
 poblarProgramas();
+
+// ---------- Calculadora de puntaje global ----------
+// Fórmula oficial del ICFES:
+// global = (3·Lectura + 3·Matemáticas + 3·Sociales + 3·Ciencias + 1·Inglés) ÷ 13 × 5
+// Áreas 0–100, resultado 0–500. Las bandas son orientativas: el ICFES no
+// publica bandas oficiales para el puntaje global.
+const globLcInput = document.getElementById("globLc") as HTMLInputElement;
+const globMatInput = document.getElementById("globMat") as HTMLInputElement;
+const globSocInput = document.getElementById("globSoc") as HTMLInputElement;
+const globCnInput = document.getElementById("globCn") as HTMLInputElement;
+const globIngInput = document.getElementById("globIng") as HTMLInputElement;
+const btnGlobal = document.getElementById("btnGlobal") as HTMLButtonElement;
+const errorGlobal = document.getElementById("errorGlobal") as HTMLElement;
+const resultadoGlobal = document.getElementById("resultadoGlobal") as HTMLElement;
+
+const PESOS_GLOBAL = [
+  { clave: "lc", nombre: "Lectura Crítica", peso: 3 },
+  { clave: "mat", nombre: "Matemáticas", peso: 3 },
+  { clave: "soc", nombre: "Sociales y Ciudadanas", peso: 3 },
+  { clave: "cn", nombre: "Ciencias Naturales", peso: 3 },
+  { clave: "ing", nombre: "Inglés", peso: 1 },
+] as const;
+
+function bandaGlobal(global: number): { clase: string; nombre: string; texto: string } {
+  if (global < 250)
+    return {
+      clase: "bajo",
+      nombre: "Por debajo de la media",
+      texto:
+        "Estás por debajo de la media nacional (promedio de los últimos años: entre 250 y 260 puntos). Hay opciones reales: SENA, programas técnicos y tecnológicos y licenciaturas en regionales.",
+    };
+  if (global < 300)
+    return {
+      clase: "medio",
+      nombre: "Alrededor de la media",
+      texto:
+        "Estás alrededor de la media nacional. Ya abres Administración, Contaduría, Comunicación, Psicología y varias ingenierías en públicas regionales.",
+    };
+  if (global < 350)
+    return {
+      clase: "medio",
+      nombre: "Por encima de la media",
+      texto: "Estás por encima de la media nacional. Muchas carreras en universidades públicas te quedan al alcance.",
+    };
+  if (global < 400)
+    return {
+      clase: "bueno",
+      nombre: "Muy por encima de la media",
+      texto: "Estás muy por encima de la media nacional. Carreras muy demandadas empiezan a ser posibles, según la ciudad.",
+    };
+  return {
+    clase: "bueno",
+    nombre: "Alto",
+    texto: "Puntaje alto. Te abre las carreras más competidas y becas por puntaje en privadas.",
+  };
+}
+
+function calcularGlobal() {
+  errorGlobal.classList.add("oculto");
+  resultadoGlobal.innerHTML = "";
+  const areas = {
+    lc: leerArea(globLcInput),
+    mat: leerArea(globMatInput),
+    soc: leerArea(globSocInput),
+    cn: leerArea(globCnInput),
+    ing: leerArea(globIngInput),
+  };
+  if (Object.values(areas).some((v) => v === null)) {
+    errorGlobal.textContent = "Escribe tus 5 puntajes por área, cada uno un número entre 0 y 100.";
+    errorGlobal.classList.remove("oculto");
+    return;
+  }
+  const aportes = PESOS_GLOBAL.map((a) => ({
+    nombre: a.nombre,
+    puntaje: areas[a.clave] as number,
+    peso: a.peso,
+    aporte: (((areas[a.clave] as number) * a.peso) / 13) * 5,
+  }));
+  const exacto = aportes.reduce((n, a) => n + a.aporte, 0);
+  const global = Math.round(exacto);
+  const banda = bandaGlobal(global);
+
+  let html =
+    '<div class="veredicto ' +
+    banda.clase +
+    '"><h3>Tu puntaje global es ' +
+    global +
+    " sobre 500 — " +
+    esc(banda.nombre) +
+    "</h3><p>" +
+    esc(banda.texto) +
+    "</p><p>Esta banda es <b>orientativa</b>, no oficial: el ICFES no publica bandas oficiales para el puntaje global.</p></div>";
+  html +=
+    '<div class="grupo-resultados"><h3>Cómo se calculó</h3>' +
+    '<div class="tabla-scroll"><table><tr><th>Área</th><th>Tu puntaje</th><th>Peso</th><th>Aporte</th></tr>' +
+    aportes
+      .map(
+        (a) =>
+          "<tr><td>" +
+          esc(a.nombre) +
+          "</td><td>" +
+          a.puntaje +
+          "</td><td>× " +
+          a.peso +
+          "</td><td>" +
+          fmt(a.aporte) +
+          "</td></tr>",
+      )
+      .join("") +
+    '<tr><td><b>Puntaje global</b></td><td></td><td><b>÷ 13 × 5</b></td><td><b>' +
+    global +
+    "</b></td></tr></table></div>" +
+    '<p class="nota-resultado">Fórmula oficial del ICFES: (3·Lectura + 3·Matemáticas + 3·Sociales + 3·Ciencias + 1·Inglés) ÷ 13 × 5.</p>' +
+    '<p class="accion"><a href="/simulador"><b>Probar este puntaje en el simulador →</b></a></p></div>';
+  resultadoGlobal.innerHTML = html;
+  resultadoGlobal.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+btnGlobal.addEventListener("click", calcularGlobal);
+[globLcInput, globMatInput, globSocInput, globCnInput, globIngInput].forEach((input) => {
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") calcularGlobal();
+  });
+});

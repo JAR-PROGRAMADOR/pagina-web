@@ -265,6 +265,7 @@ function tarjetaOpcion(
     (o.nota ? "<p>" + esc(o.nota) + "</p>" : "") +
     '<p class="fuente-corte">Corte ' + esc(o.periodo) + " · Fuente: " + esc(o.fuente) + "</p>" +
     '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button>' +
+    ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false">☆</button>' +
     '</div><div class="corte"><b>' + esc(String(o.corte)) + "</b><span>puntaje de corte</span></div></div>" +
     panelPensum(o.carrera)
   );
@@ -308,7 +309,8 @@ export function renderResultados(r: ResultadoSimulacion): string {
       html +=
         '<div class="opcion"><div><h4>' + esc(o.carrera) + "</h4>" +
         "<p>Rango referencial nacional: <b>" + esc(o.rango) + " puntos</b></p>" +
-        '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button></div>' +
+        '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button>' +
+        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false">☆</button></div>' +
         '<div class="corte"><b>' + esc(o.rango) + "</b><span>rango referencial</span></div></div>" +
         panelPensum(o.carrera);
     });
@@ -357,7 +359,8 @@ export function renderResultados(r: ResultadoSimulacion): string {
         "<p><b>" + esc(o.universidad) + "</b> · " + esc(o.ciudad) + " · " + esc(o.mecanismo) + "</p>" +
         (o.nota ? "<p>" + esc(o.nota) + "</p>" : "") +
         '<p class="fuente-corte">Corte ' + esc(o.periodo) + "</p>" +
-        '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button></div>' +
+        '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button>' +
+        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false">☆</button></div>' +
         '<div class="corte"><b>' + esc(o.corte) + "</b><span>corte en su escala</span></div></div>" +
         panelPensum(o.carrera);
     });

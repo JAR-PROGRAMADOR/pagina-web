@@ -4,11 +4,13 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  jsonLd?: string;
 }
 
 const {
   title = "Tu Carrera Sí — Tu puntaje ICFES sí alcanza para estudiar en Colombia",
   description = "Orientación para aspirantes a la universidad en Colombia: puntajes ICFES, pensum, universidades por ciudad y un simulador que te muestra qué carreras y universidades puedes alcanzar con tu puntaje.",
+  jsonLd,
 } = Astro.props;
 ---
 <!doctype html>
@@ -21,6 +23,7 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

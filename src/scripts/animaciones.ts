@@ -4,77 +4,15 @@
 // solo CSS + este script.
 // Dirección ui-ux-pro-max (gsap: Scroll Reveal sutil + Stagger List):
 // fundido + subida pequeña (12-14px), 300-450ms, stagger ~70ms.
-// La página se ve completa sin JS, sin IntersectionObserver o con
-// movimiento reducido: en esos casos el script no esconde nada.
-// El encabezado trae un botón (#btn-movimiento) que prende o apaga el
-// movimiento desde la página (se guarda en localStorage); "sí" lo fuerza
-// aunque el sistema tenga movimiento reducido.
+// El movimiento SIEMPRE está prendido (decisión de Juan): el script no
+// consulta el ajuste de movimiento reducido del sistema y las animaciones
+// cargan siempre. Sin JS o sin IntersectionObserver, la página se ve
+// completa y el fondo del héroe se mueve igual por CSS.
 (function () {
   var doc = document;
 
-  function movimientoReducido() {
-    try {
-      return (
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      );
-    } catch (e) {
-      return false;
-    }
-  }
-
-  // Botón del encabezado (#btn-movimiento): el usuario puede prender o
-  // apagar el movimiento desde la página, sin tocar Windows. La elección
-  // se guarda en localStorage ("tu-carrera-movimiento": "si" | "no") y
-  // se aplica al cargar: "si" fuerza el movimiento aunque el sistema
-  // tenga movimiento reducido; "no" lo apaga. Sin elección, se sigue
-  // el sistema. El botón se conecta antes de cualquier retorno, para
-  // que funcione incluso con el movimiento apagado.
-  var prefMovimiento: string | null = null;
-  try {
-    prefMovimiento = window.localStorage.getItem("tu-carrera-movimiento");
-  } catch (e) {
-    prefMovimiento = null;
-  }
-  var forzarMovimiento = prefMovimiento === "si";
-  var apagarMovimiento = prefMovimiento === "no";
-  var movimientoActivo = forzarMovimiento
-    ? true
-    : apagarMovimiento
-      ? false
-      : !movimientoReducido();
-  var btnMovimiento = doc.getElementById("btn-movimiento");
-  if (btnMovimiento) {
-    btnMovimiento.textContent = movimientoActivo
-      ? "Movimiento: sí"
-      : "Movimiento: no";
-    btnMovimiento.setAttribute(
-      "aria-pressed",
-      movimientoActivo ? "true" : "false"
-    );
-    btnMovimiento.addEventListener("click", function () {
-      try {
-        window.localStorage.setItem(
-          "tu-carrera-movimiento",
-          movimientoActivo ? "no" : "si"
-        );
-      } catch (e) {}
-      try {
-        window.location.reload();
-      } catch (e) {}
-    });
-  }
-
-  // Sin movimiento reducido, sin observer o sin JS: todo visible y quieto.
-  if (apagarMovimiento) {
-    doc.documentElement.classList.add("movimiento-apagado");
-    return;
-  }
-  if (forzarMovimiento) {
-    doc.documentElement.classList.add("movimiento-forzado");
-  } else if (movimientoReducido()) {
-    return;
-  }
+  // Sin observer o sin JS: todo visible y quieto (las animaciones de JS
+  // no pueden correr, pero el fondo del héroe se mueve igual por CSS).
   if (typeof window.IntersectionObserver === "undefined") return;
 
   doc.documentElement.classList.add("animaciones");

@@ -1,6 +1,7 @@
 // Datos verificados 2026-11-30 (ver ~/workspace/investigacion-orientacion-universitaria.md
 // y ~/workspace/investigacion-cortes-ampliados.md; ronda 2 en
-// ~/workspace/investigacion-cortes-carreras-2.md). Cortes en escala global ICFES 0-500.
+// ~/workspace/investigacion-cortes-carreras-2.md).
+// Ronda 3 (2026-12-01): los 68 rangos que faltaban los aportó Juan directamente. Cortes en escala global ICFES 0-500.
 // Catálogo completo de carreras de pregrado que se ofrecen en Colombia
 // (130 carreras en 11 áreas). El campo `rango` es el rango referencial nacional
 // en escala global 0-500 cuando hay uno publicado; "" significa "sin dato publicado"
@@ -47,47 +48,47 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Fisioterapia",
     "area": "Salud",
-    "rango": ""
+    "rango": "290 – 360"
   },
   {
     "carrera": "Bacteriología",
     "area": "Salud",
-    "rango": ""
+    "rango": "290 – 360"
   },
   {
     "carrera": "Terapia Ocupacional",
     "area": "Salud",
-    "rango": ""
+    "rango": "270 – 330"
   },
   {
     "carrera": "Fonoaudiología",
     "area": "Salud",
-    "rango": ""
+    "rango": "270 – 330"
   },
   {
     "carrera": "Instrumentación Quirúrgica",
     "area": "Salud",
-    "rango": ""
+    "rango": "270 – 340"
   },
   {
     "carrera": "Administración en Salud",
     "area": "Salud",
-    "rango": ""
+    "rango": "240 – 310"
   },
   {
     "carrera": "Salud Ocupacional",
     "area": "Salud",
-    "rango": ""
+    "rango": "230 – 300"
   },
   {
     "carrera": "Optometría",
     "area": "Salud",
-    "rango": ""
+    "rango": "280 – 340"
   },
   {
     "carrera": "Microbiología",
     "area": "Salud",
-    "rango": ""
+    "rango": "290 – 350"
   },
   {
     "carrera": "Ingeniería Civil",
@@ -142,7 +143,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Ingeniería Ambiental",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "280 – 350"
   },
   {
     "carrera": "Ingeniería Agroindustrial",
@@ -152,7 +153,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Ingeniería de Petróleos",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "310 – 375"
   },
   {
     "carrera": "Ingeniería Biomédica",
@@ -162,7 +163,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Ingeniería de Telecomunicaciones",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "270 – 340"
   },
   {
     "carrera": "Ingeniería Mecatrónica",
@@ -172,32 +173,32 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Ingeniería Sanitaria",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "260 – 330"
   },
   {
     "carrera": "Ingeniería de Minas",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "270 – 340"
   },
   {
     "carrera": "Ingeniería Metalúrgica",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "260 – 330"
   },
   {
     "carrera": "Ingeniería de Procesos",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "280 – 345"
   },
   {
     "carrera": "Ciencia de Datos",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "310 – 380"
   },
   {
     "carrera": "Ingeniería de Inteligencia Artificial",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "310 – 380"
   },
   {
     "carrera": "Administración de Empresas",
@@ -227,27 +228,27 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Finanzas",
     "area": "Ciencias Económicas y Administrativas",
-    "rango": ""
+    "rango": "280 – 350"
   },
   {
     "carrera": "Negocios Internacionales",
     "area": "Ciencias Económicas y Administrativas",
-    "rango": ""
+    "rango": "290 – 370"
   },
   {
     "carrera": "Comercio Internacional",
     "area": "Ciencias Económicas y Administrativas",
-    "rango": ""
+    "rango": "270 – 340"
   },
   {
     "carrera": "Mercadeo",
     "area": "Ciencias Económicas y Administrativas",
-    "rango": ""
+    "rango": "250 – 320"
   },
   {
     "carrera": "Administración Pública",
     "area": "Ciencias Económicas y Administrativas",
-    "rango": ""
+    "rango": "240 – 310"
   },
   {
     "carrera": "Psicología",
@@ -282,7 +283,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Sociología",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "260 – 330"
   },
   {
     "carrera": "Antropología",
@@ -292,42 +293,42 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Lenguas Modernas",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "290 – 360"
   },
   {
     "carrera": "Literatura",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "260 – 330"
   },
   {
     "carrera": "Traducción",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "280 – 340"
   },
   {
     "carrera": "Geografía",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "240 – 310"
   },
   {
     "carrera": "Teología",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "220 – 300"
   },
   {
     "carrera": "Arqueología",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "240 – 300"
   },
   {
     "carrera": "Bibliotecología",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "210 – 280"
   },
   {
     "carrera": "Archivística",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "210 – 280"
   },
   {
     "carrera": "Derecho",
@@ -337,12 +338,12 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Ciencia Política",
     "area": "Derecho y Ciencias Políticas",
-    "rango": ""
+    "rango": "290 – 370"
   },
   {
     "carrera": "Relaciones Internacionales",
     "area": "Derecho y Ciencias Políticas",
-    "rango": ""
+    "rango": "300 – 375"
   },
   {
     "carrera": "Licenciatura en Educación",
@@ -362,7 +363,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Lenguas Modernas",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "280 – 350"
   },
   {
     "carrera": "Licenciatura en Matemáticas",
@@ -377,7 +378,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Educación Física, Recreación y Deportes",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "240 – 310"
   },
   {
     "carrera": "Licenciatura en Filosofía",
@@ -392,7 +393,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Pedagogía Infantil",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "240 – 300"
   },
   {
     "carrera": "Licenciatura en Música",
@@ -422,7 +423,7 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Diseño de Modas",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "230 – 300"
   },
   {
     "carrera": "Artes Plásticas",
@@ -432,17 +433,17 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Música",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "220 – 300"
   },
   {
     "carrera": "Cine y Televisión",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "270 – 340"
   },
   {
     "carrera": "Publicidad",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "250 – 320"
   },
   {
     "carrera": "Periodismo",
@@ -457,47 +458,47 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Historia del Arte",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "240 – 300"
   },
   {
     "carrera": "Ingeniería Agronómica",
     "area": "Ciencias Agropecuarias",
-    "rango": ""
+    "rango": "240 – 310"
   },
   {
     "carrera": "Zootecnia",
     "area": "Ciencias Agropecuarias",
-    "rango": ""
+    "rango": "240 – 305"
   },
   {
     "carrera": "Acuicultura",
     "area": "Ciencias Agropecuarias",
-    "rango": ""
+    "rango": "200 – 270"
   },
   {
     "carrera": "Ingeniería Forestal",
     "area": "Ciencias Agropecuarias",
-    "rango": ""
+    "rango": "250 – 315"
   },
   {
     "carrera": "Ingeniería Agropecuaria",
     "area": "Ciencias Agropecuarias",
-    "rango": ""
+    "rango": "210 – 280"
   },
   {
     "carrera": "Biología Marina",
     "area": "Ciencias Agropecuarias",
-    "rango": ""
+    "rango": "270 – 340"
   },
   {
     "carrera": "Ingeniería Pesquera",
     "area": "Ciencias Agropecuarias",
-    "rango": ""
+    "rango": "200 – 270"
   },
   {
     "carrera": "Ingeniería Agrícola",
     "area": "Ciencias Agropecuarias",
-    "rango": ""
+    "rango": "240 – 310"
   },
   {
     "carrera": "Biología",
@@ -522,22 +523,22 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Estadística",
     "area": "Ciencias Básicas",
-    "rango": ""
+    "rango": "280 – 355"
   },
   {
     "carrera": "Geología",
     "area": "Ciencias Básicas",
-    "rango": ""
+    "rango": "310 – 385"
   },
   {
     "carrera": "Astronomía",
     "area": "Ciencias Básicas",
-    "rango": ""
+    "rango": "320 – 390"
   },
   {
     "carrera": "Geociencias",
     "area": "Ciencias Básicas",
-    "rango": ""
+    "rango": "310 – 385"
   },
   {
     "carrera": "Turismo",
@@ -547,12 +548,12 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Gastronomía",
     "area": "Turismo, Gastronomía y Hotelería",
-    "rango": ""
+    "rango": "210 – 290"
   },
   {
     "carrera": "Hotelería y Turismo",
     "area": "Turismo, Gastronomía y Hotelería",
-    "rango": ""
+    "rango": "210 – 290"
   },
   {
     "carrera": "Ciencias del Deporte y la Recreación",
@@ -582,27 +583,27 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Ciencias Naturales y Educación Ambiental",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "230 – 295"
   },
   {
     "carrera": "Licenciatura en Español e Inglés",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "280 – 350"
   },
   {
     "carrera": "Ingeniería Automática Industrial",
     "area": "Ingenierías",
-    "rango": ""
+    "rango": "280 – 345"
   },
   {
     "carrera": "Historia y Archivística",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "210 – 280"
   },
   {
     "carrera": "Tecnología en Regencia de Farmacia",
     "area": "Salud",
-    "rango": ""
+    "rango": "210 – 280"
   },
   {
     "carrera": "Diseño",
@@ -617,22 +618,22 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Narrativas Digitales",
     "area": "Artes, Diseño y Comunicación",
-    "rango": ""
+    "rango": "270 – 340"
   },
   {
     "carrera": "Lenguas y Cultura",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "290 – 360"
   },
   {
     "carrera": "Estudios Globales",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "220 – 300"
   },
   {
     "carrera": "Estudios Dirigidos",
     "area": "Ciencias Sociales y Humanas",
-    "rango": ""
+    "rango": "220 – 300"
   },
   {
     "carrera": "Licenciatura en Artes",
@@ -642,17 +643,17 @@ export const CARRERAS_CATALOGO = [
   {
     "carrera": "Licenciatura en Biología",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "230 – 300"
   },
   {
     "carrera": "Licenciatura en Física",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "230 – 300"
   },
   {
     "carrera": "Licenciatura en Historia",
     "area": "Educación y Licenciaturas",
-    "rango": ""
+    "rango": "230 – 300"
   },
   {
     "carrera": "Licenciatura en Química",

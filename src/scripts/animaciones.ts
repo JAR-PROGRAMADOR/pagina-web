@@ -17,6 +17,19 @@
 
   doc.documentElement.classList.add("animaciones");
 
+  // Red de seguridad: si el observador no dispara para algún elemento
+  // (pestaña en segundo plano, navegador raro, error posterior), todo
+  // se muestra a los 2,5 s. El contenido nunca puede quedarse invisible.
+  if (typeof window.setTimeout === "function") {
+    window.setTimeout(function () {
+      Array.prototype.slice
+        .call(doc.querySelectorAll(".reveal:not(.reveal-visible)"))
+        .forEach(function (el) {
+          el.classList.add("reveal-visible");
+        });
+    }, 2500);
+  }
+
   // ---------- Revelado al hacer scroll ----------
   var observer = new IntersectionObserver(
     function (entries) {

@@ -262,3 +262,45 @@ footer .copyright{border-top:1px solid rgba(255,255,255,.1);margin-top:28px;padd
   .stat:nth-child(3){border-left:0;padding-left:0}
   .hero{padding:64px 0 48px}
 }
+
+/* ---------- Animaciones ---------- */
+/* Dirección ui-ux-pro-max (gsap: Scroll Reveal sutil + Stagger List):
+   fundido + subida pequeña (12-14px), 300-450ms, stagger ~70ms.
+   Todo el movimiento es opcional: sin JS, sin IntersectionObserver o
+   con movimiento reducido, la página se ve completa y quieta. */
+@keyframes hero-entrada{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes resplandor{
+  from{transform:translate(0,0) scale(1)}
+  to{transform:translate(-36px,24px) scale(1.08)}
+}
+.hero h1{animation:hero-entrada .7s cubic-bezier(.22,.61,.36,1) both}
+.hero .lead{animation:hero-entrada .7s cubic-bezier(.22,.61,.36,1) .08s both}
+.hero .acciones{animation:hero-entrada .7s cubic-bezier(.22,.61,.36,1) .16s both}
+.hero .nota{animation:hero-entrada .7s cubic-bezier(.22,.61,.36,1) .24s both}
+.hero .stats{animation:hero-entrada .7s cubic-bezier(.22,.61,.36,1) .32s both}
+.hero::after{animation:resplandor 9s ease-in-out infinite alternate}
+/* Revelado al hacer scroll: solo se oculta cuando el JS confirma que
+   hay IntersectionObserver (html.animaciones). Sin JS no hay ocultos. */
+.animaciones .reveal{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s cubic-bezier(.22,.61,.36,1)}
+.animaciones .reveal.reveal-visible{opacity:1;transform:translateY(0)}
+/* Micro-interacciones */
+.stat{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.stat:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.45);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.banda{transition:transform .25s ease,border-color .25s ease}
+.banda:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.4)}
+.ciudad-bloque{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.ciudad-bloque:hover{transform:translateY(-2px);border-color:rgba(245,158,11,.35)}
+.beca{transition:transform .25s ease,border-color .25s ease}
+.beca:hover{transform:translateY(-2px)}
+.opcion{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.opcion:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.5);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.nav nav a{transition:color .2s ease,background .2s ease}
+.btn-info{transition:background .2s ease,border-color .2s ease}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .animaciones .reveal{opacity:1!important;transform:none!important}
+}

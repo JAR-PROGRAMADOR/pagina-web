@@ -94,16 +94,6 @@ export const CORTES = [
     "fuente": "iasimulacros.com"
   },
   {
-    "carrera": "Ingeniería de Sistemas",
-    "universidad": "Universidad Distrital",
-    "ciudad": "Bogotá",
-    "tipo": "Pública",
-    "corte": 280,
-    "periodo": "2024–2026",
-    "nota": "Rango publicado 280–350.",
-    "fuente": "sabero.co"
-  },
-  {
     "carrera": "Derecho",
     "universidad": "Universidad del Magdalena",
     "ciudad": "Santa Marta",
@@ -152,16 +142,6 @@ export const CORTES = [
     "periodo": "2026-I",
     "nota": "",
     "fuente": "iasimulacros.com"
-  },
-  {
-    "carrera": "Enfermería",
-    "universidad": "Universidad Distrital",
-    "ciudad": "Bogotá",
-    "tipo": "Pública",
-    "corte": 300,
-    "periodo": "2024–2026",
-    "nota": "Rango publicado 300–350.",
-    "fuente": "sabero.co"
   },
   {
     "carrera": "Ingeniería Civil",
@@ -842,46 +822,6 @@ export const CORTES = [
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
-  },
-  {
-    "carrera": "Ingeniería Eléctrica",
-    "universidad": "Universidad Distrital Francisco José de Caldas",
-    "ciudad": "Bogotá",
-    "tipo": "Pública",
-    "corte": 280,
-    "periodo": "2024–2026",
-    "nota": "Rango publicado 280–350; se toma el mínimo como referencia",
-    "fuente": "sabero.co — Puntaje de corte U. Distrital"
-  },
-  {
-    "carrera": "Ingeniería Industrial",
-    "universidad": "Universidad Distrital Francisco José de Caldas",
-    "ciudad": "Bogotá",
-    "tipo": "Pública",
-    "corte": 280,
-    "periodo": "2024–2026",
-    "nota": "Rango publicado 280–350; se toma el mínimo como referencia",
-    "fuente": "sabero.co — Puntaje de corte U. Distrital"
-  },
-  {
-    "carrera": "Matemáticas",
-    "universidad": "Universidad Distrital Francisco José de Caldas",
-    "ciudad": "Bogotá",
-    "tipo": "Pública",
-    "corte": 260,
-    "periodo": "2024–2026",
-    "nota": "Puntaje de referencia publicado por sabero.co",
-    "fuente": "sabero.co — Puntaje de corte U. Distrital"
-  },
-  {
-    "carrera": "Biología",
-    "universidad": "Universidad Distrital Francisco José de Caldas",
-    "ciudad": "Bogotá",
-    "tipo": "Pública",
-    "corte": 260,
-    "periodo": "2024–2026",
-    "nota": "Puntaje de referencia publicado por sabero.co",
-    "fuente": "sabero.co — Puntaje de corte U. Distrital"
   },
   {
     "carrera": "Ingeniería Agroindustrial",

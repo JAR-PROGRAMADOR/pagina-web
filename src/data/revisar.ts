@@ -793,5 +793,59 @@ export const REVISAR = [
     "corte": "Promedio de admitidos 65,87 (no es corte)",
     "periodo": "2026-2",
     "nota": "Promedio ponderado entre admitidos, publicado por Unillanos"
+  },
+  {
+    "carrera": "Ingeniería de Sistemas",
+    "universidad": "Universidad Distrital Francisco José de Caldas",
+    "ciudad": "Bogotá",
+    "mecanismo": "Ponderado 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
+    "corte": "73,65",
+    "periodo": "2025-1",
+    "nota": "Ponderado del primer admitido 2025-1, solo referencia: la universidad no publica cortes oficiales. Mínimo global 280 para inscribirse. Calcula tu ponderado en /ponderado."
+  },
+  {
+    "carrera": "Ingeniería Eléctrica",
+    "universidad": "Universidad Distrital Francisco José de Caldas",
+    "ciudad": "Bogotá",
+    "mecanismo": "Ponderado 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
+    "corte": "64,25",
+    "periodo": "2025-1",
+    "nota": "Ponderado del primer admitido 2025-1, solo referencia: la universidad no publica cortes oficiales. Mínimo global 280 para inscribirse."
+  },
+  {
+    "carrera": "Ingeniería Industrial",
+    "universidad": "Universidad Distrital Francisco José de Caldas",
+    "ciudad": "Bogotá",
+    "mecanismo": "Ponderado 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
+    "corte": "68,05",
+    "periodo": "2025-1",
+    "nota": "Ponderado del primer admitido 2025-1, solo referencia: la universidad no publica cortes oficiales. Mínimo global 280 para inscribirse."
+  },
+  {
+    "carrera": "Matemáticas",
+    "universidad": "Universidad Distrital Francisco José de Caldas",
+    "ciudad": "Bogotá",
+    "mecanismo": "Puntaje global (0–500)",
+    "corte": "Sin corte publicado",
+    "periodo": "—",
+    "nota": "Admisión por mayor puntaje global; mínimo 260 para inscribirse. Sin corte publicado."
+  },
+  {
+    "carrera": "Biología",
+    "universidad": "Universidad Distrital Francisco José de Caldas",
+    "ciudad": "Bogotá",
+    "mecanismo": "Puntaje global (0–500)",
+    "corte": "332",
+    "periodo": "2027-1",
+    "nota": "Global más bajo entre admitidos 2027-1, solo referencia (no es un corte oficial). Mínimo 260 para inscribirse."
+  },
+  {
+    "carrera": "Enfermería",
+    "universidad": "Universidad Distrital Francisco José de Caldas",
+    "ciudad": "Bogotá",
+    "mecanismo": "Puntaje global (0–500) — por confirmar",
+    "corte": "327",
+    "periodo": "2027-1",
+    "nota": "Global más bajo entre admitidos 2027-1, solo referencia. Mínimo 300 para inscribirse. Mecanismo por confirmar: no se encontró tabla de pesos para Enfermería."
   }
 ];

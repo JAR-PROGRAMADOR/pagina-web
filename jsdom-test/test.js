@@ -40,15 +40,38 @@ function fireChange(win, el, value) {
 }
 
 // Carga una página del build y ejecuta sus scripts de cliente.
-function loadPage(rel) {
+// `opciones.hoy` ("YYYY-MM-DD") fija la fecha que ve el cliente (para
+// probar las alertas con un día concreto); `opciones.storage` siembra
+// localStorage antes de que corra ningún script.
+function loadPage(rel, opciones) {
   const file = rel === "/" ? "index.html" : rel.replace(/^\//, "").replace(/\/$/, "") + "/index.html";
   const html = fs.readFileSync(path.join(DIST, file), "utf8");
   const dom = new JSDOM(html, {
     url: "https://pagina-web.jerplay6.workers.dev" + (rel === "/" ? "/" : rel + "/"),
     runScripts: "dangerously",
+    beforeParse(window) {
+      const semillas = (opciones && opciones.storage) || {};
+      for (const [k, v] of Object.entries(semillas)) window.localStorage.setItem(k, v);
+    },
   });
   const win = dom.window;
   const doc = win.document;
+  // Fecha fija para el cliente: `new Date()` y `Date.now()` devuelven
+  // ese día a mediodía local; el resto de Date pasa tal cual.
+  if (opciones && opciones.hoy) {
+    const RealDate = win.Date;
+    const [y, m, d] = opciones.hoy.split("-").map(Number);
+    const fija = new RealDate(y, m - 1, d, 12, 0, 0);
+    function Fecha(...args) {
+      return args.length === 0 ? new RealDate(fija) : new RealDate(...args);
+    }
+    Fecha.now = () => fija.getTime();
+    Fecha.parse = RealDate.parse.bind(RealDate);
+    Fecha.UTC = RealDate.UTC.bind(RealDate);
+    Object.setPrototypeOf(Fecha, RealDate);
+    Fecha.prototype = RealDate.prototype;
+    win.Date = Fecha;
+  }
   win.Element.prototype.scrollIntoView = function () {};
   const scripts = [...doc.querySelectorAll('script[type="module"]')];
   for (const s of scripts) {
@@ -730,6 +753,112 @@ function calcularGlobal(win, doc, areas) {
   check("calend: sin fechas — UPN aún no publica fechas", text(doc.body).includes("Universidad Pedagógica Nacional") && text(doc.body).includes("Aún no publica fechas"));
   check("calend: sin fechas — 9 universidades en la tabla", tablas[1].querySelectorAll("tbody tr").length === 9, String(tablas[1].querySelectorAll("tbody tr").length));
   check("calend: enlace a si-no-me-alcanza", !!doc.querySelector('a[href="/si-no-me-alcanza"]'));
+}
+
+// ---------- Alertas de inscripciones: funciones puras con fechas fijas ----------
+{
+  const esbuild = require("/home/hatch/workspace/pagina-web/node_modules/esbuild");
+  const tmpAlertas = "/tmp/alertas-test.cjs";
+  const tmpCalend = "/tmp/calendario-test.cjs";
+  esbuild.buildSync({ entryPoints: [path.join(ROOT, "src/lib/alertas.ts")], bundle: true, format: "cjs", outfile: tmpAlertas, logLevel: "silent" });
+  esbuild.buildSync({ entryPoints: [path.join(ROOT, "src/data/calendario.ts")], bundle: true, format: "cjs", outfile: tmpCalend, logLevel: "silent" });
+  // localStorage mínimo en Node para leerSeguidas/guardarSeguidas.
+  const store = {};
+  global.localStorage = {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: (k) => { delete store[k]; },
+  };
+  const A = require(tmpAlertas);
+  const CAL = require(tmpCalend).CALENDARIO;
+  const cauca = CAL.find((e) => e.universidad.includes("Cauca"));
+  const unal = CAL.find((e) => e.universidad.includes("Nacional"));
+  const d = (y, m, dia) => new Date(y, m - 1, dia);
+  check("alertas: 21 entradas con cierre ISO", CAL.length === 21 && CAL.every((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.cierre || "")), String(CAL.filter((e) => e.cierre).length));
+  check("alertas: 19 con apertura, solo Magdalena y Pamplona sin ella", CAL.filter((e) => e.apertura).length === 19 && !CAL.find((e) => e.universidad.includes("Magdalena")).apertura && !CAL.find((e) => e.universidad.includes("Pamplona")).apertura, String(CAL.filter((e) => e.apertura).length));
+  check("alertas: sin campo estado congelado", CAL.every((e) => !("estado" in e)));
+  check("alertas: Cauca abierta el 20 nov (diasCierre 21)", A.estadoInscripcion(cauca, d(2026, 11, 20)) === "abierta" && A.diasParaCierre(cauca, d(2026, 11, 20)) === 21, String(A.diasParaCierre(cauca, d(2026, 11, 20))));
+  check("alertas: Cauca por-abrir el 10 nov (diasApertura 7)", A.estadoInscripcion(cauca, d(2026, 11, 10)) === "por-abrir" && A.diasParaApertura(cauca, d(2026, 11, 10)) === 7, String(A.diasParaApertura(cauca, d(2026, 11, 10))));
+  check("alertas: Cauca cierra hoy el 11 dic (diasCierre 0)", A.estadoInscripcion(cauca, d(2026, 12, 11)) === "abierta" && A.diasParaCierre(cauca, d(2026, 12, 11)) === 0);
+  check("alertas: Cauca cierra en 3 días el 8 dic", A.diasParaCierre(cauca, d(2026, 12, 8)) === 3);
+  check("alertas: UNAL cerrada el 1 dic", A.estadoInscripcion(unal, d(2026, 12, 1)) === "cerrada" && (A.diasParaCierre(unal, d(2026, 12, 1)) || 0) < 0, String(A.diasParaCierre(unal, d(2026, 12, 1))));
+  const sinFechas = { universidad: "X", periodo: "2027-1", inscripciones: "", examen: "", admitidos: "", url: "", verificacion: "oficial" };
+  check("alertas: sin cierre = sin-fechas", A.estadoInscripcion(sinFechas, d(2026, 12, 1)) === "sin-fechas" && A.diasParaCierre(sinFechas, d(2026, 12, 1)) === null);
+  const soloCierre = { ...sinFechas, cierre: "2026-12-10" };
+  check("alertas: sin apertura y hoy ≤ cierre = abierta", A.estadoInscripcion(soloCierre, d(2026, 12, 1)) === "abierta" && A.diasParaCierre(soloCierre, d(2026, 12, 1)) === 9);
+  check("alertas: formatearFecha 10 dic 2026", A.formatearFecha("2026-12-10") === "10 dic 2026", A.formatearFecha("2026-12-10"));
+  check("alertas: formatearFechaLarga 1 de diciembre de 2026", A.formatearFechaLarga(d(2026, 12, 1)) === "1 de diciembre de 2026", A.formatearFechaLarga(d(2026, 12, 1)));
+  check("alertas: textoCierre hoy/mañana/3 días", A.textoCierre(0) === "cierra hoy" && A.textoCierre(1) === "cierra mañana" && A.textoCierre(3) === "faltan 3 días");
+  check("alertas: textoApertura hoy/mañana/5 días", A.textoApertura(0) === "abre hoy" && A.textoApertura(1) === "abre mañana" && A.textoApertura(5) === "abre en 5 días");
+  const g1 = A.agruparAlertas(CAL, d(2026, 12, 1));
+  check("alertas: 1 dic — 0 cierran pronto, 5 abiertas, 0 abren pronto, 16 cerradas", g1.cierranPronto.length === 0 && g1.abiertas.length === 5 && g1.abrenPronto.length === 0 && g1.cerradas.length === 16, `${g1.cierranPronto.length}/${g1.abiertas.length}/${g1.abrenPronto.length}/${g1.cerradas.length}`);
+  const g5 = A.agruparAlertas(CAL, d(2026, 12, 5));
+  check("alertas: 5 dic — cierran pronto 3 (IPRED, Cauca, Quindío en ese orden)", g5.cierranPronto.length === 3 && g5.cierranPronto[0].entrada.universidad.includes("IPRED") && g5.cierranPronto[1].entrada.universidad.includes("Cauca") && g5.cierranPronto[2].entrada.universidad.includes("Quindío"), g5.cierranPronto.map((c) => c.entrada.universidad).join(" | "));
+  check("alertas: 5 dic — abiertas 2 (Tolima, Pamplona)", g5.abiertas.length === 2 && g5.abiertas[0].entrada.universidad.includes("Tolima") && g5.abiertas[1].entrada.universidad.includes("Pamplona"));
+  const porAbrirCerca = { ...sinFechas, universidad: "Y", apertura: "2026-12-10", cierre: "2026-12-20" };
+  const porAbrirLejos = { ...sinFechas, universidad: "Z", apertura: "2026-12-20", cierre: "2027-01-10" };
+  const g2 = A.agruparAlertas([porAbrirCerca, porAbrirLejos], d(2026, 12, 1));
+  check("alertas: abren pronto solo ≤ 14 días (9 sí, 19 no)", g2.abrenPronto.length === 1 && g2.abrenPronto[0].entrada.universidad === "Y", String(g2.abrenPronto.length));
+  check("alertas: alternarSeguida agrega y quita", JSON.stringify(A.alternarSeguida([], "X")) === '["X"]' && JSON.stringify(A.alternarSeguida(["X"], "X")) === "[]");
+  check("alertas: esSeguida", A.esSeguida(["X", "Y"], "Y") && !A.esSeguida(["X"], "Y"));
+  A.guardarSeguidas(["Universidad del Cauca (Unicauca)"]);
+  check("alertas: guardar/leer seguidas persiste en localStorage", JSON.stringify(A.leerSeguidas()) === '["Universidad del Cauca (Unicauca)"]');
+  store[A.CLAVE_ALERTAS] = "esto no es json";
+  check("alertas: leerSeguidas con dato roto devuelve []", JSON.stringify(A.leerSeguidas()) === "[]");
+}
+
+// ---------- Alertas: render en /calendario y Mis alertas ----------
+{
+  const { doc, win } = loadPage("/calendario");
+  check("alertas-dom: línea de hoy 1 de diciembre de 2026", text(doc.querySelector("#linea-hoy")).includes("Hoy es 1 de diciembre de 2026"), text(doc.querySelector("#linea-hoy")));
+  check("alertas-dom: Abiertas ahora (5) con IPRED, Cauca, Quindío, Tolima y Pamplona", text(doc.querySelector("#alertas")).includes("Abiertas ahora (5)") && ["IPRED", "Cauca", "Quindío", "Tolima", "Pamplona"].every((n) => text(doc.querySelector("#alertas")).includes(n)));
+  check("alertas-dom: IPRED faltan 9 días, Cauca 10, Tolima 17, Pamplona 29", text(doc.querySelector("#alertas")).includes("faltan 9 días") && text(doc.querySelector("#alertas")).includes("faltan 10 días") && text(doc.querySelector("#alertas")).includes("faltan 17 días") && text(doc.querySelector("#alertas")).includes("faltan 29 días"));
+  check("alertas-dom: Cierran pronto no se muestra el 1 dic (grupo vacío)", !text(doc.querySelector("#alertas")).includes("Cierran pronto"));
+  check("alertas-dom: Abren pronto no se muestra el 1 dic (grupo vacío)", !text(doc.querySelector("#alertas")).includes("Abren pronto"));
+  check("alertas-dom: Ya cerraron (16) colapsado", !!doc.querySelector("details.alerta-cerradas") && text(doc.querySelector("details.alerta-cerradas summary")).includes("Ya cerraron (16)") && doc.querySelectorAll("details.alerta-cerradas li").length === 16, String(doc.querySelectorAll("details.alerta-cerradas li").length));
+  check("alertas-dom: 21 botones Seguir en la tabla", doc.querySelectorAll("table [data-seguir-nombre]").length === 21, String(doc.querySelectorAll("table [data-seguir-nombre]").length));
+  check("alertas-dom: Mis alertas vacío al inicio", text(doc.querySelector("#sin-alertas")).includes("Aún no sigues ninguna universidad"));
+  // Seguir Cauca desde la tabla.
+  const filaCauca = [...doc.querySelectorAll("table tbody tr")].find((tr) => text(tr).includes("Cauca"));
+  const btnCauca = filaCauca.querySelector("[data-seguir-nombre]");
+  click(win, btnCauca);
+  check("alertas-dom: Seguir Cauca → botón Siguiendo", text(btnCauca) === "Siguiendo" && btnCauca.classList.contains("activa"));
+  check("alertas-dom: Mis alertas lista Cauca con faltan 10 días", text(doc.querySelector("#lista-alertas")).includes("Universidad del Cauca (Unicauca)") && text(doc.querySelector("#lista-alertas")).includes("faltan 10 días"));
+  check("alertas-dom: localStorage guarda la seguida", (win.localStorage.getItem("tu-carrera-alertas") || "").includes("Universidad del Cauca (Unicauca)"), win.localStorage.getItem("tu-carrera-alertas"));
+  click(win, btnCauca);
+  check("alertas-dom: Dejar de seguir Cauca → botón Seguir y lista vacía", text(btnCauca) === "Seguir" && !btnCauca.classList.contains("activa") && !text(doc.querySelector("#lista-alertas")).includes("Universidad del Cauca"));
+}
+{
+  // Con una seguida ya guardada, al cargar se refleja en Mis alertas y en el botón.
+  const { doc } = loadPage("/calendario", { storage: { "tu-carrera-alertas": JSON.stringify(["Universidad del Tolima (UT)"]) } });
+  check("alertas-dom: seguida guardada aparece en Mis alertas con faltan 17 días", text(doc.querySelector("#lista-alertas")).includes("Universidad del Tolima (UT)") && text(doc.querySelector("#lista-alertas")).includes("faltan 17 días"));
+  const filaTolima = [...doc.querySelectorAll("table tbody tr")].find((tr) => text(tr).includes("Tolima"));
+  check("alertas-dom: seguida guardada pinta el botón Siguiendo en la tabla", text(filaTolima.querySelector("[data-seguir-nombre]")) === "Siguiendo");
+  const btnQuitar = doc.querySelector('[data-quitar-alerta="Universidad del Tolima (UT)"]');
+  check("alertas-dom: Quitar en Mis alertas existe", !!btnQuitar);
+}
+{
+  // Con fecha fija 5 dic: Cierran pronto se renderiza con sus días.
+  const { doc } = loadPage("/calendario", { hoy: "2026-12-05" });
+  check("alertas-dom: 5 dic — línea de hoy 5 de diciembre de 2026", text(doc.querySelector("#linea-hoy")).includes("Hoy es 5 de diciembre de 2026"));
+  check("alertas-dom: 5 dic — Cierran pronto (3) con Faltan 5 y 6 días", text(doc.querySelector("#alertas")).includes("Cierran pronto (3)") && text(doc.querySelector("#alertas")).includes("Faltan 5 días") && text(doc.querySelector("#alertas")).includes("Faltan 6 días"));
+  check("alertas-dom: 5 dic — Abiertas ahora (2)", text(doc.querySelector("#alertas")).includes("Abiertas ahora (2)"));
+}
+
+// ---------- Alertas: franja en el inicio ----------
+{
+  const { doc } = loadPage("/");
+  const franja = doc.querySelector("#franja-alertas");
+  check("franja: visible el 1 dic con 5 inscripciones abiertas ahora", franja && !franja.hasAttribute("hidden") && text(franja).includes("5 inscripciones abiertas ahora") && !!franja.querySelector('a[href="/calendario"]'), text(franja));
+  check("franja: Explora tiene la tarjeta Alertas de inscripciones", !!doc.querySelector('a[href="/calendario"]') && text(doc.body).includes("Alertas de inscripciones"));
+}
+{
+  const { doc } = loadPage("/", { hoy: "2026-12-05" });
+  check("franja: 5 dic — 3 inscripciones cierran en los próximos 7 días", !doc.querySelector("#franja-alertas").hasAttribute("hidden") && text(doc.querySelector("#franja-alertas")).includes("3 inscripciones cierran en los próximos 7 días"), text(doc.querySelector("#franja-alertas")));
+}
+{
+  const { doc } = loadPage("/", { hoy: "2027-02-01" });
+  check("franja: 1 feb 2027 — oculta cuando ya cerró todo", doc.querySelector("#franja-alertas").hasAttribute("hidden"));
 }
 
 // ---------- Preguntas frecuentes + glosario y SEO técnico ----------

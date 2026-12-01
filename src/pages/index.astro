@@ -2,15 +2,28 @@
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
+import FranjaAlertas from "../components/FranjaAlertas.astro";
 import Explora from "../components/Explora.astro";
 import Footer from "../components/Footer.astro";
+import { CALENDARIO } from "../data/calendario";
+
+const datos = JSON.stringify(CALENDARIO);
 ---
 
-<Layout>
+<Layout
+  title="Tu Carrera Sí — Tu puntaje ICFES sí alcanza para estudiar en Colombia"
+  description="Tu puntaje ICFES sí alcanza para estudiar en Colombia: simula con tu puntaje, consulta cortes y rangos por carrera, universidades por ciudad, becas y ayudas, y un plan si tu puntaje no alcanza."
+>
   <Header />
   <main>
     <Hero />
+    <FranjaAlertas />
     <Explora />
   </main>
   <Footer />
 </Layout>
+
+<script type="application/json" id="datos-franja" set:html={datos}></script>
+<script>
+  import "../scripts/franja-alertas-client";
+</script>

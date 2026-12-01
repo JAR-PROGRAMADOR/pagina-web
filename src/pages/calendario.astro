@@ -3,6 +3,9 @@ import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import Calendario from "../components/Calendario.astro";
 import Footer from "../components/Footer.astro";
+import { CALENDARIO } from "../data/calendario";
+
+const datos = JSON.stringify(CALENDARIO);
 ---
 
 <Layout
@@ -15,3 +18,8 @@ import Footer from "../components/Footer.astro";
   </main>
   <Footer />
 </Layout>
+
+<script type="application/json" id="datos-calendario" set:html={datos}></script>
+<script>
+  import "../scripts/calendario-client";
+</script>

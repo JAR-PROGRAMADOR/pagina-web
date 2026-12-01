@@ -5,7 +5,6 @@
 // lo no verificado no se publica.
 import { CALENDARIO, SIN_FECHAS, ETIQUETA_VERIFICACION } from "../data/calendario";
 
-const abiertas = CALENDARIO.filter((e) => e.estado === "abierto");
 const conNota = CALENDARIO.filter((e) => e.nota);
 ---
 
@@ -13,24 +12,22 @@ const conNota = CALENDARIO.filter((e) => e.nota);
   <div class="contenedor">
     <span class="etiqueta">Calendario</span>
     <h2>Calendario de inscripciones 2027-1</h2>
-    <p class="sub">Fechas de inscripción y admisión del primer periodo de 2027 en las universidades públicas de Colombia. Ojo: casi todas las inscripciones son <b>en 2026</b> (el periodo académico es 2027-1). Al 1 de diciembre de 2026, la mayoría ya cerró: solo quedan abiertas las de abajo.</p>
+    <p class="sub">Fechas de inscripción y admisión del primer periodo de 2027 en las universidades públicas de Colombia. Ojo: casi todas las inscripciones son <b>en 2026</b> (el periodo académico es 2027-1). Los estados se calculan con la fecha de hoy de tu navegador: lo que ves aquí siempre está al día.</p>
 
     <div class="aviso">
       <p><b>Verifica siempre en la página oficial:</b> las fechas pueden cambiar (las universidades amplían plazos y ajustan calendarios). Antes de inscribirte, confirma cada fecha en el portal de admisiones de la universidad. Ninguna fecha de esta página fue inventada: cada una trae su fuente y su nivel de verificación.</p>
     </div>
 
-    <h3 class="titulo-bloque">Aún abiertas (al 1 de diciembre de 2026)</h3>
-    <div class="grid grid-2 separacion">
-      {abiertas.map((e) => (
-        <div class="tarjeta destacada elevable">
-          <h3>{e.universidad}</h3>
-          <p><b>Inscripciones:</b> {e.inscripciones}</p>
-          <p><b>Admitidos:</b> {e.admitidos}</p>
-          {e.costo && <p><b>Costo:</b> {e.costo}</p>}
-          {e.verificacion !== "oficial" && <p><b>{ETIQUETA_VERIFICACION[e.verificacion]}</b></p>}
-          <p class="accion"><a href={e.url} target="_blank" rel="noopener"><b>Ir a admisiones →</b></a></p>
-        </div>
-      ))}
+    <h3 class="titulo-bloque">Alertas de inscripciones</h3>
+    <p id="linea-hoy" class="linea-hoy">Las alertas se calculan con la fecha de hoy de tu navegador.</p>
+    <div id="alertas">
+      <p class="fav-vacio">Cargando las alertas con la fecha de hoy…</p>
+    </div>
+
+    <h3 class="titulo-bloque">Mis alertas</h3>
+    <p>Sigue una universidad para no perder su fecha límite: pulsa <b>Seguir</b> en una tarjeta de alertas o en una fila de la tabla. Se guarda solo en tu navegador, en este dispositivo.</p>
+    <div id="lista-alertas">
+      <p id="sin-alertas" class="fav-vacio">Aún no sigues ninguna universidad. Pulsa «Seguir» en una universidad y aparecerá aquí con su estado en vivo: si está abierta, en cuántos días cierra, o cuándo abre.</p>
     </div>
 
     <h3 class="titulo-bloque">Todas las fechas 2027-1</h3>
@@ -46,6 +43,7 @@ const conNota = CALENDARIO.filter((e) => e.nota);
             <th>Costo</th>
             <th>Verificación</th>
             <th>Admisiones</th>
+            <th>Alerta</th>
           </tr>
         </thead>
         <tbody>
@@ -59,6 +57,7 @@ const conNota = CALENDARIO.filter((e) => e.nota);
               <td>{e.costo ?? "—"}</td>
               <td>{ETIQUETA_VERIFICACION[e.verificacion]}</td>
               <td><a href={e.url} target="_blank" rel="noopener">Ir →</a></td>
+              <td><button type="button" class="btn-seguir" data-seguir-nombre={e.universidad}>Seguir</button></td>
             </tr>
           ))}
         </tbody>

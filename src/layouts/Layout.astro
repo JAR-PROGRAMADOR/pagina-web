@@ -8,10 +8,27 @@ interface Props {
 }
 
 const {
-  title = "Tu Carrera Sí — Tu puntaje ICFES sí alcanza para estudiar en Colombia",
-  description = "Orientación para aspirantes a la universidad en Colombia: puntajes ICFES, pensum, universidades por ciudad y un simulador que te muestra qué carreras y universidades puedes alcanzar con tu puntaje.",
+  title = "Tu Carrera Sí — Tu puntaje ICFES sí alcanza en Colombia",
+  description = "Orientación para aspirantes a la universidad en Colombia: puntajes ICFES, pensum, universidades por ciudad y un simulador de carreras.",
   jsonLd,
 } = Astro.props;
+
+// URL base del sitio (viene de `site` en astro.config.mjs).
+const siteHref = Astro.site ? Astro.site.href : "https://pagina-web.jerplay6.workers.dev/";
+// Schema.org del sitio: solo en la página principal.
+const websiteJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Tu Carrera Sí",
+  url: siteHref,
+  inLanguage: "es-CO",
+  publisher: {
+    "@type": "Organization",
+    name: "Tu Carrera Sí",
+    url: siteHref,
+    logo: new URL("/favicon.svg", siteHref).href,
+  },
+});
 ---
 <!doctype html>
 <html lang="es">
@@ -23,8 +40,11 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <link rel="canonical" href={new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site).href} />
+    {Astro.url.pathname === "/" && <script type="application/ld+json" set:html={websiteJsonLd} />}
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

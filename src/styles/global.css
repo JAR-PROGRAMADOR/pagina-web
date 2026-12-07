@@ -27,6 +27,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
+/* Página completamente fija en horizontal: ningún arrastre lateral mueve
+   la página ni deja ver vacío. `clip` (no `hidden`) para no crear un
+   contenedor de scroll y no romper el header sticky; la línea `hidden`
+   es solo el respaldo para navegadores viejos sin `clip`. */
+html,body{overflow-x:hidden;overflow-x:clip}
 body{font-family:var(--fuente);color:var(--texto);background:var(--fondo);line-height:1.7;font-size:1rem;-webkit-font-smoothing:antialiased}
 h1,h2{font-family:var(--fuente-display);font-weight:600;line-height:1.15;color:#fff;letter-spacing:-.01em}
 h3,h4{font-family:var(--fuente);font-weight:700;line-height:1.25;color:#fff}

@@ -11,6 +11,16 @@
 (function () {
   var doc = document;
 
+  // ---------- Sin zoom con dos dedos (decisión de Juan) ----------
+  // El responsive es fijo: el gesto de pellizcar para ampliar/achicar no
+  // debe cambiar la escala de la página. El meta viewport con
+  // user-scalable=no lo bloquea en Chrome/Android; iOS Safari ignora ese
+  // meta desde iOS 10, así que también se cancela el gesto pinch
+  // (gesturestart). No toca el scroll ni los toques con un dedo.
+  doc.addEventListener("gesturestart", function (e) {
+    e.preventDefault();
+  });
+
   // ---------- Pantalla de carga ----------
   // El loader está en el HTML desde el primer instante (Layout.astro).
   // Se desvanece cuando la página está lista o a los 2,5 s como máximo,

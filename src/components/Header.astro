@@ -5,7 +5,8 @@ const activo = (href: string) => (ruta === href ? "activo" : "");
 <header>
   <div class="nav">
     <a class="logo" href="/">Tu Carrera <span>Sí</span></a>
-    <nav>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuMovil" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    <nav id="menuMovil">
       <a href="/puntajes" class={activo("/puntajes")}>Puntajes ICFES</a>
       <a href="/pensum" class={activo("/pensum")}>Pensum</a>
       <a href="/universidades" class={activo("/universidades")}>Universidades</a>

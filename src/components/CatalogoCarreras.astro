@@ -22,6 +22,7 @@ for (const c of CARRERAS_CATALOGO) {
     {[...porArea.entries()].map(([area, carreras]) => (
       <div class="grupo-carreras">
         <h3>{area}</h3>
+        <div class="tabla-scroll">
         <table class="tabla">
           <thead>
             <tr><th>Carrera</th><th>Rango referencial (0–500)</th><th>Favorita</th></tr>
@@ -36,6 +37,7 @@ for (const c of CARRERAS_CATALOGO) {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     ))}
     <p id="sinCarreras" class="oculto nota-pie">No encontramos carreras con ese filtro. Prueba con otra palabra.</p>

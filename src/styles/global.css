@@ -51,6 +51,12 @@ header{position:sticky;top:0;z-index:50;background:rgba(7,13,26,.86);backdrop-fi
 .btn-claro{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28)}
 .btn-claro:hover{background:rgba(255,255,255,.18);box-shadow:none}
 .btn-chico{padding:10px 18px;font-size:.92rem}
+/* Botón hamburguesa: solo móvil (≤640px). En escritorio no existe. */
+.menu-btn{display:none;background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:12px;width:44px;height:44px;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;flex-shrink:0}
+.menu-btn span{display:block;width:20px;height:2px;background:#fff;border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 /* ---------- Hero ---------- */
 .hero{background:radial-gradient(720px 420px at 85% -10%,rgba(245,158,11,.22),transparent 60%),radial-gradient(640px 480px at 8% 110%,rgba(37,99,235,.28),transparent 60%),linear-gradient(135deg,#05080f 0%,#0a1e42 48%,#123a7a 78%,#1d4ed8 100%);color:#fff;padding:96px 0 76px;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.08)}
 .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(180deg,#000 30%,transparent 90%);-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 90%)}
@@ -303,6 +309,10 @@ footer .copyright{border-top:1px solid rgba(255,255,255,.1);margin-top:28px;padd
 }
 @media (max-width:640px){
   .nav nav{display:none}
+  .menu-btn{display:flex}
+  .nav .btn-chico{display:none}
+  .nav nav.abierto{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:#0a1326;border-bottom:1px solid rgba(255,255,255,.1);box-shadow:0 24px 40px rgba(0,0,0,.5);padding:12px 20px 16px;gap:2px;z-index:60}
+  .nav nav.abierto a{display:block;padding:12px 14px;border-radius:12px}
   .ciudad-bloque ul{columns:1}
   .opcion{flex-direction:column}
   .opcion .corte{margin-left:0;text-align:left}
@@ -311,6 +321,27 @@ footer .copyright{border-top:1px solid rgba(255,255,255,.1);margin-top:28px;padd
   .stats{grid-template-columns:repeat(2,1fr)}
   .stat:nth-child(3){border-left:0;padding-left:0}
   .hero{padding:64px 0 48px}
+  .banda{flex-direction:column;align-items:stretch;gap:10px}
+  .banda .rango{min-width:0}
+  .banda p{flex:none}
+  .relato,.mensaje{padding:26px 24px}
+  footer .fuentes{columns:1}
+}
+@media (max-width:480px){
+  section{padding:40px 0}
+  .hero{padding:48px 0 36px}
+  .hero .acciones .btn{flex:1 1 100%;text-align:center}
+  .simulador-caja{padding:18px}
+  .simulador-caja .btn,.form-correo .btn{width:100%;text-align:center}
+  .tarjeta{padding:20px}
+  .relato,.mensaje{padding:22px 20px}
+  .form-correo{padding:20px}
+  .faq summary{padding:14px 16px}
+  .faq p{padding:0 16px 14px}
+  .fav-item{flex-direction:column}
+  .btn-quitar{align-self:flex-start}
+  .veredicto{padding:18px}
+  .compartir{padding:18px}
 }
 
 /* ---------- Animaciones ---------- */
@@ -420,3 +451,22 @@ header.con-scroll{background:rgba(7,13,26,.95);box-shadow:0 10px 32px rgba(0,0,0
 .franja-alertas{background:var(--ambar-suave);border:1px solid rgba(245,158,11,.35);border-left:4px solid var(--ambar);border-radius:16px;padding:16px 22px;margin:0 auto 8px;max-width:1100px}
 .franja-alertas p{color:#fde68a;font-size:1rem;margin:0}
 .franja-alertas a{color:var(--ambar-claro);font-weight:700}
+
+/* ---------- Pantalla de carga dinámica ---------- */
+/* Sale en las 16 páginas (Layout.astro): va directo en el HTML, así se
+   ve desde el primer instante, sin esperar al JS. Se desvanece cuando
+   la página está lista o a los 2,5 s como máximo (animaciones.ts), con
+   un mínimo visible de ~500 ms para que no parpadee. A PRUEBA DE
+   FALLOS: si el JS no corre, la animación cargando-auto la esconde sola
+   a los 2,5 s y el <noscript> la oculta de inmediato. La página nunca
+   puede quedar en blanco por el loader. */
+.cargando{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--fondo);transition:opacity .45s ease;animation:cargando-auto .5s ease 2s forwards}
+.cargando-contenido{display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 24px;text-align:center}
+.cargando-logo{font-family:var(--fuente-display);font-weight:700;font-size:clamp(1.8rem,6vw,2.4rem);color:#fff;letter-spacing:.01em}
+.cargando-logo span{color:var(--ambar)}
+.cargando-barra{width:min(280px,72vw);height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.cargando-barra i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--ambar),var(--celeste));animation:cargando-progreso 2.2s cubic-bezier(.22,.61,.36,1) forwards}
+.cargando-texto{color:var(--muted);font-size:1rem}
+.cargando-listo{opacity:0;pointer-events:none}
+@keyframes cargando-progreso{from{width:0}to{width:100%}}
+@keyframes cargando-auto{to{opacity:0;visibility:hidden;pointer-events:none}}

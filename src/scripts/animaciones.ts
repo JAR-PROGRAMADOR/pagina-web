@@ -11,6 +11,72 @@
 (function () {
   var doc = document;
 
+  // ---------- Pantalla de carga ----------
+  // El loader está en el HTML desde el primer instante (Layout.astro).
+  // Se desvanece cuando la página está lista o a los 2,5 s como máximo,
+  // con un mínimo visible de ~500 ms para que no parpadee. Si el JS no
+  // corre, el CSS lo esconde solo (animación cargando-auto) y el
+  // <noscript> lo oculta de inmediato: la página nunca queda en blanco.
+  var inicioCarga = Date.now();
+  var cargando = doc.getElementById("cargando") as HTMLElement | null;
+  var ocultarCargando = function () {
+    if (!cargando || cargando.dataset.oculto) return;
+    cargando.dataset.oculto = "1";
+    var esperar = Math.max(0, 500 - (Date.now() - inicioCarga));
+    window.setTimeout(function () {
+      if (!cargando) return;
+      cargando.classList.add("cargando-listo");
+      cargando.setAttribute("aria-hidden", "true");
+      window.setTimeout(function () {
+        if (cargando) cargando.style.display = "none";
+      }, 500);
+    }, esperar);
+  };
+  if (cargando) {
+    if (doc.readyState === "complete") ocultarCargando();
+    else window.addEventListener("load", ocultarCargando);
+    window.setTimeout(ocultarCargando, 2500);
+  }
+
+  // ---------- Menú móvil (hamburguesa) ----------
+  // Botón nativo: el clic cubre ratón y teclado (Enter/Espacio disparan
+  // click en un <button>). El keydown asegura la activación por teclado
+  // donde no se dispare el click y evita el doble cambio con una
+  // ventana de 350 ms. Al elegir un enlace el menú se cierra solo.
+  var btnMenu = doc.getElementById("menuBtn") as HTMLElement | null;
+  var menuMovil = doc.getElementById("menuMovil") as HTMLElement | null;
+  if (btnMenu && menuMovil) {
+    var ultimoTeclaMenu = 0;
+    var cambiarMenu = function (abrir?: boolean) {
+      var nuevo =
+        typeof abrir === "boolean"
+          ? abrir
+          : !menuMovil.classList.contains("abierto");
+      menuMovil.classList.toggle("abierto", nuevo);
+      btnMenu.setAttribute("aria-expanded", nuevo ? "true" : "false");
+      btnMenu.setAttribute("aria-label", nuevo ? "Cerrar menú" : "Abrir menú");
+    };
+    btnMenu.addEventListener("click", function () {
+      if (Date.now() - ultimoTeclaMenu < 350) return;
+      cambiarMenu();
+    });
+    btnMenu.addEventListener("keydown", function (e) {
+      var tecla = (e as KeyboardEvent).key;
+      if (tecla === "Enter" || tecla === " ") {
+        e.preventDefault();
+        ultimoTeclaMenu = Date.now();
+        cambiarMenu();
+      }
+    });
+    Array.prototype.slice
+      .call(menuMovil.querySelectorAll("a"))
+      .forEach(function (a) {
+        a.addEventListener("click", function () {
+          cambiarMenu(false);
+        });
+      });
+  }
+
   // Sin observer o sin JS: todo visible y quieto (las animaciones de JS
   // no pueden correr, pero el fondo del héroe se mueve igual por CSS).
   if (typeof window.IntersectionObserver === "undefined") return;

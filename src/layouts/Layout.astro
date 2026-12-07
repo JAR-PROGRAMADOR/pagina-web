@@ -53,6 +53,14 @@ const websiteJsonLd = JSON.stringify({
     />
   </head>
   <body>
+    <div class="cargando" id="cargando" role="status" aria-label="Cargando Tu Carrera Sí">
+      <div class="cargando-contenido">
+        <p class="cargando-logo">Tu Carrera <span>Sí</span></p>
+        <div class="cargando-barra" aria-hidden="true"><i></i></div>
+        <p class="cargando-texto">Cargando tu futuro…</p>
+      </div>
+    </div>
+    <noscript><style>.cargando{display:none!important}</style></noscript>
     <slot />
     <script>
       import "../scripts/animaciones";

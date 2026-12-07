@@ -59,14 +59,16 @@ export function alternarFavorita(favoritas: Favorita[], favorita: Favorita): Fav
 
 // ---------- Cableado en el DOM (botones estrella) ----------
 
-/** Pinta un botón estrella según esté guardado o no (★ guardada, ☆ no). */
+/** Pinta un botón estrella según esté guardado o no (fill guardada, regular no). */
 export function pintarBotonFavorito(btn: HTMLElement): void {
   const tipo = btn.dataset.favTipo as TipoFavorita | undefined;
   const nombre = btn.dataset.favNombre ?? "";
   if (tipo !== "carrera" && tipo !== "universidad") return;
   const activa = esFavorita(leerFavoritas(), tipo, nombre);
   btn.classList.toggle("activa", activa);
-  btn.textContent = activa ? "★" : "☆";
+  btn.innerHTML = activa
+    ? '<i class="ph-fill ph-star" aria-hidden="true"></i>'
+    : '<i class="ph ph-star" aria-hidden="true"></i>';
   btn.setAttribute("aria-pressed", activa ? "true" : "false");
   btn.setAttribute("aria-label", (activa ? "Quitar " : "Guardar ") + nombre + " en favoritas");
 }

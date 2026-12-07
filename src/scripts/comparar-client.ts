@@ -94,12 +94,12 @@ function comparar() {
     html +=
       '<td><a href="/donde-estudiar?carrera=' +
       encodeURIComponent(f.nombre) +
-      '"><b>Ver universidades →</b></a></td>';
+      '"><b>Ver universidades <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></td>';
   html += "</tr></table></div></div>";
 
   html +=
     '<p class="nota-resultado">Rangos referenciales nacionales (escala global 0–500) y cortes exactos publicados. Los cortes cambian cada semestre: verifica siempre el portal de admisiones de la universidad.</p>' +
-    '<p class="accion"><a href="/simulador"><b>Probar estas carreras en el simulador →</b></a></p>';
+    '<p class="accion"><a href="/simulador"><b>Probar estas carreras en el simulador <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>';
   resultado.innerHTML = html;
   resultado.scrollIntoView({ behavior: "smooth", block: "start" });
 }

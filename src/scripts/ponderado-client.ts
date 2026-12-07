@@ -326,7 +326,7 @@ function calcularGlobal() {
     global +
     "</b></td></tr></table></div>" +
     '<p class="nota-resultado">Fórmula oficial del ICFES: (3·Lectura + 3·Matemáticas + 3·Sociales + 3·Ciencias + 1·Inglés) ÷ 13 × 5.</p>' +
-    '<p class="accion"><a href="/simulador"><b>Probar este puntaje en el simulador →</b></a></p></div>';
+    '<p class="accion"><a href="/simulador"><b>Probar este puntaje en el simulador <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p></div>';
   resultadoGlobal.innerHTML = html;
   resultadoGlobal.scrollIntoView({ behavior: "smooth", block: "start" });
 }

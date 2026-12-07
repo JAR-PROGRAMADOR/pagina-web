@@ -48,7 +48,7 @@ function render(): void {
           ? esc(dato.area) + " · Rango referencial: <b>" + esc(dato.rango || "Sin dato publicado") + "</b>"
           : "Carrera guardada") +
         "</p>" +
-        '<p class="fav-enlaces"><a href="' + enlaceCarrera(f.nombre) + '">¿Dónde puedo estudiarla? →</a> · <a href="/simulador">Probarla en el simulador →</a></p></div>' +
+        '<p class="fav-enlaces"><a href="' + enlaceCarrera(f.nombre) + '">¿Dónde puedo estudiarla? <i class="ph ph-arrow-right" aria-hidden="true"></i></a> · <a href="/simulador">Probarla en el simulador <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p></div>' +
         '<button type="button" class="btn-quitar" data-quitar-tipo="carrera" data-quitar-nombre="' + esc(f.nombre) + '">Quitar</button></div>';
     }
     html += "</div>";
@@ -64,7 +64,7 @@ function render(): void {
         "<p>" +
         (dato ? esc(dato.ciudad) + " · " + esc(dato.sector) : "Universidad guardada") +
         "</p>" +
-        '<p class="fav-enlaces"><a href="/universidades">Ver en el directorio →</a></p></div>' +
+        '<p class="fav-enlaces"><a href="/universidades">Ver en el directorio <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p></div>' +
         '<button type="button" class="btn-quitar" data-quitar-tipo="universidad" data-quitar-nombre="' + esc(f.nombre) + '">Quitar</button></div>';
     }
     html += "</div>";

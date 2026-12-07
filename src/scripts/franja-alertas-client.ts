@@ -14,12 +14,12 @@ if (datosEl && franja) {
   if (nPronto > 0) {
     franja.innerHTML =
       `<p><b>${nPronto === 1 ? "1 inscripción cierra" : `${nPronto} inscripciones cierran`} en los próximos 7 días.</b> ` +
-      `No te quedes por fuera: revisa las fechas y sigue a tu universidad. <a href="/calendario"><b>Ver las alertas →</b></a></p>`;
+      `No te quedes por fuera: revisa las fechas y sigue a tu universidad. <a href="/calendario"><b>Ver las alertas <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>`;
     franja.hidden = false;
   } else if (nAbiertas > 0) {
     franja.innerHTML =
       `<p><b>${nAbiertas === 1 ? "1 inscripción abierta ahora" : `${nAbiertas} inscripciones abiertas ahora`}.</b> ` +
-      `Revisa las fechas y sigue a tu universidad para que no se te pase. <a href="/calendario"><b>Ver el calendario →</b></a></p>`;
+      `Revisa las fechas y sigue a tu universidad para que no se te pase. <a href="/calendario"><b>Ver el calendario <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>`;
     franja.hidden = false;
   }
 }

@@ -78,8 +78,8 @@ const conNota = CALENDARIO.filter((e) => e.nota);
               <td>{e.admitidos}</td>
               <td>{e.costo ?? "—"}</td>
               <td>{ETIQUETA_VERIFICACION[e.verificacion]}</td>
-              <td><a href={e.url} target="_blank" rel="noopener">Ir →</a></td>
-              <td><button type="button" class="btn-seguir" data-seguir-nombre={e.universidad}>Seguir</button></td>
+              <td><a href={e.url} target="_blank" rel="noopener">Ir <i class="ph ph-arrow-right" aria-hidden="true"></i></a></td>
+              <td><button type="button" class="btn-seguir" data-seguir-nombre={e.universidad}><i class="ph ph-bell" aria-hidden="true"></i>Seguir</button></td>
             </tr>
           ))}
         </tbody>
@@ -115,7 +115,7 @@ const conNota = CALENDARIO.filter((e) => e.nota);
     <div class="mensaje" style="margin-top: 28px;">
       <p class="frase">“La fecha que se te pasa no vuelve.”</p>
       <p>Las inscripciones cierran sin aviso y no hay prórroga para todos. Si ya sabes a qué universidad quieres ir, marca su fecha límite y ten listos tu documento, tu puntaje ICFES y el pago del PIN. Y si tu puntaje no te alcanza para esa universidad, revisa las otras rutas.</p>
-      <p class="accion"><a class="btn" href="/si-no-me-alcanza"><b>Si no me alcanza, ¿qué hago? →</b></a></p>
+      <p class="accion"><a class="btn" href="/si-no-me-alcanza"><b>Si no me alcanza, ¿qué hago? <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
     </div>
   </div>
 </section>

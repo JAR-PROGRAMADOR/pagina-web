@@ -132,15 +132,15 @@ function calcular() {
         (conDato.has(c.carrera)
           ? '<a href="/donde-estudiar?carrera=' +
             encodeURIComponent(c.carrera) +
-            '"><b>Dónde estudiar →</b></a>'
+            '"><b>Dónde estudiar <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a>'
           : "<span>Sin dato publicado</span>") +
         "</div></div>";
     }
     html += "</div>";
   }
   html +=
-    '<p class="accion"><a href="/simulador"><b>Probar estas carreras en el simulador →</b></a></p>' +
-    '<p class="accion"><a href="/donde-estudiar"><b>Ver dónde se estudia cada carrera →</b></a></p>' +
+    '<p class="accion"><a href="/simulador"><b>Probar estas carreras en el simulador <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>' +
+    '<p class="accion"><a href="/donde-estudiar"><b>Ver dónde se estudia cada carrera <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>' +
     '<p class="nota-resultado">Recuerda: esto es solo una orientación, no un examen ni un diagnóstico. Si ninguna de estas áreas te convence, explora el catálogo completo en <a href="/puntajes"><b>Puntajes</b></a>.</p>' +
     '<button class="btn btn-claro" id="btnRepetir" type="button">Volver a hacer el test</button>';
   resultado.innerHTML = html;

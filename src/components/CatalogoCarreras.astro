@@ -32,7 +32,7 @@ for (const c of CARRERAS_CATALOGO) {
               <tr>
                 <td>{c.carrera}</td>
                 <td>{c.rango || "Sin dato publicado"}</td>
-                <td><button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre={c.carrera} aria-label={`Guardar ${c.carrera} en favoritas`} aria-pressed="false">☆</button></td>
+                <td><button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre={c.carrera} aria-label={`Guardar ${c.carrera} en favoritas`} aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button></td>
               </tr>
             ))}
           </tbody>

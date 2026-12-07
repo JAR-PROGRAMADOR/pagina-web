@@ -265,7 +265,7 @@ function tarjetaOpcion(
     (o.nota ? "<p>" + esc(o.nota) + "</p>" : "") +
     '<p class="fuente-corte">Corte ' + esc(o.periodo) + " · Fuente: " + esc(o.fuente) + "</p>" +
     '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button>' +
-    ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false">☆</button>' +
+    ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button>' +
     '</div><div class="corte"><b>' + esc(String(o.corte)) + "</b><span>puntaje de corte</span></div></div>" +
     panelPensum(o.carrera)
   );
@@ -310,7 +310,7 @@ export function renderResultados(r: ResultadoSimulacion): string {
         '<div class="opcion"><div><h4>' + esc(o.carrera) + "</h4>" +
         "<p>Rango referencial nacional: <b>" + esc(o.rango) + " puntos</b></p>" +
         '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button>' +
-        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false">☆</button></div>' +
+        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button></div>' +
         '<div class="corte"><b>' + esc(o.rango) + "</b><span>rango referencial</span></div></div>" +
         panelPensum(o.carrera);
     });
@@ -360,7 +360,7 @@ export function renderResultados(r: ResultadoSimulacion): string {
         (o.nota ? "<p>" + esc(o.nota) + "</p>" : "") +
         '<p class="fuente-corte">Corte ' + esc(o.periodo) + "</p>" +
         '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button>' +
-        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false">☆</button></div>' +
+        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button></div>' +
         '<div class="corte"><b>' + esc(o.corte) + "</b><span>corte en su escala</span></div></div>" +
         panelPensum(o.carrera);
     });
@@ -391,7 +391,7 @@ export function renderResultados(r: ResultadoSimulacion): string {
     html +=
       '<div class="compartir"><h3>¿Y si no me alcanza?</h3>' +
       "<p>Hay más de un camino para llegar a tu carrera: SENA gratis, tecnólogo y transferencia, repetir el ICFES, sedes regionales o pedir el cambio. Mira las rutas paso a paso.</p>" +
-      '<a class="btn" href="/si-no-me-alcanza">Ver qué hacer si no me alcanza →</a></div>';
+      '<a class="btn" href="/si-no-me-alcanza">Ver qué hacer si no me alcanza <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>';
   }
 
   html +=

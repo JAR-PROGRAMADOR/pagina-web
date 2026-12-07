@@ -1,18 +1,19 @@
 ---
 const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
 const activo = (href: string) => (ruta === href ? "activo" : "");
+const iconoNav = (href: string, icono: string) => (activo(href) ? `ph-fill ${icono}` : `ph ${icono}`);
 ---
 <header>
   <div class="nav">
     <a class="logo" href="/">Tu Carrera <span>Sí</span></a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuMovil" aria-label="Abrir menú"><span></span><span></span><span></span></button>
     <nav id="menuMovil">
-      <a href="/puntajes" class={activo("/puntajes")}>Puntajes ICFES</a>
-      <a href="/pensum" class={activo("/pensum")}>Pensum</a>
-      <a href="/universidades" class={activo("/universidades")}>Universidades</a>
-      <a href="/becas" class={activo("/becas")}>Becas</a>
-      <a href="/simulador" class={activo("/simulador")}>Te ayudamos</a>
-      <a href="/quienes-somos" class={activo("/quienes-somos")}>Quiénes somos</a>
+      <a href="/puntajes" class={activo("/puntajes")}><i class={iconoNav("/puntajes", "ph-chart-bar")} aria-hidden="true"></i>Puntajes ICFES</a>
+      <a href="/pensum" class={activo("/pensum")}><i class={iconoNav("/pensum", "ph-book-open")} aria-hidden="true"></i>Pensum</a>
+      <a href="/universidades" class={activo("/universidades")}><i class={iconoNav("/universidades", "ph-buildings")} aria-hidden="true"></i>Universidades</a>
+      <a href="/becas" class={activo("/becas")}><i class={iconoNav("/becas", "ph-hand-heart")} aria-hidden="true"></i>Becas</a>
+      <a href="/simulador" class={activo("/simulador")}><i class={iconoNav("/simulador", "ph-compass")} aria-hidden="true"></i>Te ayudamos</a>
+      <a href="/quienes-somos" class={activo("/quienes-somos")}><i class={iconoNav("/quienes-somos", "ph-users")} aria-hidden="true"></i>Quiénes somos</a>
     </nav>
     <a class="btn btn-chico" href="/simulador">¿Qué puedo estudiar?</a>
   </div>

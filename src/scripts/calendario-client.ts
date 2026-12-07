@@ -40,7 +40,7 @@ if (datosEl) {
   }
 
   function botonSeguir(nombre: string): string {
-    return `<button type="button" class="btn-seguir" data-seguir-nombre="${esc(nombre)}">Seguir</button>`;
+    return `<button type="button" class="btn-seguir" data-seguir-nombre="${esc(nombre)}"><i class="ph ph-bell" aria-hidden="true"></i>Seguir</button>`;
   }
 
   function tarjetaAlerta(c: EntradaConEstado, urgencia: boolean): string {
@@ -57,7 +57,7 @@ if (datosEl) {
       `<p><b>Abre:</b> ${e.apertura ? esc(formatearFecha(e.apertura)) : "fecha no publicada"}</p>` +
       `<p><b>Inscripciones:</b> ${esc(e.inscripciones)}</p>` +
       (e.verificacion !== "oficial" ? `<p><b>${esc(ETIQUETA_VERIFICACION[e.verificacion])}</b></p>` : "") +
-      `<p class="accion"><a href="${esc(e.url)}" target="_blank" rel="noopener"><b>Ir a admisiones →</b></a> ${botonSeguir(e.universidad)}</p>` +
+      `<p class="accion"><a href="${esc(e.url)}" target="_blank" rel="noopener"><b>Ir a admisiones <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a> ${botonSeguir(e.universidad)}</p>` +
       "</div>"
     );
   }
@@ -73,7 +73,7 @@ if (datosEl) {
       `<p><b>Cierra:</b> ${e.cierre ? esc(formatearFecha(e.cierre)) : "fecha no publicada"}</p>` +
       `<p><b>Inscripciones:</b> ${esc(e.inscripciones)}</p>` +
       (e.verificacion !== "oficial" ? `<p><b>${esc(ETIQUETA_VERIFICACION[e.verificacion])}</b></p>` : "") +
-      `<p class="accion"><a href="${esc(e.url)}" target="_blank" rel="noopener"><b>Ir a admisiones →</b></a> ${botonSeguir(e.universidad)}</p>` +
+      `<p class="accion"><a href="${esc(e.url)}" target="_blank" rel="noopener"><b>Ir a admisiones <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a> ${botonSeguir(e.universidad)}</p>` +
       "</div>"
     );
   }
@@ -99,7 +99,7 @@ if (datosEl) {
     if (grupos.cerradas.length) {
       html += `<details class="alerta-cerradas"><summary><b>Ya cerraron (${grupos.cerradas.length})</b> — sus inscripciones 2027-1 ya terminaron</summary><ul class="alerta-lista-cerradas">`;
       for (const c of grupos.cerradas) {
-        html += `<li><b>${esc(c.entrada.universidad)}</b> · cerró el ${esc(formatearFecha(c.entrada.cierre ?? ""))} · <a href="${esc(c.entrada.url)}" target="_blank" rel="noopener">Admisiones →</a></li>`;
+        html += `<li><b>${esc(c.entrada.universidad)}</b> · cerró el ${esc(formatearFecha(c.entrada.cierre ?? ""))} · <a href="${esc(c.entrada.url)}" target="_blank" rel="noopener">Admisiones <i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>`;
       }
       html += "</ul></details>";
     }
@@ -142,7 +142,7 @@ if (datosEl) {
         '<div class="fav-item"><div><h4>' + esc(nombre) + "</h4><p>" +
         (e ? `<b>${esc(estadoSeguida(e))}</b> · Periodo ${esc(e.periodo)}` : "Universidad guardada") +
         "</p>" +
-        (e ? `<p class="fav-enlaces"><a href="${esc(e.url)}" target="_blank" rel="noopener">Ir a admisiones →</a></p>` : "") +
+        (e ? `<p class="fav-enlaces"><a href="${esc(e.url)}" target="_blank" rel="noopener">Ir a admisiones <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>` : "") +
         `</div><button type="button" class="btn-quitar" data-quitar-alerta="${esc(nombre)}">Quitar</button></div>`;
     }
     listaAlertas.insertAdjacentHTML("beforeend", html);
@@ -156,7 +156,9 @@ if (datosEl) {
       const btn = el as HTMLElement;
       const activa = esSeguida(seguidas, btn.dataset.seguirNombre ?? "");
       btn.classList.toggle("activa", activa);
-      btn.textContent = activa ? "Siguiendo" : "Seguir";
+      btn.innerHTML = activa
+        ? '<i class="ph-fill ph-bell" aria-hidden="true"></i>Siguiendo'
+        : '<i class="ph ph-bell" aria-hidden="true"></i>Seguir';
       btn.setAttribute("aria-pressed", activa ? "true" : "false");
       btn.setAttribute("aria-label", (activa ? "Dejar de seguir " : "Seguir ") + (btn.dataset.seguirNombre ?? ""));
     });

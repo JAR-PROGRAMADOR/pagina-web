@@ -70,7 +70,7 @@ const datos = JSON.stringify({
               <small>Los programas cambian según la universidad.</small>
             </div>
           </div>
-          <button class="btn" id="btnPonderado" type="button">Calcular mi ponderado →</button>
+          <button class="btn" id="btnPonderado" type="button">Calcular mi ponderado <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
           <p id="errorPonderado" class="oculto"></p>
           <div class="resultado" id="resultadoPonderado"></div>
         </div>
@@ -108,7 +108,7 @@ const datos = JSON.stringify({
               <input type="number" id="globIng" min="0" max="100" placeholder="Ejemplo: 58" inputmode="numeric" />
             </div>
           </div>
-          <button class="btn" id="btnGlobal" type="button">Calcular mi puntaje global →</button>
+          <button class="btn" id="btnGlobal" type="button">Calcular mi puntaje global <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
           <p id="errorGlobal" class="oculto"></p>
           <div class="resultado" id="resultadoGlobal"></div>
         </div>
@@ -133,7 +133,7 @@ const datos = JSON.stringify({
               <p><b>Mecanismo:</b> {u.mecanismo}</p>
               <p><b>Mínimo para inscribirse:</b> {u.minimo}</p>
               <p>{u.texto}</p>
-              <p class="accion"><a href={u.enlace} target="_blank" rel="noopener"><b>{u.enlaceTexto} →</b></a></p>
+              <p class="accion"><a href={u.enlace} target="_blank" rel="noopener"><b>{u.enlaceTexto} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
             </div>
           ))}
         </div>

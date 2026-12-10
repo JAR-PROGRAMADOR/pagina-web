@@ -2,6 +2,7 @@
 // lógica de src/lib/universidades.ts. No contiene lógica de filtrado.
 import { aplicarFiltroUniversidades } from "../lib/universidades";
 import { inicializarBotonesFavoritos } from "../lib/favoritas";
+import { t, idiomaPagina } from "../lib/i18n";
 
 inicializarBotonesFavoritos();
 
@@ -26,5 +27,5 @@ lista.addEventListener("click", (e) => {
   const panel = btn.parentElement?.querySelector(".uni-info") as HTMLElement | null;
   if (!panel) return;
   const abierto = panel.classList.toggle("oculto") === false;
-  btn.textContent = abierto ? "Ocultar info" : "Ver info";
+  btn.textContent = abierto ? t("uniitem.ocultar", idiomaPagina()) : t("uniitem.verInfo", idiomaPagina());
 });

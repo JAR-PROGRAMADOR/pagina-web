@@ -1,40 +1,47 @@
 ---
 import { CIUDADES } from "../data/universidades";
 import { CARRERAS_CATALOGO } from "../data/carreras";
+import { t, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
 
 // 130 carreras, ordenadas alfabéticamente para elegir rápido.
 const suenos = [...CARRERAS_CATALOGO].sort((a, b) => a.carrera.localeCompare(b.carrera, "es"));
 ---
 <section id="simulador">
   <div class="contenedor">
-    <span class="etiqueta">Te ayudamos</span>
-    <h2>¿Qué puedo estudiar con mi puntaje?</h2>
-    <p class="sub">Escribe tu puntaje global del ICFES (0 a 500) y la ciudad donde quieres estudiar. Te mostramos las carreras y universidades a las que podrías entrar, las que tienes cerca y qué hacer si tu carrera soñada pide más puntaje.</p>
+    <span class="etiqueta">{t("sim.etiqueta", lang)}</span>
+    <h2>{t("sim.h2", lang)}</h2>
+    <p class="sub">{t("sim.sub", lang)}</p>
 
     <div class="simulador-caja">
       <div class="form-grid">
         <div class="campo">
-          <label for="puntaje">Tu puntaje global ICFES</label>
-          <input type="number" id="puntaje" min="0" max="500" placeholder="Ejemplo: 320" inputmode="numeric" />
-          <small>De 0 a 500. Si aún no lo tienes, pon el puntaje que esperas sacar.</small>
+          <label for="puntaje">{t("sim.labelPuntaje", lang)}</label>
+          <input type="number" id="puntaje" min="0" max="500" placeholder={t("sim.phPuntaje", lang)} inputmode="numeric" />
+          <small>{t("sim.ayudaPuntaje", lang)}</small>
         </div>
         <div class="campo">
-          <label for="ciudadSim">Ciudad donde quieres estudiar</label>
+          <label for="ciudadSim">{t("sim.labelCiudad", lang)}</label>
           <select id="ciudadSim">
-            <option value="todas">Cualquier ciudad</option>
+            <option value="todas">{t("sim.ciudadTodas", lang)}</option>
             {CIUDADES.map((c) => <option value={c}>{c}</option>)}
           </select>
         </div>
         <div class="campo">
-          <label for="sueno">Tu carrera soñada (opcional)</label>
+          <label for="sueno">{t("sim.labelSueno", lang)}</label>
           <select id="sueno">
-            <option value="">No tengo una en mente</option>
+            <option value="">{t("sim.suenoNinguna", lang)}</option>
             {suenos.map((c) => <option value={c.carrera}>{c.carrera}</option>)}
           </select>
-          <small>{suenos.length} carreras de Colombia. Si la eliges, te decimos qué te falta para llegar a ella.</small>
+          <small>{t("sim.ayudaSueno", lang, { n: suenos.length })}</small>
         </div>
       </div>
-      <button class="btn" id="btnSimular" type="button">Ver mis oportunidades <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      <button class="btn" id="btnSimular" type="button">{t("sim.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
       <p id="errorSim" class="oculto"></p>
       <div class="resultado" id="resultado"></div>
     </div>

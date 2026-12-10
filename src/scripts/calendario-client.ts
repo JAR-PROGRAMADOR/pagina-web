@@ -2,6 +2,8 @@
 // estado de cada universidad con la fecha de hoy del navegador (ver
 // src/lib/alertas.ts), pinta los grupos de alertas y "Mis alertas", y
 // maneja los botones Seguir (localStorage, clave "tu-carrera-alertas").
+// Textos en el idioma de la página (<html lang>); los campos de datos
+// (inscripciones, examen, nota) pasan por lp().
 import {
   agruparAlertas,
   estadoInscripcion,
@@ -18,8 +20,10 @@ import {
   type EntradaCalendario,
   type EntradaConEstado,
 } from "../lib/alertas";
-import { ETIQUETA_VERIFICACION } from "../data/calendario";
+import { t, lp, idiomaPagina } from "../lib/i18n";
 import { esc } from "../lib/formato";
+
+const lang = idiomaPagina();
 
 const datosEl = document.getElementById("datos-calendario") as HTMLScriptElement | null;
 if (datosEl) {
@@ -30,7 +34,7 @@ if (datosEl) {
   // Línea con la fecha de hoy.
   const lineaHoy = document.getElementById("linea-hoy");
   if (lineaHoy) {
-    lineaHoy.textContent = `Hoy es ${formatearFechaLarga(hoy)} · Periodo 2027-1 · Los estados se calculan con la fecha de tu navegador.`;
+    lineaHoy.textContent = t("cal.lineaHoy", lang, { fecha: formatearFechaLarga(hoy, lang) });
   }
 
   const contenedor = document.getElementById("alertas");
@@ -40,24 +44,24 @@ if (datosEl) {
   }
 
   function botonSeguir(nombre: string): string {
-    return `<button type="button" class="btn-seguir" data-seguir-nombre="${esc(nombre)}"><i class="ph ph-bell" aria-hidden="true"></i>Seguir</button>`;
+    return `<button type="button" class="btn-seguir" data-seguir-nombre="${esc(nombre)}"><i class="ph ph-bell" aria-hidden="true"></i>${esc(t("cal.seguir", lang))}</button>`;
   }
 
   function tarjetaAlerta(c: EntradaConEstado, urgencia: boolean): string {
     const e = c.entrada;
     const dias = c.diasCierre ?? 0;
     const lineaUrgencia = urgencia
-      ? `<p class="alerta-urgencia${dias === 0 ? " alerta-urgencia--hoy" : ""}"><b>${mayus(textoCierre(dias))}</b> · cierra el ${esc(formatearFecha(e.cierre ?? ""))}</p>`
-      : `<p><b>Abierta</b> · ${textoCierre(dias)} (cierra el ${esc(formatearFecha(e.cierre ?? ""))})</p>`;
+      ? `<p class="alerta-urgencia${dias === 0 ? " alerta-urgencia--hoy" : ""}"><b>${mayus(textoCierre(dias, lang))}</b> · ${esc(t("cal.tarjeta.cierraEl", lang, { fecha: formatearFecha(e.cierre ?? "", lang) }))}</p>`
+      : `<p><b>${esc(t("cal.tarjeta.abierta", lang))}</b> · ${textoCierre(dias, lang)} (${esc(t("cal.tarjeta.cierraEl", lang, { fecha: formatearFecha(e.cierre ?? "", lang) }))})</p>`;
     return (
       '<div class="tarjeta elevable">' +
       `<h3>${esc(e.universidad)}</h3>` +
       lineaUrgencia +
-      `<p><b>Periodo:</b> ${esc(e.periodo)}</p>` +
-      `<p><b>Abre:</b> ${e.apertura ? esc(formatearFecha(e.apertura)) : "fecha no publicada"}</p>` +
-      `<p><b>Inscripciones:</b> ${esc(e.inscripciones)}</p>` +
-      (e.verificacion !== "oficial" ? `<p><b>${esc(ETIQUETA_VERIFICACION[e.verificacion])}</b></p>` : "") +
-      `<p class="accion"><a href="${esc(e.url)}" target="_blank" rel="noopener"><b>Ir a admisiones <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a> ${botonSeguir(e.universidad)}</p>` +
+      `<p><b>${esc(t("cal.tarjeta.periodo", lang))}</b> ${esc(e.periodo)}</p>` +
+      `<p><b>${esc(t("cal.tarjeta.abre", lang))}</b> ${e.apertura ? esc(formatearFecha(e.apertura, lang)) : esc(t("cal.tarjeta.fechaNoPublicada", lang))}</p>` +
+      `<p><b>${esc(t("cal.tarjeta.inscripciones", lang))}</b> ${esc(lp(e, "inscripciones", lang))}</p>` +
+      (e.verificacion !== "oficial" ? `<p><b>${esc(t(`cal.verif.${e.verificacion}`, lang))}</b></p>` : "") +
+      `<p class="accion"><a href="${esc(e.url)}" target="_blank" rel="noopener"><b>${esc(t("cal.tarjeta.irAdmisiones", lang))} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a> ${botonSeguir(e.universidad)}</p>` +
       "</div>"
     );
   }
@@ -68,12 +72,12 @@ if (datosEl) {
     return (
       '<div class="tarjeta elevable">' +
       `<h3>${esc(e.universidad)}</h3>` +
-      `<p><b>${mayus(textoApertura(dias))}</b> · abre el ${esc(formatearFecha(e.apertura ?? ""))}</p>` +
-      `<p><b>Periodo:</b> ${esc(e.periodo)}</p>` +
-      `<p><b>Cierra:</b> ${e.cierre ? esc(formatearFecha(e.cierre)) : "fecha no publicada"}</p>` +
-      `<p><b>Inscripciones:</b> ${esc(e.inscripciones)}</p>` +
-      (e.verificacion !== "oficial" ? `<p><b>${esc(ETIQUETA_VERIFICACION[e.verificacion])}</b></p>` : "") +
-      `<p class="accion"><a href="${esc(e.url)}" target="_blank" rel="noopener"><b>Ir a admisiones <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a> ${botonSeguir(e.universidad)}</p>` +
+      `<p><b>${mayus(textoApertura(dias, lang))}</b> · ${esc(t("cal.tarjeta.abreEl", lang, { fecha: formatearFecha(e.apertura ?? "", lang) }))}</p>` +
+      `<p><b>${esc(t("cal.tarjeta.periodo", lang))}</b> ${esc(e.periodo)}</p>` +
+      `<p><b>${esc(t("cal.tarjeta.cierra", lang))}</b> ${e.cierre ? esc(formatearFecha(e.cierre, lang)) : esc(t("cal.tarjeta.fechaNoPublicada", lang))}</p>` +
+      `<p><b>${esc(t("cal.tarjeta.inscripciones", lang))}</b> ${esc(lp(e, "inscripciones", lang))}</p>` +
+      (e.verificacion !== "oficial" ? `<p><b>${esc(t(`cal.verif.${e.verificacion}`, lang))}</b></p>` : "") +
+      `<p class="accion"><a href="${esc(e.url)}" target="_blank" rel="noopener"><b>${esc(t("cal.tarjeta.irAdmisiones", lang))} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a> ${botonSeguir(e.universidad)}</p>` +
       "</div>"
     );
   }
@@ -82,29 +86,29 @@ if (datosEl) {
     if (!contenedor) return;
     let html = "";
     if (grupos.cierranPronto.length) {
-      html += `<h3 class="titulo-bloque">Cierran pronto (${grupos.cierranPronto.length})</h3><div class="grid grid-2 separacion">`;
+      html += `<h3 class="titulo-bloque">${esc(t("cal.grupo.cierran", lang, { n: grupos.cierranPronto.length }))}</h3><div class="grid grid-2 separacion">`;
       for (const c of grupos.cierranPronto) html += tarjetaAlerta(c, true);
       html += "</div>";
     }
     if (grupos.abiertas.length) {
-      html += `<h3 class="titulo-bloque">Abiertas ahora (${grupos.abiertas.length})</h3><div class="grid grid-2 separacion">`;
+      html += `<h3 class="titulo-bloque">${esc(t("cal.grupo.abiertas", lang, { n: grupos.abiertas.length }))}</h3><div class="grid grid-2 separacion">`;
       for (const c of grupos.abiertas) html += tarjetaAlerta(c, false);
       html += "</div>";
     }
     if (grupos.abrenPronto.length) {
-      html += `<h3 class="titulo-bloque">Abren pronto (${grupos.abrenPronto.length})</h3><div class="grid grid-2 separacion">`;
+      html += `<h3 class="titulo-bloque">${esc(t("cal.grupo.abren", lang, { n: grupos.abrenPronto.length }))}</h3><div class="grid grid-2 separacion">`;
       for (const c of grupos.abrenPronto) html += tarjetaPorAbrir(c);
       html += "</div>";
     }
     if (grupos.cerradas.length) {
-      html += `<details class="alerta-cerradas"><summary><b>Ya cerraron (${grupos.cerradas.length})</b> — sus inscripciones 2027-1 ya terminaron</summary><ul class="alerta-lista-cerradas">`;
+      html += `<details class="alerta-cerradas"><summary><b>${esc(t("cal.grupo.cerradas", lang, { n: grupos.cerradas.length }))}</b> ${esc(t("cal.grupo.cerradasNota", lang))}</summary><ul class="alerta-lista-cerradas">`;
       for (const c of grupos.cerradas) {
-        html += `<li><b>${esc(c.entrada.universidad)}</b> · cerró el ${esc(formatearFecha(c.entrada.cierre ?? ""))} · <a href="${esc(c.entrada.url)}" target="_blank" rel="noopener">Admisiones <i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>`;
+        html += `<li><b>${esc(c.entrada.universidad)}</b> · ${esc(t("cal.tarjeta.cerroEl", lang, { fecha: formatearFecha(c.entrada.cierre ?? "", lang) }))} · <a href="${esc(c.entrada.url)}" target="_blank" rel="noopener">${esc(t("cal.tarjeta.admisiones", lang))} <i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>`;
       }
       html += "</ul></details>";
     }
     if (!html) {
-      html = '<p class="fav-vacio">Ahora mismo no hay inscripciones abiertas ni por abrir en el periodo 2027-1. Cuando se publique el próximo periodo, aparecerán aquí.</p>';
+      html = `<p class="fav-vacio">${esc(t("cal.grupo.vacio", lang))}</p>`;
     }
     contenedor.innerHTML = html;
     pintarBotonesSeguir();
@@ -117,17 +121,17 @@ if (datosEl) {
 
   function estadoSeguida(e: EntradaCalendario): string {
     const estado = estadoInscripcion(e, hoy);
-    if (estado === "sin-fechas") return "Sin fecha de cierre publicada";
+    if (estado === "sin-fechas") return t("cal.seguida.sinFechas", lang);
     if (estado === "cerrada") {
       const d = diasParaCierre(e, hoy);
-      return `Cerrada · cerró el ${formatearFecha(e.cierre ?? "")}${d !== null && d < -1 ? ` (hace ${-d} días)` : ""}`;
+      return t("cal.seguida.cerrada", lang, { fecha: formatearFecha(e.cierre ?? "", lang) }) + (d !== null && d < -1 ? t("cal.seguida.cerradaHace", lang, { n: -d }) : "");
     }
     if (estado === "por-abrir") {
       const d = diasParaApertura(e, hoy);
-      return `Aún no abre · ${d !== null ? textoApertura(d) : ""} (abre el ${formatearFecha(e.apertura ?? "")})`;
+      return t("cal.seguida.porAbrir", lang, { texto: d !== null ? textoApertura(d, lang) : "", fecha: formatearFecha(e.apertura ?? "", lang) });
     }
     const d = diasParaCierre(e, hoy);
-    return `Abierta · ${d !== null ? textoCierre(d) : ""} (cierra el ${formatearFecha(e.cierre ?? "")})`;
+    return t("cal.seguida.abierta", lang, { texto: d !== null ? textoCierre(d, lang) : "", fecha: formatearFecha(e.cierre ?? "", lang) });
   }
 
   function renderMisAlertas(): void {
@@ -140,10 +144,10 @@ if (datosEl) {
       const e = entradas.find((x) => x.universidad === nombre);
       html +=
         '<div class="fav-item"><div><h4>' + esc(nombre) + "</h4><p>" +
-        (e ? `<b>${esc(estadoSeguida(e))}</b> · Periodo ${esc(e.periodo)}` : "Universidad guardada") +
+        (e ? `<b>${esc(estadoSeguida(e))}</b> · ${esc(t("cal.seguida.periodo", lang))} ${esc(e.periodo)}` : esc(t("cal.seguida.guardada", lang))) +
         "</p>" +
-        (e ? `<p class="fav-enlaces"><a href="${esc(e.url)}" target="_blank" rel="noopener">Ir a admisiones <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>` : "") +
-        `</div><button type="button" class="btn-quitar" data-quitar-alerta="${esc(nombre)}">Quitar</button></div>`;
+        (e ? `<p class="fav-enlaces"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(t("cal.tarjeta.irAdmisiones", lang))} <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p>` : "") +
+        `</div><button type="button" class="btn-quitar" data-quitar-alerta="${esc(nombre)}">${esc(t("cal.seguida.quitar", lang))}</button></div>`;
     }
     listaAlertas.insertAdjacentHTML("beforeend", html);
   }
@@ -157,10 +161,10 @@ if (datosEl) {
       const activa = esSeguida(seguidas, btn.dataset.seguirNombre ?? "");
       btn.classList.toggle("activa", activa);
       btn.innerHTML = activa
-        ? '<i class="ph-fill ph-bell" aria-hidden="true"></i>Siguiendo'
-        : '<i class="ph ph-bell" aria-hidden="true"></i>Seguir';
+        ? '<i class="ph-fill ph-bell" aria-hidden="true"></i>' + esc(t("cal.siguiendo", lang))
+        : '<i class="ph ph-bell" aria-hidden="true"></i>' + esc(t("cal.seguir", lang));
       btn.setAttribute("aria-pressed", activa ? "true" : "false");
-      btn.setAttribute("aria-label", (activa ? "Dejar de seguir " : "Seguir ") + (btn.dataset.seguirNombre ?? ""));
+      btn.setAttribute("aria-label", t(activa ? "cal.dejarAria" : "cal.seguirAria", lang, { nombre: btn.dataset.seguirNombre ?? "" }));
     });
   }
 
@@ -233,9 +237,11 @@ if (datosEl) {
       if (!estadoEl) return;
       const alcance =
         s.universidades === "todas"
-          ? "todas las universidades"
-          : `${s.universidades.length} ${s.universidades.length === 1 ? "universidad" : "universidades"}`;
-      estadoEl.textContent = `Suscripción activa: avisos a ${s.email} para ${alcance}.`;
+          ? t("cal.correo.alcanceTodas", lang)
+          : s.universidades.length === 1
+            ? t("cal.correo.alcance1", lang)
+            : t("cal.correo.alcanceN", lang, { n: s.universidades.length });
+      estadoEl.textContent = t("cal.correo.activa", lang, { email: s.email, alcance });
       estadoEl.classList.remove("oculto");
     }
 
@@ -284,21 +290,21 @@ if (datosEl) {
       ocultarMensaje();
       const email = emailInput?.value.trim() ?? "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        mostrarMensaje("Escribe un correo electrónico válido para avisarte.", "error");
+        mostrarMensaje(t("cal.correo.errEmail", lang), "error");
         return;
       }
       const universidades = leerSeleccion();
       if (universidades === null) {
-        mostrarMensaje("Elige al menos una universidad o marca «Todas las universidades».", "error");
+        mostrarMensaje(t("cal.correo.errUnis", lang), "error");
         return;
       }
       if (typeof fetch !== "function") {
-        mostrarMensaje("Tu navegador no permite enviar la suscripción ahora. Inténtalo de nuevo en un momento.", "error");
+        mostrarMensaje(t("cal.correo.errNavegador", lang), "error");
         return;
       }
       if (btnEnviar) {
         btnEnviar.disabled = true;
-        btnEnviar.textContent = "Enviando…";
+        btnEnviar.textContent = t("cal.correo.btnEnviando", lang);
       }
       fetch(URL_SUSCRIBIR, {
         method: "POST",
@@ -318,21 +324,15 @@ if (datosEl) {
           const suscripcion: SuscripcionEmail = { email, universidades };
           guardarSuscripcionEmail(suscripcion);
           pintarEstadoSuscripcion(suscripcion);
-          mostrarMensaje(
-            `Listo: te avisaremos a ${email} cuando una de tus universidades abra inscripciones o esté por cerrar.`,
-            "exito",
-          );
+          mostrarMensaje(t("cal.correo.exito", lang, { email }), "exito");
         })
         .catch(() => {
-          mostrarMensaje(
-            "No pudimos guardar tu suscripción. Revisa tu conexión e inténtalo de nuevo; no se borró lo que escribiste.",
-            "error",
-          );
+          mostrarMensaje(t("cal.correo.errEnvio", lang), "error");
         })
         .finally(() => {
           if (btnEnviar) {
             btnEnviar.disabled = false;
-            btnEnviar.textContent = "Avisarme por correo";
+            btnEnviar.textContent = t("cal.correo.btn", lang);
           }
         });
     });

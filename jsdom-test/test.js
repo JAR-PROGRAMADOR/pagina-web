@@ -118,49 +118,74 @@ function loadPage(rel, opciones) {
   return { dom, win, doc };
 }
 
-// Devuelve el código de un chunk de dist/_astro con sus imports
-// estáticos relativos resueltos en línea (recursivo) y sin `export`.
-// Cada chunk importado va en su propia IIFE y devuelve sus exports:
-// así sus identificadores minificados (una letra) no chocan con los
-// del chunk que lo importa.
-function resolverChunk(nombre, vistos) {
-  if (vistos.has(nombre)) return "";
-  vistos.add(nombre);
-  let code = fs.readFileSync(path.join(ASTRO, nombre), "utf8");
-  code = code.replace(
-    /import\s*(?:([\w${},\s*]+?)\s*from\s*)?["']\.\/([^"']+)["'];?/g,
-    (_m, clause, dep) => {
-      const depCode = resolverChunk(dep, vistos);
-      return importarChunk(depCode, clause);
-    },
-  );
-  // No se quitan aquí los `export`: los necesita importarChunk para
-  // saber qué devuelve cada chunk importado; es importarChunk quien
-  // los quita de su código. Los del propio chunk de entrada (si los
-  // hay) se quitan en loadPage.
-  return code;
+// Devuelve el código de un script de entrada de dist/_astro con sus
+// imports estáticos relativos resueltos en línea y sin `export`.
+// Cada chunk del árbol se emite UNA sola vez, en orden de dependencias,
+// como `const __chunk_X = (() => {...})();` en el ámbito del script:
+// así sus identificadores minificados (una letra) no chocan entre sí
+// y un chunk compartido (p. ej. src/lib/i18n.ts, importado a la vez
+// por un lib y por el cliente) se ejecuta una sola vez y todos sus
+// importadores se ligan a la misma variable. El chunk de entrada se
+// emite al final, sin envolver (loadPage quita sus `export`).
+function resolverChunk(nombre, _vistos) {
+  const orden = []; // chunks en post-orden: dependencias antes que dependientes
+  const visitados = new Set();
+  (function visitar(n) {
+    if (visitados.has(n)) return;
+    visitados.add(n);
+    const code = fs.readFileSync(path.join(ASTRO, n), "utf8");
+    for (const m of code.matchAll(
+      /import\s*(?:([\w${},\s*]+?)\s*from\s*)?["']\.\/([^"']+)["'];?/g,
+    )) {
+      visitar(m[2]);
+    }
+    orden.push(n);
+  })(nombre);
+  const entrada = orden.pop();
+  let salida = "";
+  for (const chunk of orden) salida += emitirChunk(chunk) + "\n";
+  salida += emitirEntrada(entrada);
+  return salida;
 }
 
-// Envuelve el código ya resuelto de un chunk importado en una IIFE que
-// devuelve sus exports, y lo liga a los nombres que pide el `import`.
-// `clause` es la parte entre `import` y `from` (o undefined si es solo
-// efecto lateral). Solo se soportan imports nombrados, que son los que
-// emite Vite en este build.
-function importarChunk(depCode, clause) {
-  // Mapa local -> exportado, del `export{a as b, c};` del chunk.
+// Variable que guarda los exports de un chunk en el ámbito del script.
+function nombreVariable(chunk) {
+  return "__chunk_" + chunk.replace(/[^a-zA-Z0-9]/g, "_");
+}
+
+// Mapa local -> exportado, del `export{a as b, c};` de un chunk.
+function mapaExports(code) {
   const mapa = new Map();
-  const exp = depCode.match(/export\s*\{([^}]*)\}/);
+  const exp = code.match(/export\s*\{([^}]*)\}/);
   if (exp) {
     for (const parte of exp[1].split(",")) {
       const m = parte.trim().match(/^([\w$]+)(?:\s+as\s+([\w$]+))?$/);
       if (m) mapa.set(m[1], m[2] || m[1]);
     }
   }
-  depCode = depCode.replace(/export\s*\{[^}]*\};?/g, "");
-  const cuerpo = depCode + "\nreturn {" + [...mapa.entries()].map(([loc, exp2]) => exp2 + ":" + loc).join(",") + "};";
-  if (!clause) return "(() => {\n" + cuerpo + "\n})();";
-  // Nombres que pide el import: "{a as b, c}" o "a as b, c".
+  return mapa;
+}
+
+// Sustituye los imports estáticos de un código por ligas a las
+// variables de los chunks ya emitidos. Solo se soportan imports
+// nombrados, que son los que emite Vite en este build.
+function sustituirImports(code) {
+  return code.replace(
+    /import\s*(?:([\w${},\s*]+?)\s*from\s*)?["']\.\/([^"']+)["'];?/g,
+    (_m, clause, dep) => ligarDesdeCache(nombreVariable(dep), clause),
+  );
+}
+
+// Liga los nombres que pide un `import` desde la variable con los
+// exports de un chunk ya emitido en este script.
+function ligarDesdeCache(variable, clause) {
+  if (!clause) return "";
   const nombres = clause.replace(/[{}]/g, "").split(",").map((s) => s.trim()).filter(Boolean);
+  const ns = nombres.find((n) => n.startsWith("*"));
+  if (ns) {
+    const alias = ns.replace(/^\*\s+as\s+/, "").trim();
+    return "const " + alias + " = " + variable + ";";
+  }
   const ligas = nombres
     .map((n) => {
       const m = n.match(/^([\w$]+)(?:\s+as\s+([\w$]+))?$/);
@@ -168,13 +193,24 @@ function importarChunk(depCode, clause) {
       return (m[1] === "*" ? null : m[1]) + ":" + (m[2] || m[1]);
     })
     .filter(Boolean);
-  // `import * as ns`: se liga el objeto entero.
-  const ns = nombres.find((n) => n.startsWith("*"));
-  if (ns) {
-    const alias = ns.replace(/^\*\s+as\s+/, "").trim();
-    return "const " + alias + " = (() => {\n" + cuerpo + "\n})();";
-  }
-  return "const {" + ligas.join(",") + "} = (() => {\n" + cuerpo + "\n})();";
+  return "const {" + ligas.join(",") + "} = " + variable + ";";
+}
+
+// Emite un chunk dependencia como IIFE que devuelve sus exports.
+function emitirChunk(chunk) {
+  let code = fs.readFileSync(path.join(ASTRO, chunk), "utf8");
+  const mapa = mapaExports(code);
+  code = sustituirImports(code);
+  code = code.replace(/export\s*\{[^}]*\};?/g, "");
+  const cuerpo =
+    code + "\nreturn {" + [...mapa.entries()].map(([loc, exp]) => exp + ":" + loc).join(",") + "};";
+  return "const " + nombreVariable(chunk) + " = (() => {\n" + cuerpo + "\n})();";
+}
+
+// Emite el chunk de entrada con sus imports ligados a las variables.
+function emitirEntrada(chunk) {
+  const code = fs.readFileSync(path.join(ASTRO, chunk), "utf8");
+  return sustituirImports(code);
 }
 
 function cssCompilado() {
@@ -194,8 +230,8 @@ const css = cssCompilado();
       (doc.querySelector('meta[property="og:description"]') || { content: "" }).content.length > 20,
   );
   check(
-    "home: fuentes Cal Sans + Inter",
-    [...doc.querySelectorAll('link[href*="fonts.googleapis"]')].some((l) => l.href.includes("Cal+Sans")),
+    "home: fuente Poppins",
+    [...doc.querySelectorAll('link[href*="fonts.googleapis"]')].some((l) => l.href.includes("family=Poppins:wght@400;500;600;700;800")),
   );
   check("home: logo", text(doc.querySelector(".logo")).includes("Tu Carrera"));
   const nav = [...doc.querySelectorAll(".nav nav a")].map((a) => a.getAttribute("href"));
@@ -217,6 +253,142 @@ check("CSS compilado con cinta en movimiento", css.includes("@keyframes cinta-mo
   const anim = fs.readFileSync(path.join(ASTRO, fs.readdirSync(ASTRO).find((n) => n.startsWith("Layout.astro"))), "utf8");
   check("home: red de seguridad del revelado", anim.includes(".reveal:not(.reveal-visible)"));
 }
+
+// ---------- Responsive + pantalla de carga ----------
+{
+  const rutas16 = ["/", "/becas", "/calendario", "/comparar", "/costos", "/donde-estudiar", "/favoritas", "/pensum", "/ponderado", "/preguntas-frecuentes", "/puntajes", "/quienes-somos", "/si-no-me-alcanza", "/simulador", "/test-vocacional", "/universidades"];
+  // Loader y hamburguesa en las 16 páginas (van en Layout/Header).
+  const sinLoader = [];
+  const sinMenu = [];
+  for (const r of rutas16) {
+    const { doc } = loadPage(r);
+    if (!doc.getElementById("cargando")) sinLoader.push(r);
+    if (!doc.getElementById("menuBtn") || !doc.getElementById("menuMovil")) sinMenu.push(r);
+  }
+  check("responsive: loader en las 16 páginas", sinLoader.length === 0, sinLoader.join(",") || "16/16");
+  check("responsive: botón hamburguesa y menú en las 16 páginas", sinMenu.length === 0, sinMenu.join(",") || "16/16");
+  // Zoom con dos dedos bloqueado en las 16 páginas (responsive fijo).
+  const sinBloqueoZoom = [];
+  for (const r of rutas16) {
+    const { doc } = loadPage(r);
+    const vp = doc.querySelector('meta[name="viewport"]');
+    const c = vp ? vp.getAttribute("content") || "" : "";
+    if (!c.includes("maximum-scale=1") || !c.includes("user-scalable=no")) sinBloqueoZoom.push(r);
+  }
+  check("responsive: viewport sin zoom en las 16 páginas", sinBloqueoZoom.length === 0, sinBloqueoZoom.join(",") || "16/16");
+  check("responsive: gesturestart cancelado (iOS)", fs.readFileSync(path.join(ASTRO, fs.readdirSync(ASTRO).find((f) => f.includes("Layout.astro_astro_type_script"))), "utf8").includes("gesturestart"));
+  check("responsive: sin movimiento horizontal (overflow-x clip)", css.includes("overflow-x:clip"));
+}
+
+// ---------- Tipografía estilo Spotify (Poppins) + iconos Phosphor ----------
+{
+  const rutas16 = ["/", "/becas", "/calendario", "/comparar", "/costos", "/donde-estudiar", "/favoritas", "/pensum", "/ponderado", "/preguntas-frecuentes", "/puntajes", "/quienes-somos", "/si-no-me-alcanza", "/simulador", "/test-vocacional", "/universidades"];
+  // (a) Google Fonts es Poppins 400-800; ni Cal Sans ni Inter como fuente principal.
+  const { doc: home } = loadPage("/");
+  const linkFuente = home.querySelector('link[href*="css2?family="]');
+  const hrefFuente = linkFuente ? linkFuente.getAttribute("href") : "";
+  check("fuente: Google Fonts es Poppins 400-800", hrefFuente.includes("family=Poppins:wght@400;500;600;700;800") && !hrefFuente.includes("Cal+Sans") && !hrefFuente.includes("family=Inter"), hrefFuente);
+  check("fuente: Poppins en el CSS compilado y sin Cal Sans", css.includes("Poppins") && !css.includes("Cal Sans"));
+  // (b) Hoja de Phosphor (regular + fill) enlazada en las 16 páginas.
+  const sinPhosphor = [];
+  for (const r of rutas16) {
+    const { doc } = loadPage(r);
+    if (doc.querySelectorAll('link[href*="phosphor-icons/web"]').length !== 2) sinPhosphor.push(r);
+  }
+  check("iconos: Phosphor regular + fill en las 16 páginas", sinPhosphor.length === 0, sinPhosphor.join(",") || "16/16");
+  // (c) Los 6 enlaces del nav tienen icono en las 16 páginas; el activo usa fill.
+  const rutasNav = { "/puntajes": 1, "/pensum": 1, "/universidades": 1, "/becas": 1, "/simulador": 1, "/quienes-somos": 1 };
+  const navMal = [];
+  for (const r of rutas16) {
+    const { doc } = loadPage(r);
+    const iconos = doc.querySelectorAll("#menuMovil a .ph, #menuMovil a .ph-fill").length;
+    const rellenos = doc.querySelectorAll("#menuMovil a.activo .ph-fill").length;
+    if (iconos !== 6 || rellenos !== (rutasNav[r] || 0)) navMal.push(`${r} (${iconos} iconos, ${rellenos} fill)`);
+  }
+  check("iconos: nav con 6 iconos y activo en fill en las 16 páginas", navMal.length === 0, navMal.join(", ") || "16/16");
+  // (d) Sin "✓ Vigente" ni ★ como símbolo de interfaz en Becas, home y favoritas.
+  const { doc: becasDoc } = loadPage("/becas");
+  const { doc: favDoc } = loadPage("/favoritas");
+  check("iconos: sin ✓ ni ★ en Becas, home y favoritas", !text(becasDoc.querySelector("#becas")).includes("✓") && !text(home.body).includes("★") && !text(home.body).includes("✓") && !text(favDoc.body).includes("★"));
+  // Iconos en secciones clave: Explora (16 tarjetas), FAQ (12 carets), Seguir (campana).
+  check("iconos: 16 tarjetas Explora con icono", home.querySelectorAll(".tarjeta.con-icono h3 .ph").length === 16, String(home.querySelectorAll(".tarjeta.con-icono h3 .ph").length));
+  const { doc: faqDoc } = loadPage("/preguntas-frecuentes");
+  check("iconos: 12 carets en FAQ", faqDoc.querySelectorAll(".faq summary .ph-caret-down").length === 12, String(faqDoc.querySelectorAll(".faq summary .ph-caret-down").length));
+  const { doc: calDoc } = loadPage("/calendario");
+  check("iconos: botón Seguir con campana", calDoc.querySelectorAll(".btn-seguir .ph-bell").length > 0, String(calDoc.querySelectorAll(".btn-seguir .ph-bell").length));
+}
+{
+  const { doc } = loadPage("/");
+  const loader = doc.getElementById("cargando");
+  check("loader: existe con logo y texto en español", !!loader && text(loader).includes("Tu Carrera") && text(loader).includes("Cargando tu futuro"), text(loader).slice(0, 80));
+  check("loader: role=status y barra de progreso", !!loader && loader.getAttribute("role") === "status" && !!loader.querySelector(".cargando-barra"));
+  check("loader: visible al inicio (sin clase de oculto)", !!loader && !loader.classList.contains("cargando-listo") && loader.style.display !== "none");
+  // Fallback sin JS: estático en el HTML y en el CSS compilado.
+  const htmlHome = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+  check("loader: <noscript> lo oculta sin JS", htmlHome.includes("<noscript>") && htmlHome.includes(".cargando{display:none"));
+  check("loader: CSS con salida automática por tiempo", css.includes("@keyframes cargando-auto") && css.includes("animation:cargando-auto"));
+  check("loader: CSS con barra animada ámbar→azul", css.includes("@keyframes cargando-progreso") && css.includes("cargando-barra"));
+}
+{
+  // Reglas responsive en el CSS compilado.
+  check("responsive: breakpoint 900px intacto (nav segunda fila)", css.includes("max-width:900px"));
+  check("responsive: breakpoint 640px con menú desplegable", css.includes("max-width:640px") && css.includes(".nav nav.abierto"));
+  check("responsive: breakpoint 480px", css.includes("max-width:480px"));
+  check("responsive: nav de escritorio intacto (flex)", css.includes(".nav nav{display:flex"));
+  check("responsive: botón hamburguesa oculto en escritorio", css.includes(".menu-btn{display:none"));
+  check("responsive: banda en columna en móvil", css.includes(".banda{flex-direction:column"));
+  check("responsive: botones del héroe a ancho completo en móvil", css.includes(".hero .acciones .btn{flex:1 1 100%"));
+  check("responsive: fav-item en columna en móvil", css.includes(".fav-item{flex-direction:column"));
+}
+{
+  // Tablas del catálogo con scroll horizontal en móvil.
+  const { doc } = loadPage("/puntajes");
+  const tablas = [...doc.querySelectorAll(".grupo-carreras table")];
+  check(
+    "responsive: las 11 tablas del catálogo van en .tabla-scroll",
+    tablas.length === 11 && tablas.every((t) => t.parentElement && t.parentElement.classList.contains("tabla-scroll")),
+    String(tablas.length),
+  );
+}
+{
+  // Menú hamburguesa: clic, teclado y cierre al elegir un enlace.
+  const { win, doc } = loadPage("/");
+  const btn = doc.getElementById("menuBtn");
+  const menu = doc.getElementById("menuMovil");
+  check("menu: botón con aria-expanded=false y aria-controls", btn.getAttribute("aria-expanded") === "false" && btn.getAttribute("aria-controls") === "menuMovil" && btn.getAttribute("aria-label") === "Abrir menú");
+  check("menu: cerrado al inicio", !menu.classList.contains("abierto"));
+  check("menu: sigue con los 6 enlaces", [...menu.querySelectorAll("a")].length === 6, String([...menu.querySelectorAll("a")].length));
+  click(win, btn);
+  check("menu: clic abre el menú y aria-expanded=true", menu.classList.contains("abierto") && btn.getAttribute("aria-expanded") === "true" && btn.getAttribute("aria-label") === "Cerrar menú");
+  click(win, btn);
+  check("menu: segundo clic lo cierra y aria-expanded=false", !menu.classList.contains("abierto") && btn.getAttribute("aria-expanded") === "false");
+  btn.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  check("menu: tecla Enter lo abre", menu.classList.contains("abierto") && btn.getAttribute("aria-expanded") === "true");
+  btn.dispatchEvent(new win.KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
+  check("menu: tecla Espacio lo cierra", !menu.classList.contains("abierto") && btn.getAttribute("aria-expanded") === "false");
+  click(win, btn);
+  const enlace = menu.querySelector("a");
+  click(win, enlace);
+  check("menu: al elegir un enlace se cierra solo", !menu.classList.contains("abierto") && btn.getAttribute("aria-expanded") === "false");
+}
+asyncTest(async () => {
+  // El loader se desvanece tras la carga (mínimo ~500 ms + fade 500 ms).
+  const { win, doc } = loadPage("/");
+  const loader = doc.getElementById("cargando");
+  check("loader: visible justo al cargar la página", !!loader && !loader.classList.contains("cargando-listo"));
+  win.dispatchEvent(new win.Event("load"));
+  // El ocultado es mínimo ~500 ms + fade 500 ms; se espera con sondeo
+  // porque la creación de ventanas jsdom en paralelo puede retrasar
+  // los temporizadores del bucle de eventos.
+  for (let i = 0; i < 30 && loader.style.display !== "none"; i++) await esperar(100);
+  check(
+    "loader: oculto tras la carga (clase + display:none)",
+    loader.classList.contains("cargando-listo") && loader.style.display === "none",
+    loader.className + " / display:" + loader.style.display,
+  );
+  check("loader: aria-hidden tras la carga", loader.getAttribute("aria-hidden") === "true");
+  check("loader: no intercepta clics tras la carga", loader.style.display === "none" || loader.classList.contains("cargando-listo"));
+});
 
 // ---------- Home ----------
 {
@@ -406,7 +578,7 @@ function simular(win, doc, puntaje, ciudad, sueno) {
   const becas = text(doc.querySelector("#becas"));
   check("becas: Puedo Estudiar presente", becas.includes("Puedo Estudiar"));
   check("becas: 6 tarjetas de becas", doc.querySelectorAll(".beca").length === 6, String(doc.querySelectorAll(".beca").length));
-  check("becas: etiqueta Vigente con ✓", becas.includes("✓ Vigente"));
+  check("becas: etiqueta Vigente con icono check", doc.querySelectorAll("#becas .tag .ph-check").length === 6 && becas.includes("Vigente") && !becas.includes("✓"), String(doc.querySelectorAll("#becas .tag .ph-check").length));
   check("becas: aviso Ser Pilo Paga cerrado", becas.includes("Ser Pilo Paga"));
   check("becas: Icesi 285 y Ecopetrol 350", becas.includes("285") && becas.includes("350"));
 }
@@ -654,13 +826,13 @@ function calcularGlobal(win, doc, areas) {
   const estrellas = doc.querySelectorAll(".grupo-carreras [data-fav-tipo='carrera']");
   check("fav: catálogo con 130 estrellas", estrellas.length === 130, String(estrellas.length));
   const primera = estrellas[0];
-  check("fav: estrella inicial ☆ y no guardada", text(primera) === "☆" && primera.getAttribute("aria-pressed") === "false");
+  check("fav: estrella inicial regular y no guardada", !!primera.querySelector("i.ph.ph-star") && !primera.querySelector("i.ph-fill") && primera.getAttribute("aria-pressed") === "false");
   click(win, primera);
-  check("fav: clic guarda la estrella (★)", text(primera) === "★" && primera.getAttribute("aria-pressed") === "true");
+  check("fav: clic guarda la estrella (fill)", !!primera.querySelector("i.ph-fill.ph-star") && primera.getAttribute("aria-pressed") === "true");
   const guardadas = JSON.parse(win.localStorage.getItem("tu-carrera-favoritas") || "[]");
   check("fav: localStorage guarda Medicina como carrera", guardadas.some((f) => f.tipo === "carrera" && f.nombre === "Medicina"), JSON.stringify(guardadas));
   click(win, primera);
-  check("fav: segundo clic la quita (☆)", text(primera) === "☆");
+  check("fav: segundo clic la quita (regular)", !!primera.querySelector("i.ph.ph-star") && !primera.querySelector("i.ph-fill"));
   check("fav: localStorage queda vacío al quitar", JSON.parse(win.localStorage.getItem("tu-carrera-favoritas") || "[]").length === 0);
 }
 {
@@ -671,7 +843,7 @@ function calcularGlobal(win, doc, areas) {
   const primera = estrellas[0];
   check("fav: estrella de universidad lleva su ciudad", primera.dataset.favCiudad === "Aguachica", primera.dataset.favCiudad);
   click(win, primera);
-  check("fav: clic guarda la universidad (★)", text(primera) === "★");
+  check("fav: clic guarda la universidad (fill)", !!primera.querySelector("i.ph-fill.ph-star"));
   const guardadas = JSON.parse(win.localStorage.getItem("tu-carrera-favoritas") || "[]");
   check("fav: localStorage guarda la universidad con ciudad", guardadas.some((f) => f.tipo === "universidad" && f.ciudad === "Aguachica"), JSON.stringify(guardadas));
 }
@@ -683,7 +855,7 @@ function calcularGlobal(win, doc, areas) {
   check("fav: resultados del simulador con estrellas", estrellas.length > 0, String(estrellas.length));
   const primera = estrellas[0];
   click(win, primera);
-  check("fav: estrella del simulador se guarda (★)", text(primera) === "★");
+  check("fav: estrella del simulador se guarda (fill)", !!primera.querySelector("i.ph-fill.ph-star"));
   const guardadas = JSON.parse(win.localStorage.getItem("tu-carrera-favoritas") || "[]");
   check("fav: simulador guarda la carrera en localStorage", guardadas.some((f) => f.tipo === "carrera" && f.nombre === primera.dataset.favNombre), JSON.stringify(guardadas));
 }
@@ -829,8 +1001,11 @@ function calcularGlobal(win, doc, areas) {
 }
 
 // ---------- Alertas: render en /calendario y Mis alertas ----------
+// Fecha fijada al 1 dic 2026: estos checks describen el estado de ese
+// día (5 abiertas, IPRED faltan 9 días...); sin fijarla, el paso del
+// tiempo los rompería (ya fallaban el 7 dic por deriva de fecha).
 {
-  const { doc, win } = loadPage("/calendario");
+  const { doc, win } = loadPage("/calendario", { hoy: "2026-12-01" });
   check("alertas-dom: línea de hoy 1 de diciembre de 2026", text(doc.querySelector("#linea-hoy")).includes("Hoy es 1 de diciembre de 2026"), text(doc.querySelector("#linea-hoy")));
   check("alertas-dom: Abiertas ahora (5) con IPRED, Cauca, Quindío, Tolima y Pamplona", text(doc.querySelector("#alertas")).includes("Abiertas ahora (5)") && ["IPRED", "Cauca", "Quindío", "Tolima", "Pamplona"].every((n) => text(doc.querySelector("#alertas")).includes(n)));
   check("alertas-dom: IPRED faltan 9 días, Cauca 10, Tolima 17, Pamplona 29", text(doc.querySelector("#alertas")).includes("faltan 9 días") && text(doc.querySelector("#alertas")).includes("faltan 10 días") && text(doc.querySelector("#alertas")).includes("faltan 17 días") && text(doc.querySelector("#alertas")).includes("faltan 29 días"));
@@ -851,7 +1026,7 @@ function calcularGlobal(win, doc, areas) {
 }
 {
   // Con una seguida ya guardada, al cargar se refleja en Mis alertas y en el botón.
-  const { doc } = loadPage("/calendario", { storage: { "tu-carrera-alertas": JSON.stringify(["Universidad del Tolima (UT)"]) } });
+  const { doc } = loadPage("/calendario", { hoy: "2026-12-01", storage: { "tu-carrera-alertas": JSON.stringify(["Universidad del Tolima (UT)"]) } });
   check("alertas-dom: seguida guardada aparece en Mis alertas con faltan 17 días", text(doc.querySelector("#lista-alertas")).includes("Universidad del Tolima (UT)") && text(doc.querySelector("#lista-alertas")).includes("faltan 17 días"));
   const filaTolima = [...doc.querySelectorAll("table tbody tr")].find((tr) => text(tr).includes("Tolima"));
   check("alertas-dom: seguida guardada pinta el botón Siguiendo en la tabla", text(filaTolima.querySelector("[data-seguir-nombre]")) === "Siguiendo");
@@ -1168,8 +1343,9 @@ asyncTest(async () => {
 });
 
 // ---------- Alertas: franja en el inicio ----------
+// Fecha fijada al 1 dic 2026 (mismo motivo que el bloque anterior).
 {
-  const { doc } = loadPage("/");
+  const { doc } = loadPage("/", { hoy: "2026-12-01" });
   const franja = doc.querySelector("#franja-alertas");
   check("franja: visible el 1 dic con 5 inscripciones abiertas ahora", franja && !franja.hasAttribute("hidden") && text(franja).includes("5 inscripciones abiertas ahora") && !!franja.querySelector('a[href="/calendario"]'), text(franja));
   check("franja: Explora tiene la tarjeta Alertas de inscripciones", !!doc.querySelector('a[href="/calendario"]') && text(doc.body).includes("Alertas de inscripciones"));

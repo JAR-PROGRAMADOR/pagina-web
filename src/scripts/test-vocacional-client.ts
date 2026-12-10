@@ -5,8 +5,13 @@
 // y a /donde-estudiar. Los datos vienen en el JSON de la página
 // (src/data/test-vocacional.ts + src/data/carreras.ts). Es orientación,
 // no un examen ni un diagnóstico.
+// Textos en el idioma de la página (<html lang>); las preguntas,
+// opciones, áreas y descripciones pasan por lp().
 import type { AreaTest, PreguntaTest } from "../data/test-vocacional";
 import type { CarreraCatalogo } from "../data/carreras";
+import { t, lp, idiomaPagina, localizar } from "../lib/i18n";
+
+const lang = idiomaPagina();
 
 const datosEl = document.getElementById("datos-test") as HTMLElement;
 const datos = JSON.parse(datosEl.textContent || "{}") as {
@@ -44,7 +49,7 @@ function dibujarPreguntas() {
         '<div class="pregunta-test"><h3>' +
         (i + 1) +
         ". " +
-        esc(p.pregunta) +
+        esc(lp(p, "pregunta", lang)) +
         "</h3><div class=\"opciones-test\">" +
         p.opciones
           .map(
@@ -54,7 +59,7 @@ function dibujarPreguntas() {
               '" data-opcion="' +
               j +
               '">' +
-              esc(o.texto) +
+              esc(lp(o, "texto", lang)) +
               "</button>",
           )
           .join("") +
@@ -77,7 +82,7 @@ function dibujarPreguntas() {
 
 function actualizarProgreso() {
   const n = respuestas.filter((r) => r !== null).length;
-  progreso.textContent = "Respondiste " + n + " de " + preguntas.length + " preguntas";
+  progreso.textContent = t("test.progreso", lang, { n, total: preguntas.length });
 }
 
 function calcular() {
@@ -85,8 +90,9 @@ function calcular() {
   resultado.innerHTML = "";
   const faltan = respuestas.filter((r) => r === null).length;
   if (faltan > 0) {
-    error.textContent =
-      "Te faltan " + faltan + (faltan === 1 ? " pregunta" : " preguntas") + " por responder.";
+    error.textContent = faltan === 1
+      ? t("test.errFaltan1", lang)
+      : t("test.errFaltanN", lang, { n: faltan });
     error.classList.remove("oculto");
     return;
   }
@@ -106,43 +112,43 @@ function calcular() {
     .slice(0, 3);
 
   let html =
-    '<div class="veredicto bueno"><h3>Tus áreas son: ' +
-    top.map((a) => esc(a.area)).join(", ") +
-    "</h3><p>Según tus respuestas, estas 3 áreas van más contigo. Explora sus carreras de ejemplo y comprueba con tu puntaje en el simulador cuáles te quedan al alcance.</p></div>";
+    '<div class="veredicto bueno"><h3>' +
+    esc(t("test.res.titulo", lang, { areas: top.map((a) => lp(a, "area", lang)).join(", ") })) +
+    "</h3><p>" + esc(t("test.res.texto", lang)) + "</p></div>";
   for (const [pos, a] of top.entries()) {
     const ejemplos = catalogo.filter((c) => c.area === a.area).slice(0, 4);
     html +=
       '<div class="grupo-resultados"><h3>' +
       (pos + 1) +
       ". " +
-      esc(a.area) +
+      esc(lp(a, "area", lang)) +
       " — " +
-      a.puntos +
-      " puntos</h3><p>" +
-      esc(a.descripcion) +
+      esc(t("test.res.puntos", lang, { puntos: a.puntos })) +
+      "</h3><p>" +
+      esc(lp(a, "descripcion", lang)) +
       "</p>";
     for (const c of ejemplos) {
       html +=
         '<div class="opcion"><div><h4>' +
         esc(c.carrera) +
-        "</h4><p>Rango referencial: <b>" +
-        esc(c.rango) +
-        "</b> (escala global 0–500)</p></div>" +
+        "</h4><p>" +
+        t("test.res.rango", lang, { rango: esc(c.rango) }) +
+        "</p></div>" +
         '<div class="corte">' +
         (conDato.has(c.carrera)
-          ? '<a href="/donde-estudiar?carrera=' +
+          ? '<a href="' + localizar("/donde-estudiar", lang) + "?carrera=" +
             encodeURIComponent(c.carrera) +
-            '"><b>Dónde estudiar <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a>'
-          : "<span>Sin dato publicado</span>") +
+            '"><b>' + esc(t("test.res.donde", lang)) + ' <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a>'
+          : "<span>" + esc(t("test.res.sinDato", lang)) + "</span>") +
         "</div></div>";
     }
     html += "</div>";
   }
   html +=
-    '<p class="accion"><a href="/simulador"><b>Probar estas carreras en el simulador <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>' +
-    '<p class="accion"><a href="/donde-estudiar"><b>Ver dónde se estudia cada carrera <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>' +
-    '<p class="nota-resultado">Recuerda: esto es solo una orientación, no un examen ni un diagnóstico. Si ninguna de estas áreas te convence, explora el catálogo completo en <a href="/puntajes"><b>Puntajes</b></a>.</p>' +
-    '<button class="btn btn-claro" id="btnRepetir" type="button">Volver a hacer el test</button>';
+    '<p class="accion"><a href="' + localizar("/simulador", lang) + '"><b>' + esc(t("test.res.simulador", lang)) + ' <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>' +
+    '<p class="accion"><a href="' + localizar("/donde-estudiar", lang) + '"><b>' + esc(t("test.res.dondeLink", lang)) + ' <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>' +
+    '<p class="nota-resultado">' + t("test.res.nota.html", lang, { href: localizar("/puntajes", lang) }) + "</p>" +
+    '<button class="btn btn-claro" id="btnRepetir" type="button">' + esc(t("test.res.repetir", lang)) + "</button>";
   resultado.innerHTML = html;
   const btnRepetir = document.getElementById("btnRepetir") as HTMLButtonElement;
   btnRepetir.addEventListener("click", () => {

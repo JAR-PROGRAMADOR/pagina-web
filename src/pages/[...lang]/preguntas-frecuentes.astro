@@ -1,0 +1,38 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import PreguntasFrecuentes from "../../components/PreguntasFrecuentes.astro";
+import Footer from "../../components/Footer.astro";
+import { rutasIdioma, idiomaDeParam, t, FAQS_JSONLD } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return rutasIdioma();
+}
+
+const lang = idiomaDeParam(Astro.params.lang);
+
+// JSON-LD FAQPage: mismo contenido que la página, en texto plano, en el
+// idioma de la página. Se valida como JSON en el test jsdom (faq: JSON-LD válido).
+const faqJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQS_JSONLD[lang].map((f) => ({
+    "@type": "Question",
+    name: f.pregunta,
+    acceptedAnswer: { "@type": "Answer", text: f.respuesta },
+  })),
+});
+---
+
+<Layout
+  title={t("meta.faq.title", lang)}
+  description={t("meta.faq.desc", lang)}
+  jsonLd={faqJsonLd}
+  lang={lang}
+>
+  <Header lang={lang} />
+  <main>
+    <PreguntasFrecuentes lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Layout>

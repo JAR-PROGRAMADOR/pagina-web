@@ -1,38 +1,47 @@
 ---
 import { CARRERAS_CATALOGO } from "../data/carreras";
+import { t, lp, localizar, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
 
 // Agrupa las 130 carreras por área, en el orden en que aparecen en el catálogo.
-const porArea = new Map<string, typeof CARRERAS_CATALOGO>();
+// La etiqueta del grupo sale de lp() sobre la primera carrera del grupo
+// (su campo area tiene hermanos area_en/area_fr en src/data/carreras.ts).
+const porArea = new Map<string, { etiqueta: string; carreras: typeof CARRERAS_CATALOGO }>();
 for (const c of CARRERAS_CATALOGO) {
-  const lista = porArea.get(c.area) ?? [];
-  lista.push(c);
-  porArea.set(c.area, lista);
+  const grupo = porArea.get(c.area) ?? { etiqueta: lp(c, "area", lang), carreras: [] as typeof CARRERAS_CATALOGO };
+  grupo.carreras.push(c);
+  porArea.set(c.area, grupo);
 }
 ---
 
 <section>
   <div class="contenedor">
-    <span class="etiqueta">Catálogo completo</span>
-    <h2>Todas las carreras de Colombia</h2>
-    <p class="sub">Las {CARRERAS_CATALOGO.length} carreras de pregrado que se ofrecen en el país, por área. El puntaje es el rango referencial nacional en escala global 0–500: cada carrera tiene su rango, así sabes qué tan competida es antes de elegir.</p>
+    <span class="etiqueta">{t("cat.etiqueta", lang)}</span>
+    <h2>{t("cat.h2", lang)}</h2>
+    <p class="sub">{t("cat.sub", lang, { n: CARRERAS_CATALOGO.length })}</p>
     <div class="filtros">
-      <input type="search" id="buscarCarrera" placeholder="Buscar una carrera… (por ejemplo: Medicina, Ingeniería)" aria-label="Buscar una carrera" autocomplete="off" />
+      <input type="search" id="buscarCarrera" placeholder={t("cat.buscar.ph", lang)} aria-label={t("cat.buscar.aria", lang)} autocomplete="off" />
     </div>
-    <p id="contadorCarreras" class="texto-muted">130 carreras</p>
-    {[...porArea.entries()].map(([area, carreras]) => (
+    <p id="contadorCarreras" class="texto-muted">{t("cat.contador.total", lang, { total: CARRERAS_CATALOGO.length })}</p>
+    {[...porArea.entries()].map(([, grupo]) => (
       <div class="grupo-carreras">
-        <h3>{area}</h3>
+        <h3>{grupo.etiqueta}</h3>
         <div class="tabla-scroll">
         <table class="tabla">
           <thead>
-            <tr><th>Carrera</th><th>Rango referencial (0–500)</th><th>Favorita</th></tr>
+            <tr><th>{t("cat.th.carrera", lang)}</th><th>{t("cat.th.rango", lang)}</th><th>{t("cat.th.fav", lang)}</th></tr>
           </thead>
           <tbody>
-            {carreras.map((c) => (
+            {grupo.carreras.map((c) => (
               <tr>
                 <td>{c.carrera}</td>
-                <td>{c.rango || "Sin dato publicado"}</td>
-                <td><button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre={c.carrera} aria-label={`Guardar ${c.carrera} en favoritas`} aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button></td>
+                <td>{c.rango || t("cat.sinDato", lang)}</td>
+                <td><button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre={c.carrera} aria-label={t("fav.aria.guardar", lang, { nombre: c.carrera })} aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button></td>
               </tr>
             ))}
           </tbody>
@@ -40,8 +49,8 @@ for (const c of CARRERAS_CATALOGO) {
         </div>
       </div>
     ))}
-    <p id="sinCarreras" class="oculto nota-pie">No encontramos carreras con ese filtro. Prueba con otra palabra.</p>
-    <p class="nota-pie">¿Quieres saber si tu puntaje alcanza para una de estas carreras? Ve a <a href="/simulador"><b>Te ayudamos</b></a> y elige tu carrera soñada en el simulador. ¿Quieres saber dónde se ofrece cada carrera? Mira <a href="/donde-estudiar"><b>¿Dónde puedo estudiar esta carrera?</b></a>.</p>
+    <p id="sinCarreras" class="oculto nota-pie">{t("cat.sinResultados", lang)}</p>
+    <p class="nota-pie">{t("cat.notaPie1", lang)} <a href={localizar("/simulador", lang)}><b>{t("cat.notaPieLink1", lang)}</b></a> {t("cat.notaPie2", lang)} <a href={localizar("/donde-estudiar", lang)}><b>{t("cat.notaPieLink2", lang)}</b></a>{t("cat.notaPie3", lang)}</p>
   </div>
 </section>
 

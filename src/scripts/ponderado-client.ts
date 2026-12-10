@@ -2,7 +2,12 @@
 // por área, la universidad y el programa, y calcula el ponderado 0–100
 // con los pesos verificados del programa. No contiene los datos: vienen
 // en el JSON de la página (src/data/ponderado.ts).
+// Textos en el idioma de la página (<html lang>); el separador decimal
+// es "," en español/francés y "." en inglés.
 import type { ProgramaPonderado, UniversidadPonderado } from "../data/ponderado";
+import { t, lp, idiomaPagina, sepDecimal, localizar } from "../lib/i18n";
+
+const lang = idiomaPagina();
 
 const datosEl = document.getElementById("datos-ponderado") as HTMLElement;
 const datos = JSON.parse(datosEl.textContent || "{}") as {
@@ -24,11 +29,11 @@ const error = document.getElementById("errorPonderado") as HTMLElement;
 const resultado = document.getElementById("resultadoPonderado") as HTMLElement;
 
 const AREAS = [
-  { clave: "lc", nombre: "Lectura Crítica" },
-  { clave: "mat", nombre: "Matemáticas" },
-  { clave: "soc", nombre: "Sociales y Ciudadanas" },
-  { clave: "cn", nombre: "Ciencias Naturales" },
-  { clave: "ing", nombre: "Inglés" },
+  { clave: "lc", nombre: t("areas.lc", lang) },
+  { clave: "mat", nombre: t("areas.mat", lang) },
+  { clave: "soc", nombre: t("areas.soc", lang) },
+  { clave: "cn", nombre: t("areas.cn", lang) },
+  { clave: "ing", nombre: t("areas.ing", lang) },
 ] as const;
 
 function esc(s: string): string {
@@ -40,7 +45,7 @@ function esc(s: string): string {
 }
 
 function fmt(n: number): string {
-  return (Math.round(n * 100) / 100).toString().replace(".", ",");
+  return (Math.round(n * 100) / 100).toString().replace(".", sepDecimal(lang));
 }
 
 function poblarProgramas() {
@@ -48,7 +53,7 @@ function poblarProgramas() {
     .filter((p) => p.universidad === uniSelect.value)
     .sort((a, b) => a.programa.localeCompare(b.programa, "es"));
   progSelect.innerHTML =
-    '<option value="">Elige un programa</option>' +
+    `<option value="">${esc(t("pond.phProg", lang))}</option>` +
     lista.map((p) => `<option value="${esc(p.programa)}">${esc(p.programa)}</option>`).join("");
 }
 
@@ -68,7 +73,7 @@ function calcular() {
     ing: leerArea(ingInput),
   };
   if (Object.values(areas).some((v) => v === null)) {
-    error.textContent = "Escribe tus 5 puntajes por área, cada uno un número entre 0 y 100.";
+    error.textContent = t("pond.errAreas", lang);
     error.classList.remove("oculto");
     return;
   }
@@ -76,7 +81,7 @@ function calcular() {
     (p) => p.universidad === uniSelect.value && p.programa === progSelect.value,
   );
   if (!prog) {
-    error.textContent = "Elige un programa para calcular tu ponderado.";
+    error.textContent = t("pond.errProg", lang);
     error.classList.remove("oculto");
     return;
   }
@@ -99,58 +104,39 @@ function calcular() {
   let titulo = "";
   let texto = "";
   if (pe > 0) {
-    html += 'medio"><h3>Tu parte del ICFES es ' + fmt(ponderado) + " de " + fmt(pesoIcfes) + "</h3><p>";
-    texto =
-      "Este programa exige además una prueba específica que vale el " +
-      prog.pruebaEspecifica +
-      "% del puntaje, así que el ponderado del ICFES es solo una parte de tu puntaje final. No se puede comparar solo con un corte: consulta el proceso completo en el portal de admisiones de la universidad.";
+    html += 'medio"><h3>' + esc(t("pond.res.pe.titulo", lang, { ponderado: fmt(ponderado), peso: fmt(pesoIcfes) })) + "</h3><p>";
+    texto = t("pond.res.pe.texto", lang, { pe: prog.pruebaEspecifica });
     html += esc(texto) + "</p></div>";
   } else if (prog.corte !== undefined) {
     if (ponderado >= prog.corte) {
-      html += 'bueno"><h3>¡Alcanzas el corte de referencia: ' + fmt(ponderado) + " sobre 100!</h3><p>";
-      texto =
-        "El último admitido en " +
-        prog.programa +
-        " tuvo un ponderado de " +
-        fmt(prog.corte) +
-        " (" +
-        (prog.periodoCorte || "") +
-        "). Con " +
-        fmt(ponderado) +
-        " estás por encima: tienes una oportunidad real. Recuerda que el corte cambia cada semestre.";
+      html += 'bueno"><h3>' + esc(t("pond.res.alcanza", lang, { ponderado: fmt(ponderado) })) + "</h3><p>";
+      texto = t("pond.res.alcanzaTexto", lang, {
+        programa: prog.programa,
+        corte: fmt(prog.corte),
+        periodo: prog.periodoCorte || "",
+        ponderado: fmt(ponderado),
+      });
     } else {
-      html += 'medio"><h3>Tu ponderado es ' + fmt(ponderado) + " sobre 100 — te faltan " + fmt(prog.corte - ponderado) + " puntos</h3><p>";
-      texto =
-        "El último admitido en " +
-        prog.programa +
-        " tuvo un ponderado de " +
-        fmt(prog.corte) +
-        " (" +
-        (prog.periodoCorte || "") +
-        "). Te faltan " +
-        fmt(prog.corte - ponderado) +
-        " puntos para ese corte de referencia. El corte cambia cada semestre y puedes subir tus áreas más débiles repitiendo el ICFES.";
+      html += 'medio"><h3>' + esc(t("pond.res.faltan", lang, { ponderado: fmt(ponderado), falta: fmt(prog.corte - ponderado) })) + "</h3><p>";
+      texto = t("pond.res.faltanTexto", lang, {
+        programa: prog.programa,
+        corte: fmt(prog.corte),
+        periodo: prog.periodoCorte || "",
+        falta: fmt(prog.corte - ponderado),
+      });
     }
     html += esc(texto) + "</p></div>";
   } else if (prog.referencia !== undefined) {
-    html += 'medio"><h3>Tu ponderado es ' + fmt(ponderado) + " sobre 100</h3><p>";
-    texto =
-      "Esta universidad no publica cortes oficiales. Como referencia, los primeros admitidos en " +
-      prog.programa +
-      " (" +
-      (prog.periodoReferencia || "") +
-      ") tenían ponderado alrededor de " +
-      fmt(prog.referencia) +
-      ". Compáralo con tu resultado y consulta el portal de admisiones.";
+    html += 'medio"><h3>' + esc(t("pond.res.referencia", lang, { ponderado: fmt(ponderado) })) + "</h3><p>";
+    texto = t("pond.res.referenciaTexto", lang, {
+      programa: prog.programa,
+      periodo: prog.periodoReferencia || "",
+      referencia: fmt(prog.referencia),
+    });
     html += esc(texto) + "</p></div>";
   } else {
-    html += 'medio"><h3>Tu ponderado es ' + fmt(ponderado) + " sobre 100</h3><p>";
-    texto =
-      "No hay corte publicado para " +
-      prog.programa +
-      " en el periodo de referencia. Tu ponderado es " +
-      fmt(ponderado) +
-      ": consúltalo en el portal de admisiones de la universidad.";
+    html += 'medio"><h3>' + esc(t("pond.res.sinCorte", lang, { ponderado: fmt(ponderado) })) + "</h3><p>";
+    texto = t("pond.res.sinCorteTexto", lang, { programa: prog.programa, ponderado: fmt(ponderado) });
     html += esc(texto) + "</p></div>";
   }
 
@@ -159,12 +145,12 @@ function calcular() {
   // 100% de verdad y el total sea solo la parte del ICFES.
   const filaPE =
     pe > 0
-      ? "<tr><td>Prueba específica</td><td>—</td><td>" + pe + "%</td><td>—</td></tr>"
+      ? "<tr><td>" + esc(t("pond.res.tabla.pe", lang)) + "</td><td>—</td><td>" + pe + "%</td><td>—</td></tr>"
       : "";
-  const etiquetaTotal = pe > 0 ? "Parte del ICFES" : "Ponderado";
+  const etiquetaTotal = pe > 0 ? t("pond.res.tabla.totalPe", lang) : t("pond.res.tabla.total", lang);
   html +=
-    '<div class="grupo-resultados"><h3>Cómo se calculó — ' + esc(prog.programa) + "</h3>" +
-    '<div class="tabla-scroll"><table><tr><th>Área</th><th>Tu puntaje</th><th>Peso</th><th>Aporte</th></tr>' +
+    '<div class="grupo-resultados"><h3>' + esc(t("pond.res.tabla.titulo", lang, { programa: prog.programa })) + "</h3>" +
+    '<div class="tabla-scroll"><table><tr><th>' + esc(t("pond.res.tabla.thArea", lang)) + "</th><th>" + esc(t("pond.res.tabla.thPuntaje", lang)) + "</th><th>" + esc(t("pond.res.tabla.thPeso", lang)) + "</th><th>" + esc(t("pond.res.tabla.thAporte", lang)) + "</th></tr>" +
     aportes
       .map(
         (a) =>
@@ -180,24 +166,22 @@ function calcular() {
       )
       .join("") +
     filaPE +
-    '<tr><td><b>' + etiquetaTotal + '</b></td><td></td><td><b>100%</b></td><td><b>' +
+    '<tr><td><b>' + esc(etiquetaTotal) + '</b></td><td></td><td><b>100%</b></td><td><b>' +
     fmt(ponderado) +
     "</b></td></tr></table></div>";
   if (prog.corte !== undefined && !(prog.pruebaEspecifica && prog.pruebaEspecifica > 0)) {
     html +=
-      '<p class="nota-resultado">Corte de referencia ' +
-      (prog.periodoCorte || "") +
-      ": <b>" +
-      fmt(prog.corte) +
-      "</b> (último admitido). Periodo de los pesos: " +
-      esc(meta?.periodo || "") +
-      ".</p>";
+      '<p class="nota-resultado">' + esc(t("pond.res.corteNota", lang, {
+        periodo: prog.periodoCorte || "",
+        corte: fmt(prog.corte),
+        periodoPesos: meta?.periodo || "",
+      })) + "</p>";
   }
   if (prog.nota) {
-    html += '<p class="nota-resultado">' + esc(prog.nota) + "</p>";
+    html += '<p class="nota-resultado">' + esc(lp(prog, "nota", lang)) + "</p>";
   }
   if (meta?.minimoGlobal) {
-    html += '<p class="nota-resultado">Mínimo para inscribirse: <b>' + esc(meta.minimoGlobal) + "</b>.</p>";
+    html += '<p class="nota-resultado">' + esc(t("pond.res.minimo", lang, { minimo: meta.minimoGlobal })) + "</p>";
   }
   html += "</div>";
 
@@ -229,44 +213,42 @@ const errorGlobal = document.getElementById("errorGlobal") as HTMLElement;
 const resultadoGlobal = document.getElementById("resultadoGlobal") as HTMLElement;
 
 const PESOS_GLOBAL = [
-  { clave: "lc", nombre: "Lectura Crítica", peso: 3 },
-  { clave: "mat", nombre: "Matemáticas", peso: 3 },
-  { clave: "soc", nombre: "Sociales y Ciudadanas", peso: 3 },
-  { clave: "cn", nombre: "Ciencias Naturales", peso: 3 },
-  { clave: "ing", nombre: "Inglés", peso: 1 },
+  { clave: "lc", nombre: t("areas.lc", lang), peso: 3 },
+  { clave: "mat", nombre: t("areas.mat", lang), peso: 3 },
+  { clave: "soc", nombre: t("areas.soc", lang), peso: 3 },
+  { clave: "cn", nombre: t("areas.cn", lang), peso: 3 },
+  { clave: "ing", nombre: t("areas.ing", lang), peso: 1 },
 ] as const;
 
 function bandaGlobal(global: number): { clase: string; nombre: string; texto: string } {
   if (global < 250)
     return {
       clase: "bajo",
-      nombre: "Por debajo de la media",
-      texto:
-        "Estás por debajo de la media nacional (promedio de los últimos años: entre 250 y 260 puntos). Hay opciones reales: SENA, programas técnicos y tecnológicos y licenciaturas en regionales.",
+      nombre: t("pond.glob.banda.bajo.nombre", lang),
+      texto: t("pond.glob.banda.bajo.texto", lang),
     };
   if (global < 300)
     return {
       clase: "medio",
-      nombre: "Alrededor de la media",
-      texto:
-        "Estás alrededor de la media nacional. Ya abres Administración, Contaduría, Comunicación, Psicología y varias ingenierías en públicas regionales.",
+      nombre: t("pond.glob.banda.medio1.nombre", lang),
+      texto: t("pond.glob.banda.medio1.texto", lang),
     };
   if (global < 350)
     return {
       clase: "medio",
-      nombre: "Por encima de la media",
-      texto: "Estás por encima de la media nacional. Muchas carreras en universidades públicas te quedan al alcance.",
+      nombre: t("pond.glob.banda.medio2.nombre", lang),
+      texto: t("pond.glob.banda.medio2.texto", lang),
     };
   if (global < 400)
     return {
       clase: "bueno",
-      nombre: "Muy por encima de la media",
-      texto: "Estás muy por encima de la media nacional. Carreras muy demandadas empiezan a ser posibles, según la ciudad.",
+      nombre: t("pond.glob.banda.bueno1.nombre", lang),
+      texto: t("pond.glob.banda.bueno1.texto", lang),
     };
   return {
     clase: "bueno",
-    nombre: "Alto",
-    texto: "Puntaje alto. Te abre las carreras más competidas y becas por puntaje en privadas.",
+    nombre: t("pond.glob.banda.alto.nombre", lang),
+    texto: t("pond.glob.banda.alto.texto", lang),
   };
 }
 
@@ -281,7 +263,7 @@ function calcularGlobal() {
     ing: leerArea(globIngInput),
   };
   if (Object.values(areas).some((v) => v === null)) {
-    errorGlobal.textContent = "Escribe tus 5 puntajes por área, cada uno un número entre 0 y 100.";
+    errorGlobal.textContent = t("pond.errAreas", lang);
     errorGlobal.classList.remove("oculto");
     return;
   }
@@ -298,16 +280,12 @@ function calcularGlobal() {
   let html =
     '<div class="veredicto ' +
     banda.clase +
-    '"><h3>Tu puntaje global es ' +
-    global +
-    " sobre 500 — " +
-    esc(banda.nombre) +
-    "</h3><p>" +
+    '"><h3>' + esc(t("pond.glob.titulo", lang, { global, banda: banda.nombre })) + "</h3><p>" +
     esc(banda.texto) +
-    "</p><p>Esta banda es <b>orientativa</b>, no oficial: el ICFES no publica bandas oficiales para el puntaje global.</p></div>";
+    "</p><p>" + t("pond.glob.orientativa.html", lang) + "</p></div>";
   html +=
-    '<div class="grupo-resultados"><h3>Cómo se calculó</h3>' +
-    '<div class="tabla-scroll"><table><tr><th>Área</th><th>Tu puntaje</th><th>Peso</th><th>Aporte</th></tr>' +
+    '<div class="grupo-resultados"><h3>' + esc(t("pond.glob.tabla.titulo", lang)) + "</h3>" +
+    '<div class="tabla-scroll"><table><tr><th>' + esc(t("pond.res.tabla.thArea", lang)) + "</th><th>" + esc(t("pond.res.tabla.thPuntaje", lang)) + "</th><th>" + esc(t("pond.res.tabla.thPeso", lang)) + "</th><th>" + esc(t("pond.res.tabla.thAporte", lang)) + "</th></tr>" +
     aportes
       .map(
         (a) =>
@@ -322,11 +300,11 @@ function calcularGlobal() {
           "</td></tr>",
       )
       .join("") +
-    '<tr><td><b>Puntaje global</b></td><td></td><td><b>÷ 13 × 5</b></td><td><b>' +
+    '<tr><td><b>' + esc(t("pond.glob.tabla.total", lang)) + '</b></td><td></td><td><b>÷ 13 × 5</b></td><td><b>' +
     global +
     "</b></td></tr></table></div>" +
-    '<p class="nota-resultado">Fórmula oficial del ICFES: (3·Lectura + 3·Matemáticas + 3·Sociales + 3·Ciencias + 1·Inglés) ÷ 13 × 5.</p>' +
-    '<p class="accion"><a href="/simulador"><b>Probar este puntaje en el simulador <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p></div>';
+    '<p class="nota-resultado">' + esc(t("pond.glob.formulaNota", lang)) + "</p>" +
+    '<p class="accion"><a href="' + localizar("/simulador", lang) + '"><b>' + esc(t("pond.glob.simulador", lang)) + ' <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p></div>';
   resultadoGlobal.innerHTML = html;
   resultadoGlobal.scrollIntoView({ behavior: "smooth", block: "start" });
 }

@@ -1,51 +1,49 @@
+---
+import { t, localizar, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+---
 <section id="quienes-somos" class="blanca">
   <div class="contenedor">
-    <span class="etiqueta">Quiénes somos</span>
-    <h2>Esta página nació de una historia como la tuya</h2>
-    <p class="sub">Tu Carrera Sí no la hizo una empresa ni un experto que nunca ha presentado el ICFES. La hizo alguien que estuvo exactamente donde estás tú ahora.</p>
+    <span class="etiqueta">{t("qs.etiqueta", lang)}</span>
+    <h2>{t("qs.h2", lang)}</h2>
+    <p class="sub">{t("qs.sub", lang)}</p>
 
     <div class="relato separacion">
-      <h3>Yo soy Juan Andrés Romero</h3>
-      <p>Yo también pasé por una situación igual a la tuya: saqué un puntaje que no era muy competitivo, y me hice todas esas preguntas que tú te estás haciendo ahora: <b>¿qué voy a hacer si la carrera que quiero no me admite por mi puntaje?</b></p>
-      <p>Tomé muchas alternativas: intenté entrar a un tecnólogo, intenté trabajar y todo eso. Pero al final me dije algo que me cambió todo: <b>yo no me puedo dejar arruinar porque simplemente no me alcance para esa carrera</b>. Si no podía entrar directo, buscaría otras maneras de llegar.</p>
-      <p>Y una de esas maneras fue la que ejecuté: entré a una carrera con un pensum muy parecido al de la que yo quería, y después pedí el cambio. Así llegué a donde quería, y hoy lo veo como un éxito personal.</p>
-      <p>Hoy trabajo como programador. Y esta página la construí como una forma de ayudarlos a ustedes: para que no se estanquen, para que no piensen que ahí acabó todo, sino para que vean que sí se puede llegar a ser lo que uno quiera.</p>
-      <p class="firma">— Juan Andrés Romero, creador de Tu Carrera Sí</p>
+      <h3>{t("qs.relato.titulo", lang)}</h3>
+      <p>{t("qs.relato.p1a", lang)} <b>{t("qs.relato.p1b", lang)}</b></p>
+      <p>{t("qs.relato.p2a", lang)} <b>{t("qs.relato.p2b", lang)}</b>{t("qs.relato.p2c", lang)}</p>
+      <p>{t("qs.relato.p3", lang)}</p>
+      <p>{t("qs.relato.p4", lang)}</p>
+      <p class="firma">{t("qs.relato.firma", lang)}</p>
     </div>
 
-    <h2 class="separacion">Lo que aprendí en el camino</h2>
+    <h2 class="separacion">{t("qs.lecciones.h2", lang)}</h2>
     <div class="grid grid-2 separacion">
-      <div class="tarjeta">
-        <h3>El puntaje es un dato, no un veredicto</h3>
-        <p>Un examen de un día no mide lo que vales ni hasta dónde puedes llegar. Te dice dónde estás parado hoy, no dónde vas a terminar.</p>
-      </div>
-      <div class="tarjeta">
-        <h3>Siempre hay más de un camino</h3>
-        <p>Entrar directo es solo una puerta. También está la carrera parecida con cambio después, el tecnólogo, la sede regional o volver a presentar el ICFES. El destino es el mismo, cambia la ruta.</p>
-      </div>
-      <div class="tarjeta">
-        <h3>Pedir el cambio no es rendirse</h3>
-        <p>Entrar por la puerta de al lado y luego cambiarte no es fracasar: es estrategia. Lo importante es estar adentro, estudiando, avanzando.</p>
-      </div>
-      <div class="tarjeta">
-        <h3>Trabajar también es avanzar</h3>
-        <p>Si te toca trabajar mientras estudias, no estás perdiendo el tiempo: estás sosteniendo tu sueño con tus propias manos. Muchos lo han hecho así.</p>
-      </div>
+      {[1, 2, 3, 4].map((n) => (
+        <div class="tarjeta">
+          <h3>{t(`qs.l${n}.titulo`, lang)}</h3><p>{t(`qs.l${n}.texto`, lang)}</p>
+        </div>
+      ))}
     </div>
 
     <div class="mensaje separacion">
-      <p class="frase">Un mensaje para ti</p>
-      <p>Si estás leyendo esto, es porque todavía no te rendiste. Y eso, créeme, ya es un montón.</p>
-      <p>Yo sé lo que se siente: ver el puntaje, sentir que se te cierra la puerta de la carrera que soñaste y no saber qué hacer ahora. No te voy a decir que es fácil, porque no lo es. Pero tampoco es el final de tu historia.</p>
-      <p>Un puntaje no sabe lo que te gusta ni lo que estás dispuesto a intentar. No mide tus ganas ni lo que puedes llegar a hacer. Es solo un número de un día, no la medida de lo que vales.</p>
-      <p>Esta página existe para que veas que hay más opciones de las que parecen: carreras parecidas, universidades en tu ciudad, becas que no miran tu puntaje y caminos que otras personas ya recorrieron. Mi historia es solo una de tantas. La tuya puede ser distinta, y está bien.</p>
-      <p>No tienes que tenerlo todo claro hoy. Solo da el siguiente paso: mira tus opciones, pregunta, infórmate. Y si la puerta que quieres no se abre, busca la ventana. Por ahí también se entra.</p>
-      <p><b>No te dejes perder. Tú puedes salir adelante.</b></p>
+      <p class="frase">{t("qs.mensaje.frase", lang)}</p>
+      <p>{t("qs.mensaje.p1", lang)}</p>
+      <p>{t("qs.mensaje.p2", lang)}</p>
+      <p>{t("qs.mensaje.p3", lang)}</p>
+      <p>{t("qs.mensaje.p4", lang)}</p>
+      <p>{t("qs.mensaje.p5", lang)}</p>
+      <p><b>{t("qs.mensaje.p6", lang)}</b></p>
     </div>
 
     <div class="cta-centro separacion">
-      <p class="sub">¿Y ahora qué? Descubre qué puedes estudiar con tu puntaje.</p>
-      <a class="btn" href="/simulador">Descubrir mis oportunidades <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+      <p class="sub">{t("qs.cta.sub", lang)}</p>
+      <a class="btn" href={localizar("/simulador", lang)}>{t("qs.cta.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
     </div>
   </div>
 </section>

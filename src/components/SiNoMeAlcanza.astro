@@ -1,93 +1,59 @@
 ---
+import { t, localizar, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+
 // Guía "Si no me alcanza, ¿qué hago?": rutas reales con pasos concretos.
 // Todo el contenido viene de datos ya verificados en el sitio (SENA,
 // gratuidad, repetir el ICFES, sedes regionales, pedir el cambio) y de la
 // historia de Juan. Sin fechas ni cifras nuevas inventadas.
+// Los pasos con <b> o enlaces se guardan como .html en el diccionario y
+// se dibujan con set:html; los enlaces internos se localizan con {href}.
+const sim = localizar("/simulador", lang);
+const punt = localizar("/puntajes", lang);
+const becas = localizar("/becas", lang);
+const tarjetas = [
+  { clave: "c1", pasos: ["paso1", "paso2", "paso3"], accion: { href: "https://www.sena.edu.co", externo: true } },
+  { clave: "c2", pasos: ["paso1", "paso2", "paso3"], final: true },
+  { clave: "c3", pasos: ["paso1", "paso2", "paso3"], final: true },
+  { clave: "c4", pasos: ["paso1", "paso2", "paso3"] },
+  { clave: "c5", pasos: ["paso1", "paso2", "paso3", "paso4"] },
+  { clave: "c6", pasos: ["paso1", "paso2", "paso3"], accion: { href: becas, externo: false } },
+];
 ---
-
 <section>
   <div class="contenedor">
-    <span class="etiqueta">Si no me alcanza</span>
-    <h2>¿Qué hago si mi puntaje no me alcanza?</h2>
-    <p class="sub">Que tu puntaje no alcance hoy para la carrera que quieres no significa que no puedas estudiarla nunca. Hay más de un camino para llegar. Estas son las rutas reales, con los pasos para cada una.</p>
+    <span class="etiqueta">{t("guia.etiqueta", lang)}</span>
+    <h2>{t("guia.h2", lang)}</h2>
+    <p class="sub">{t("guia.sub", lang)}</p>
 
     <div class="grid grid-2">
-      <div class="tarjeta">
-        <h3>1. Estudia en el SENA (gratis)</h3>
-        <p>Formación técnica y tecnológica <b>gratuita</b> en todo el país. Para la mayoría de programas <b>no exige puntaje ICFES</b>: la selección es con una prueba propia del SENA.</p>
-        <p><b>Pasos:</b></p>
-        <ul>
-          <li>Entra a la página del SENA y busca el programa que te gusta (hay varias convocatorias al año).</li>
-          <li>Inscríbete y presenta la prueba de selección del SENA.</li>
-          <li>Estudia gratis. Al terminar, puedes <b>homologar créditos</b> en una universidad para seguir hacia el pregrado.</li>
-        </ul>
-        <p class="accion"><a href="https://www.sena.edu.co" target="_blank" rel="noopener"><b>Ir a la página del SENA <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
-      </div>
-
-      <div class="tarjeta">
-        <h3>2. Tecnólogo y luego transferencia</h3>
-        <p>Estudia un <b>tecnólogo</b> (2 o 3 años) en el SENA o en una universidad, y después <b>homologa materias</b> para entrar a la carrera universitaria.</p>
-        <p><b>Pasos:</b></p>
-        <ul>
-          <li>Elige un tecnólogo afín a tu carrera (por ejemplo, Tecnología en Desarrollo de Software para llegar a Ingeniería de Sistemas).</li>
-          <li>Al terminar, pide la homologación o transferencia en la universidad.</li>
-          <li>Te reconocen las materias comunes y entras más avanzado en la carrera.</li>
-        </ul>
-        <p>Así lo hizo Juan: entró a una carrera muy parecida en su pensum y después pidió el cambio.</p>
-      </div>
-
-      <div class="tarjeta">
-        <h3>3. Repetir el ICFES</h3>
-        <p>Puedes presentar el Saber 11 <b>las veces que quieras</b>, y las universidades toman tu <b>mejor resultado</b>. No es empezar de cero: es subir donde te faltó.</p>
-        <p><b>Pasos:</b></p>
-        <ul>
-          <li>Revisa en qué áreas te fue peor: tu resultado trae el puntaje por área (Lectura, Matemáticas, Sociales, Ciencias, Inglés).</li>
-          <li>Prepárate en esas áreas: hay simulacros y material gratis en línea.</li>
-          <li>Preséntate en la siguiente aplicación (hay dos al año, calendario A y B) y usa tu mejor puntaje.</li>
-        </ul>
-        <p>El corte cambia cada semestre: a veces basta con subir unos puntos.</p>
-      </div>
-
-      <div class="tarjeta">
-        <h3>4. Sedes regionales (mismo título, corte más bajo)</h3>
-        <p>Los cortes en las <b>sedes regionales</b> suelen ser más bajos que en la sede principal, y el título es el mismo.</p>
-        <p><b>Pasos:</b></p>
-        <ul>
-          <li>Busca tu carrera en las sedes regionales de la universidad (no solo en la principal).</li>
-          <li>Compara los cortes por sede en la página de <a href="/puntajes"><b>Puntajes</b></a>.</li>
-          <li>Preséntate a la sede regional: por ejemplo, en la UTP el corte de Medicina para colegios de Risaralda fue 399, y para colegios de otros departamentos, 472.</li>
-        </ul>
-      </div>
-
-      <div class="tarjeta">
-        <h3>5. Pedir el cambio de carrera</h3>
-        <p>Entra a una <b>carrera parecida</b> (con menor corte) y después <b>pide el cambio interno</b> a la que quieres. Pedir el cambio no es rendirse.</p>
-        <p><b>Pasos:</b></p>
-        <ul>
-          <li>Usa el <a href="/simulador"><b>simulador</b></a> para ver las carreras parecidas que sí alcanzas hoy.</li>
-          <li>Entra a la parecida y rinde bien en los primeros semestres.</li>
-          <li>Pide el cambio interno: cada universidad tiene su reglamento, requisitos y fechas.</li>
-          <li>Te homologan las materias comunes con la carrera que quieres.</li>
-        </ul>
-      </div>
-
-      <div class="tarjeta">
-        <h3>6. Que el dinero no te frene</h3>
-        <p>La plata no tiene que ser el obstáculo: la <b>gratuidad no depende de tu puntaje</b>.</p>
-        <p><b>Pasos:</b></p>
-        <ul>
-          <li><b>Puedo Estudiar</b> cubre el 100% de la matrícula en universidades públicas: solo necesitas Sisbén IV (grupos A, B o C) o estrato 1, 2 o 3.</li>
-          <li><b>Renta Joven</b> te da sostenimiento (14 a 28 años) mientras estudias.</li>
-          <li>Si tu puntaje es alto, hay <b>becas en privadas por puntaje</b> desde 285 puntos.</li>
-        </ul>
-        <p class="accion"><a href="/becas"><b>Ver todas las becas y ayudas <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
-      </div>
+      {tarjetas.map((c) => (
+        <div class="tarjeta">
+          <h3>{t(`guia.${c.clave}.titulo`, lang)}</h3>
+          <p set:html={t(`guia.${c.clave}.html`, lang)} />
+          <p><b>{t("guia.pasos", lang)}</b></p>
+          <ul>
+            {c.pasos.map((p) => (
+              <li set:html={t(`guia.${c.clave}.${p}`, lang, { hrefSimulador: sim, hrefPuntajes: punt })} />
+            ))}
+          </ul>
+          {c.final && <p>{t(`guia.${c.clave}.final`, lang)}</p>}
+          {c.accion && (
+            <p class="accion"><a href={c.accion.href} {...c.accion.externo ? { target: "_blank", rel: "noopener" } : {}}><b>{t(`guia.${c.clave}.accion`, lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
+          )}
+        </div>
+      ))}
     </div>
 
     <div class="mensaje" style="margin-top: 28px;">
-      <p class="frase">“El puntaje es un dato, no un veredicto.”</p>
-      <p>Juan sacó un puntaje que no le alcanzaba para su carrera soñada. Intentó tecnólogos, trabajó, entró a una carrera muy parecida y pidió el cambio después. Hoy trabaja como programador. Si la puerta que quieres no se abre, busca la ventana: por ahí también se entra.</p>
-      <p class="accion"><a class="btn" href="/simulador"><b>Volver al simulador <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
+      <p class="frase">{t("guia.mensaje.frase", lang)}</p>
+      <p>{t("guia.mensaje.texto", lang)}</p>
+      <p class="accion"><a class="btn" href={sim}><b>{t("guia.mensaje.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
     </div>
   </div>
 </section>

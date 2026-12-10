@@ -1,16 +1,19 @@
 ---
 import "../styles/global.css";
+import { t, alternates, type Lang } from "../lib/i18n";
 
 interface Props {
   title?: string;
   description?: string;
   jsonLd?: string;
+  lang?: Lang;
 }
 
 const {
   title = "Tu Carrera Sí — Tu puntaje ICFES sí alcanza en Colombia",
   description = "Orientación para aspirantes a la universidad en Colombia: puntajes ICFES, pensum, universidades por ciudad y un simulador de carreras.",
   jsonLd,
+  lang = "es",
 } = Astro.props;
 
 // URL base del sitio (viene de `site` en astro.config.mjs).
@@ -29,9 +32,12 @@ const websiteJsonLd = JSON.stringify({
     logo: new URL("/favicon.svg", siteHref).href,
   },
 });
+// Canonical de este idioma + alternates hreflang (es/en/fr + x-default).
+const canonicalHref = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site).href;
+const alt = alternates(Astro.url.pathname, siteHref);
 ---
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -40,7 +46,11 @@ const websiteJsonLd = JSON.stringify({
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <link rel="canonical" href={new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site).href} />
+    <link rel="canonical" href={canonicalHref} />
+    <link rel="alternate" hreflang="es" href={alt.es} />
+    <link rel="alternate" hreflang="en" href={alt.en} />
+    <link rel="alternate" hreflang="fr" href={alt.fr} />
+    <link rel="alternate" hreflang="x-default" href={alt.es} />
     {Astro.url.pathname === "/" && <script type="application/ld+json" set:html={websiteJsonLd} />}
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -55,11 +65,11 @@ const websiteJsonLd = JSON.stringify({
     <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
   </head>
   <body>
-    <div class="cargando" id="cargando" role="status" aria-label="Cargando Tu Carrera Sí">
+    <div class="cargando" id="cargando" role="status" aria-label={t("loader.aria", lang)}>
       <div class="cargando-contenido">
         <p class="cargando-logo">Tu Carrera <span>Sí</span></p>
         <div class="cargando-barra" aria-hidden="true"><i></i></div>
-        <p class="cargando-texto">Cargando tu futuro…</p>
+        <p class="cargando-texto">{t("loader.cargando", lang)}</p>
       </div>
     </div>
     <noscript><style>.cargando{display:none!important}</style></noscript>

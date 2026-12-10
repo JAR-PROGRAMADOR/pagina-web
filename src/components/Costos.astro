@@ -5,83 +5,91 @@
 // remite siempre a la página oficial de cada universidad.
 // Lo que el archivo marca como no verificado NO se publica.
 import { PRIVADAS_2026, MEDICINA_2026, INSCRIPCION, UDEA_ESTRATO, SOSTENIMIENTO, formatoCOP } from "../data/costos";
+import { t, lp, localizar, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+const becas = localizar("/becas", lang);
 ---
 
 <section>
   <div class="contenedor">
-    <span class="etiqueta">Costos</span>
-    <h2>¿Cuánto cuesta estudiar?</h2>
-    <p class="sub">Estudiar en Colombia puede costar $0 o más de $38 millones por semestre: depende de si la universidad es pública o privada, y en las privadas, de la carrera. Aquí están solo las cifras verificadas, con su periodo y su fuente.</p>
+    <span class="etiqueta">{t("cos.etiqueta", lang)}</span>
+    <h2>{t("cos.h2", lang)}</h2>
+    <p class="sub">{t("cos.sub", lang)}</p>
 
     <div class="aviso">
-      <p><b>Valores de referencia, no precios fijos.</b> Todos los valores de esta página son referencia para <b>2026</b> y <b>cambian cada año</b> (normalmente con el IPC). Antes de pagar cualquier cosa, <b>confirma el valor en la página oficial de cada universidad</b>. Si un dato no se pudo verificar en fuente oficial o confiable, no aparece en esta página.</p>
+      <p set:html={t("cos.aviso.html", lang)} />
     </div>
 
-    <h3 class="titulo-bloque">En las públicas: la matrícula no depende de la carrera</h3>
-    <p>En las universidades públicas el valor de la matrícula se calcula por la <b>situación socioeconómica del estudiante, nunca por el programa</b> (Ley 30 de 1992). Medicina cuesta lo mismo que cualquier otra carrera para un mismo estudiante. Cada universidad pública tiene su propio sistema de liquidación.</p>
+    <h3 class="titulo-bloque">{t("cos.pub.h3", lang)}</h3>
+    <p set:html={t("cos.pub.p.html", lang)} />
 
     <div class="grid grid-2 separacion" style="margin-top: 20px;">
       <div class="tarjeta destacada">
-        <h3>Puedo Estudiar: gratuidad del 100%</h3>
-        <p>La política de gratuidad <b>“Puedo Estudiar” cubre el 100% del valor de la matrícula ordinaria neta</b> de pregrado en las <b>67 instituciones de educación superior públicas</b> del país (Ley 2307 de 2023, Decreto 2271 de 2023).</p>
-        <p><b>Requisitos:</b> estar matriculado en un programa de pregrado en una de las 67 IES públicas; no tener título profesional universitario; y pertenecer a estrato 1, 2 o 3 (o sin estrato), a los grupos <b>A, B o C del Sisbén IV</b>, o a alguna de las poblaciones priorizadas (indígena, Rrom, comunidades negras, afrocolombianas, raizales y palenqueras, víctima del conflicto, con discapacidad, campesinas, privada de la libertad).</p>
-        <p><b>No pide puntaje ICFES ni tiene convocatoria:</b> el beneficio se aplica al matricularse si se cumplen los requisitos. <b>Sin límite de edad y sin exigencia de nacionalidad colombiana.</b> En 2024 más de 800.000 estudiantes fueron beneficiados, cerca del 95% de los matriculados en pregrado en las 67 IES públicas.</p>
-        <p><b>No cubre:</b> carné, bienestar universitario, derechos de grado, cursos intersemestrales ni cobros complementarios o administrativos.</p>
-        <p class="accion"><a href="/becas"><b>Ver todas las becas y ayudas <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
+        <h3>{t("cos.puedo.titulo", lang)}</h3>
+        <p set:html={t("cos.puedo.p1.html", lang)} />
+        <p set:html={t("cos.puedo.p2.html", lang)} />
+        <p set:html={t("cos.puedo.p3.html", lang)} />
+        <p set:html={t("cos.puedo.p4.html", lang)} />
+        <p class="accion"><a href={becas}><b>{t("cos.puedo.link", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
       </div>
 
       <div class="tarjeta">
-        <h3>Universidad Nacional (UNAL): sistema PBM</h3>
-        <p>No hay un valor fijo de matrícula: cada admitido recibe un <b>Puntaje Básico de Matrícula (PBM), de 0 a 100</b>, que mide su condición socioeconómica y define lo que paga cada semestre. A mayor PBM, mayor matrícula.</p>
-        <p>El PBM se calcula con la <b>Variable A</b> (pensión del último año de secundaria 40%, lugar de residencia del responsable 30%, ingresos familiares 30%) y la <b>Variable B</b> (atenuantes: carácter del colegio, lugar de residencia de los padres, propiedad de la vivienda, número de hijos dependientes). Reglamentado por el Acuerdo 100 de 1993.</p>
-        <p><b>PBM igual o inferior a 11: exoneración total del pago por concepto de matrícula</b> (se siguen pagando bienestar —10% del valor de los derechos de matrícula— y sistematización —7,6%—).</p>
-        <p>Descuentos por hermanos estudiando a la vez en la UNAL: 20% (2 hermanos), 35% (3), 50% (4 o más). Quien no entrega la documentación socioeconómica, oculta información o ya tiene un título profesional paga la <b>matrícula máxima</b>.</p>
-        <p><b>Sin valor en pesos en esta página:</b> la tabla oficial del Acuerdo 100 de 1993 con los valores en COP por cada rango de PBM no se pudo verificar en una fuente consultable, por eso aquí solo se explica el mecanismo.</p>
+        <h3>{t("cos.unal.titulo", lang)}</h3>
+        <p set:html={t("cos.unal.p1.html", lang)} />
+        <p set:html={t("cos.unal.p2.html", lang)} />
+        <p set:html={t("cos.unal.p3.html", lang)} />
+        <p set:html={t("cos.unal.p4.html", lang)} />
+        <p set:html={t("cos.unal.p5.html", lang)} />
       </div>
     </div>
 
     <div class="grid grid-2 separacion">
       <div class="tarjeta">
-        <h3>Universidad de Antioquia (UdeA): fórmula por 4 factores</h3>
-        <p>La matrícula de pregrado se liquida según la Resolución Rectoral 47585 de 2021, con cuatro factores: mensualidad del último año de secundaria, estrato socioeconómico, renta y patrimonio del grupo familiar.</p>
-        <p>Fórmula: <b>Derechos = 0,40·Lc + 0,20·Le + 0,20·Lp + 0,20·Lr</b>. El componente por estrato (Le) es:</p>
+        <h3>{t("cos.udea.titulo", lang)}</h3>
+        <p set:html={t("cos.udea.p1.html", lang)} />
+        <p set:html={t("cos.udea.p2.html", lang)} />
         <div class="tabla-scroll">
           <table>
             <thead>
-              <tr><th>Estrato</th><th>Componente Le (Res. 47585, 2021)</th></tr>
+              <tr><th>{t("cos.udea.th1", lang)}</th><th>{t("cos.udea.th2", lang)}</th></tr>
             </thead>
             <tbody>
               {UDEA_ESTRATO.map((f) => (
-                <tr><td>{f.estrato}</td><td>{f.valorTexto}</td></tr>
+                <tr><td>{f.estrato}</td><td>{lp(f, "valorTexto", lang)}</td></tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p class="nota-pie">Valores base de la resolución, actualizados por IPC en la liquidación.</p>
-        <p><b>Rango total de la matrícula UdeA: de $0 a 11 SMLMV por semestre.</b> Con el SMLMV 2026 ($1.750.905), el máximo es <b>$19.259.955</b> por semestre. Los estudiantes de estrato 1, 2 o 3, o en Sisbén A, B o C, pueden tener matrícula en $0 por la gratuidad del Estado. Estudiantes extranjeros admitidos: 6 SMLMV por semestre. Exención del 100% para estudiantes de estratos 1 y 2 que cumplan los requisitos internos de la universidad.</p>
+        <p class="nota-pie">{t("cos.udea.nota", lang)}</p>
+        <p set:html={t("cos.udea.rango.html", lang)} />
       </div>
 
       <div class="tarjeta">
-        <h3>UNAD (pública): valor por crédito 2026</h3>
-        <p>Ejemplo de pública que cobra por <b>crédito académico</b>, no por estrato:</p>
+        <h3>{t("cos.unad.titulo", lang)}</h3>
+        <p set:html={t("cos.unad.p.html", lang)} />
         <div class="tabla-scroll">
           <table>
             <thead>
-              <tr><th>Concepto</th><th>Valor 2026</th></tr>
+              <tr><th>{t("cos.unad.th1", lang)}</th><th>{t("cos.unad.th2", lang)}</th></tr>
             </thead>
             <tbody>
-              <tr><td>Crédito académico, tecnologías</td><td><b>$152.000</b></td></tr>
-              <tr><td>Crédito académico, programas profesionales (pregrado)</td><td><b>$170.000</b></td></tr>
-              <tr><td>Inscripción (pregrado)</td><td><b>$245.000</b></td></tr>
+              <tr><td>{t("cos.unad.f1", lang)}</td><td><b>$152.000</b></td></tr>
+              <tr><td>{t("cos.unad.f2", lang)}</td><td><b>$170.000</b></td></tr>
+              <tr><td>{t("cos.unad.f3", lang)}</td><td><b>$245.000</b></td></tr>
             </tbody>
           </table>
         </div>
-        <p class="nota-pie">Base: SMLMV 2026 $1.750.905 (Decreto 1469 de 2025); tecnologías 0,087 SMLMV y profesionales 0,097 SMLMV por crédito (Acuerdo 004 del 23 de enero de 2026). Fuente oficial: página de costos 2026 de la UNAD.</p>
+        <p class="nota-pie">{t("cos.unad.nota", lang)}</p>
       </div>
     </div>
 
-    <h3 class="titulo-bloque">En las privadas: la matrícula sí depende de la carrera</h3>
-    <p>En las privadas el valor <b>sí depende del programa</b>: Medicina es siempre la más cara. Los valores son por semestre, para estudiantes nuevos, salvo que se indique otra cosa.</p>
+    <h3 class="titulo-bloque">{t("cos.priv.h3", lang)}</h3>
+    <p set:html={t("cos.priv.p.html", lang)} />
 
     {PRIVADAS_2026.map((u) => (
       <div class="grupo-carreras">
@@ -89,55 +97,55 @@ import { PRIVADAS_2026, MEDICINA_2026, INSCRIPCION, UDEA_ESTRATO, SOSTENIMIENTO,
         <div class="tabla-scroll">
           <table>
             <thead>
-              <tr><th>Programa</th><th>Valor por semestre</th><th>Notas</th></tr>
+              <tr><th>{t("cos.priv.th1", lang)}</th><th>{t("cos.priv.th2", lang)}</th><th>{t("cos.priv.th3", lang)}</th></tr>
             </thead>
             <tbody>
               {u.filas.map((f) => (
                 <tr>
                   <td>{f.programa}</td>
                   <td><b>{formatoCOP(f.valor ?? 0)}</b></td>
-                  <td>{f.nota ?? ""}</td>
+                  <td>{lp(f, "nota", lang)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p class="nota-pie">Fuente: {u.fuente}.</p>
-        {u.nota && <p class="nota-pie">{u.nota}</p>}
+        <p class="nota-pie">{t("cos.priv.fuente", lang, { fuente: u.fuente })}</p>
+        {u.nota && <p class="nota-pie">{lp(u, "nota", lang)}</p>}
       </div>
     ))}
 
-    <h3 class="titulo-bloque">Resumen: Medicina 2026, la carrera más cara</h3>
+    <h3 class="titulo-bloque">{t("cos.med.h3", lang)}</h3>
     <div class="tabla-scroll">
       <table>
         <thead>
-          <tr><th>Universidad</th><th>Medicina / semestre 2026</th><th>Notas</th></tr>
+          <tr><th>{t("cos.med.th1", lang)}</th><th>{t("cos.med.th2", lang)}</th><th>{t("cos.med.th3", lang)}</th></tr>
         </thead>
         <tbody>
           {MEDICINA_2026.map((f) => (
             <tr>
               <td>{f.universidad}</td>
-              <td><b>{f.valorTexto}</b></td>
-              <td>{f.nota ?? ""}</td>
+              <td><b>{lp(f, "valorTexto", lang)}</b></td>
+              <td>{lp(f, "nota", lang)}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
 
-    <h3 class="titulo-bloque">Inscripción: cuánto cuesta aplicar</h3>
-    <p>El valor de la inscripción (o del examen de admisión) <b>varía por universidad y por periodo</b>, se paga una sola vez por proceso de admisión y <b>no es reembolsable</b> en la mayoría de los casos.</p>
+    <h3 class="titulo-bloque">{t("cos.insc.h3", lang)}</h3>
+    <p set:html={t("cos.insc.p.html", lang)} />
     <div class="tabla-scroll">
       <table>
         <thead>
-          <tr><th>Universidad</th><th>Concepto</th><th>Valor</th><th>Periodo</th><th>Fuente</th></tr>
+          <tr><th>{t("cos.insc.th1", lang)}</th><th>{t("cos.insc.th2", lang)}</th><th>{t("cos.insc.th3", lang)}</th><th>{t("cos.insc.th4", lang)}</th><th>{t("cos.insc.th5", lang)}</th></tr>
         </thead>
         <tbody>
           {INSCRIPCION.map((f) => (
             <tr>
               <td>{f.universidad}</td>
-              <td>{f.concepto}{f.nota ? ` — ${f.nota}` : ""}</td>
-              <td><b>{f.valorTexto}</b></td>
+              <td>{lp(f, "concepto", lang)}{f.nota ? ` — ${lp(f, "nota", lang)}` : ""}</td>
+              <td><b>{lp(f, "valorTexto", lang)}</b></td>
               <td>{f.periodo}</td>
               <td>{f.fuente}</td>
             </tr>
@@ -145,24 +153,24 @@ import { PRIVADAS_2026, MEDICINA_2026, INSCRIPCION, UDEA_ESTRATO, SOSTENIMIENTO,
         </tbody>
       </table>
     </div>
-    <p class="nota-pie">No se encontró el valor oficial publicado de la inscripción 2026 para la UNAL, Uniandes, Rosario, Externado, La Sabana ni UPB: por eso no aparecen en esta tabla.</p>
+    <p class="nota-pie">{t("cos.insc.nota", lang)}</p>
 
-    <h3 class="titulo-bloque">Sostenimiento: lo que cuesta vivir mientras se estudia</h3>
-    <p>La matrícula no es el único gasto: además hay que contar vivienda (si te mudas de ciudad), alimentación, transporte, materiales y conectividad.</p>
+    <h3 class="titulo-bloque">{t("cos.sost.h3", lang)}</h3>
+    <p>{t("cos.sost.p", lang)}</p>
     <div class="aviso">
-      <p><b>Rangos de referencia, no cifras oficiales.</b> No existe una cifra oficial única de sostenimiento mensual por ciudad. Los rangos siguientes son <b>estimaciones de referencia de un portal especializado (miacademia.ai)</b>, útiles solo como orientación. No incluyen mercado completo, celular, materiales ni salidas. Precios de referencia 2024–2026.</p>
+      <p set:html={t("cos.sost.aviso.html", lang)} />
     </div>
     <div class="tabla-scroll" style="margin-top: 16px;">
       <table>
         <thead>
-          <tr><th>Ciudad</th><th>Viviendo con la familia (almuerzos + transporte)</th><th>Mudándose (habitación + almuerzos + transporte)</th></tr>
+          <tr><th>{t("cos.sost.th1", lang)}</th><th>{t("cos.sost.th2", lang)}</th><th>{t("cos.sost.th3", lang)}</th></tr>
         </thead>
         <tbody>
           {SOSTENIMIENTO.map((f) => (
             <tr>
               <td>{f.ciudad}</td>
-              <td>{f.conFamilia}</td>
-              <td>{f.mudandose}</td>
+              <td>{lp(f, "conFamilia", lang)}</td>
+              <td>{lp(f, "mudandose", lang)}</td>
             </tr>
           ))}
         </tbody>
@@ -170,9 +178,9 @@ import { PRIVADAS_2026, MEDICINA_2026, INSCRIPCION, UDEA_ESTRATO, SOSTENIMIENTO,
     </div>
 
     <div class="mensaje" style="margin-top: 28px;">
-      <p class="frase">“El dinero no tiene que frenarte.”</p>
-      <p>La gratuidad no depende de tu puntaje, hay crédito ICETEX, Renta Joven para el sostenimiento, el SENA gratis y becas en privadas desde 285 puntos en el ICFES. Revisa todas las ayudas antes de descartar una universidad por el precio.</p>
-      <p class="accion"><a class="btn" href="/becas"><b>Ver becas y ayudas <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
+      <p class="frase">{t("cos.mensaje.frase", lang)}</p>
+      <p>{t("cos.mensaje.p", lang)}</p>
+      <p class="accion"><a class="btn" href={becas}><b>{t("cos.mensaje.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
     </div>
   </div>
 </section>

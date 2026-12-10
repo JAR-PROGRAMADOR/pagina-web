@@ -9,6 +9,8 @@ export interface Corte {
   corte: number;
   periodo: string;
   nota: string;
+  nota_en?: string;
+  nota_fr?: string;
   fuente: string;
 }
 
@@ -21,6 +23,8 @@ export const CORTES = [
     "corte": 399,
     "periodo": "2026-2",
     "nota": "Para colegios de Risaralda. Si tu colegio es de otro departamento, el corte fue 472.",
+    "nota_en": "For schools in Risaralda. If your school is in another department, the cutoff was 472.",
+    "nota_fr": "Pour les lycées de Risaralda. Si ton lycée est dans un autre département, le seuil était de 472.",
     "fuente": "iasimulacros.com"
   },
   {
@@ -31,6 +35,8 @@ export const CORTES = [
     "corte": 472,
     "periodo": "2026-2",
     "nota": "Para colegios fuera de Risaralda.",
+    "nota_en": "For schools outside Risaralda.",
+    "nota_fr": "Pour les lycées hors de Risaralda.",
     "fuente": "iasimulacros.com"
   },
   {
@@ -51,6 +57,8 @@ export const CORTES = [
     "corte": 370,
     "periodo": "2025–2026",
     "nota": "Rango publicado 370–400 según programa y semestre.",
+    "nota_en": "Published range 370–400 depending on program and semester.",
+    "nota_fr": "Fourchette publiée 370–400 selon le programme et le semestre.",
     "fuente": "sabero.co"
   },
   {
@@ -61,6 +69,8 @@ export const CORTES = [
     "corte": 365,
     "periodo": "2025-1",
     "nota": "Aproximado: último admitido por mérito en el listado oficial. La universidad separa cupos por grupo poblacional.",
+    "nota_en": "Approximate: last student admitted on merit in the official list. The university reserves places by population group.",
+    "nota_fr": "Approximatif : dernier admis au mérite sur la liste officielle. L'université réserve des places par groupe de population.",
     "fuente": "uniatlantico.edu.co"
   },
   {
@@ -71,6 +81,8 @@ export const CORTES = [
     "corte": 318,
     "periodo": "2026-2",
     "nota": "Para colegios de Risaralda. Fuera de Risaralda el corte fue 354.",
+    "nota_en": "For schools in Risaralda. Outside Risaralda the cutoff was 354.",
+    "nota_fr": "Pour les lycées de Risaralda. Hors de Risaralda, le seuil était de 354.",
     "fuente": "iasimulacros.com"
   },
   {
@@ -81,6 +93,8 @@ export const CORTES = [
     "corte": 354,
     "periodo": "2026-2",
     "nota": "Para colegios fuera de Risaralda.",
+    "nota_en": "For schools outside Risaralda.",
+    "nota_fr": "Pour les lycées hors de Risaralda.",
     "fuente": "iasimulacros.com"
   },
   {
@@ -101,6 +115,8 @@ export const CORTES = [
     "corte": 350,
     "periodo": "2025–2026",
     "nota": "Rango publicado 350–380.",
+    "nota_en": "Published range 350–380.",
+    "nota_fr": "Fourchette publiée 350–380.",
     "fuente": "sabero.co"
   },
   {
@@ -121,6 +137,8 @@ export const CORTES = [
     "corte": 330,
     "periodo": "2025–2026",
     "nota": "Rango publicado 330–360.",
+    "nota_en": "Published range 330–360.",
+    "nota_fr": "Fourchette publiée 330–360.",
     "fuente": "sabero.co"
   },
   {
@@ -141,6 +159,8 @@ export const CORTES = [
     "corte": 262,
     "periodo": "2026-2",
     "nota": "Jornada nocturna, colegios de Risaralda.",
+    "nota_en": "Evening shift, schools in Risaralda.",
+    "nota_fr": "Cours du soir, lycées de Risaralda.",
     "fuente": "iasimulacros.com"
   },
   {
@@ -151,6 +171,8 @@ export const CORTES = [
     "corte": 320,
     "periodo": "2025–2026",
     "nota": "Rango publicado 320–350.",
+    "nota_en": "Published range 320–350.",
+    "nota_fr": "Fourchette publiée 320–350.",
     "fuente": "sabero.co"
   },
   {
@@ -181,6 +203,8 @@ export const CORTES = [
     "corte": 287,
     "periodo": "2026-2",
     "nota": "Para colegios de Risaralda.",
+    "nota_en": "For schools in Risaralda.",
+    "nota_fr": "Pour les lycées de Risaralda.",
     "fuente": "iasimulacros.com"
   },
   {
@@ -191,6 +215,8 @@ export const CORTES = [
     "corte": 360,
     "periodo": "2025–2026",
     "nota": "Rango publicado 360–390.",
+    "nota_en": "Published range 360–390.",
+    "nota_fr": "Fourchette publiée 360–390.",
     "fuente": "sabero.co"
   },
   {
@@ -211,6 +237,8 @@ export const CORTES = [
     "corte": 331,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda); en Risaralda el corte es menor",
+    "nota_en": "Lowest admitted score (outside Risaralda); in Risaralda the cutoff is lower",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda) ; à Risaralda, le seuil est plus bas",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -221,6 +249,8 @@ export const CORTES = [
     "corte": 336,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -231,6 +261,8 @@ export const CORTES = [
     "corte": 318,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -241,6 +273,8 @@ export const CORTES = [
     "corte": 225,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda); valor bajo por llamados especiales, por debajo del rango típico 280–350",
+    "nota_en": "Lowest admitted score (outside Risaralda); low value due to special calls, below the typical range 280–350",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda) ; valeur basse due aux appels spéciaux, en dessous de la fourchette habituelle 280–350",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -251,6 +285,8 @@ export const CORTES = [
     "corte": 332,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda) Programa oficial: Medicina Veterinaria y Zootecnia.",
+    "nota_en": "Lowest admitted score (outside Risaralda) Official program: Medicina Veterinaria y Zootecnia.",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda) Programme officiel : Medicina Veterinaria y Zootecnia.",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -261,6 +297,8 @@ export const CORTES = [
     "corte": 322,
     "periodo": "2025-1",
     "nota": "Licenciatura en Bilingüismo con Énfasis en Inglés; menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Licenciatura en Bilingüismo con Énfasis en Inglés; lowest admitted score (outside Risaralda)",
+    "nota_fr": "Licenciatura en Bilingüismo con Énfasis en Inglés ; score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -271,6 +309,8 @@ export const CORTES = [
     "corte": 297,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -281,6 +321,8 @@ export const CORTES = [
     "corte": 323,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -291,6 +333,8 @@ export const CORTES = [
     "corte": 328,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -301,6 +345,8 @@ export const CORTES = [
     "corte": 259,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -311,6 +357,8 @@ export const CORTES = [
     "corte": 224,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda) Programa oficial: Licenciatura en Educación Básica Primaria.",
+    "nota_en": "Lowest admitted score (outside Risaralda) Official program: Licenciatura en Educación Básica Primaria.",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda) Programme officiel : Licenciatura en Educación Básica Primaria.",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -321,6 +369,8 @@ export const CORTES = [
     "corte": 230,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -331,6 +381,8 @@ export const CORTES = [
     "corte": 214,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -341,6 +393,8 @@ export const CORTES = [
     "corte": 221,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -351,6 +405,8 @@ export const CORTES = [
     "corte": 202,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -361,6 +417,8 @@ export const CORTES = [
     "corte": 200,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -371,6 +429,8 @@ export const CORTES = [
     "corte": 189,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -381,6 +441,8 @@ export const CORTES = [
     "corte": 180,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -391,6 +453,8 @@ export const CORTES = [
     "corte": 177,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -401,6 +465,8 @@ export const CORTES = [
     "corte": 172,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -411,6 +477,8 @@ export const CORTES = [
     "corte": 159,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -421,6 +489,8 @@ export const CORTES = [
     "corte": 157,
     "periodo": "2025-1",
     "nota": "Menor puntaje admitido (fuera de Risaralda)",
+    "nota_en": "Lowest admitted score (outside Risaralda)",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda)",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -431,6 +501,8 @@ export const CORTES = [
     "corte": 356,
     "periodo": "2024-2",
     "nota": "Menor puntaje admitido (fuera de Risaralda); en 2025-1 no se publicó valor",
+    "nota_en": "Lowest admitted score (outside Risaralda); no value was published in 2025-1",
+    "nota_fr": "Score le plus bas admis (hors de Risaralda) ; aucune valeur publiée en 2025-1",
     "fuente": "UTP — Rango ICFES Admitidos 2026-2 (documento oficial)"
   },
   {
@@ -441,6 +513,8 @@ export const CORTES = [
     "corte": 355,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2; una nota de Caracol (oct-2025) citaba 350 para 2026. Cupos limitados, la admisión puede cerrar antes",
+    "nota_en": "Official cutoff 2026-2; a Caracol note (Oct 2025) cited 350 for 2026. Limited places; admission may close early",
+    "nota_fr": "Seuil officiel 2026-2 ; un article de Caracol (oct. 2025) citait 350 pour 2026. Places limitées ; l'admission peut se fermer plus tôt",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -451,6 +525,8 @@ export const CORTES = [
     "corte": 320,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -461,6 +537,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -471,6 +549,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -481,6 +561,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -491,6 +573,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -501,6 +585,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -511,6 +597,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -521,6 +609,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -531,6 +621,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -541,6 +633,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -551,6 +645,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -561,6 +657,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -571,6 +669,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Ingeniería de Sistemas y Computación; corte oficial 2026-2",
+    "nota_en": "Ingeniería de Sistemas y Computación; official cutoff 2026-2",
+    "nota_fr": "Ingeniería de Sistemas y Computación ; seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -581,6 +681,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -591,6 +693,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -601,6 +705,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -611,6 +717,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -621,6 +729,8 @@ export const CORTES = [
     "corte": 310,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -631,6 +741,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -641,6 +753,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Diseño (pregrado); corte oficial 2026-2",
+    "nota_en": "Diseño (undergraduate); official cutoff 2026-2",
+    "nota_fr": "Diseño (premier cycle) ; seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -651,6 +765,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -661,6 +777,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -671,6 +789,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -681,6 +801,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -691,6 +813,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -701,6 +825,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2; cupos limitados",
+    "nota_en": "Official cutoff 2026-2; limited places",
+    "nota_fr": "Seuil officiel 2026-2 ; places limitées",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -711,6 +837,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -721,6 +849,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -731,6 +861,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -741,6 +873,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -751,6 +885,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -761,6 +897,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -771,6 +909,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -781,6 +921,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -791,6 +933,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -801,6 +945,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -811,6 +957,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -821,6 +969,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -831,6 +981,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -841,6 +993,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -851,6 +1005,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2026-2",
     "nota": "Corte oficial 2026-2",
+    "nota_en": "Official cutoff 2026-2",
+    "nota_fr": "Seuil officiel 2026-2",
     "fuente": "Universidad de los Andes — Puntajes de corte 2026-2 (tabla oficial)"
   },
   {
@@ -861,6 +1017,8 @@ export const CORTES = [
     "corte": 255,
     "periodo": "2022-2",
     "nota": "Último \"Admitido por mérito\" (#29 de 29)",
+    "nota_en": "Last \"Admitted on merit\" (#29 of 29)",
+    "nota_fr": "Dernier « Admis au mérite » (nº 29 sur 29)",
     "fuente": "uniatlantico.edu.co — Listado de admitidos 2022-2"
   },
   {
@@ -871,6 +1029,8 @@ export const CORTES = [
     "corte": 250,
     "periodo": "vigente 2026",
     "nota": "Mínimo de inscripción publicado (no corte de último admitido)",
+    "nota_en": "Published minimum to apply (not a last-admitted cutoff)",
+    "nota_fr": "Minimum d'inscription publié (pas un seuil de dernier admis)",
     "fuente": "javerianacali.edu.co — Página oficial del programa"
   },
   {
@@ -881,6 +1041,8 @@ export const CORTES = [
     "corte": 250,
     "periodo": "vigente 2026",
     "nota": "Mínimo de inscripción Saber 11",
+    "nota_en": "Minimum Saber 11 score to apply",
+    "nota_fr": "Score Saber 11 minimum pour s'inscrire",
     "fuente": "javerianacali.edu.co — Página oficial del programa"
   },
   {
@@ -891,6 +1053,8 @@ export const CORTES = [
     "corte": 250,
     "periodo": "vigente 2026",
     "nota": "Mínimo de inscripción Saber 11",
+    "nota_en": "Minimum Saber 11 score to apply",
+    "nota_fr": "Score Saber 11 minimum pour s'inscrire",
     "fuente": "javerianacali.edu.co — Página oficial del programa"
   },
   {
@@ -901,6 +1065,8 @@ export const CORTES = [
     "corte": 250,
     "periodo": "vigente 2026",
     "nota": "Mínimo de inscripción Saber 11; texto verificado en la página oficial del programa",
+    "nota_en": "Minimum Saber 11 score to apply; text verified on the program's official page",
+    "nota_fr": "Score Saber 11 minimum pour s'inscrire ; texte vérifié sur la page officielle du programme",
     "fuente": "javerianacali.edu.co — Página oficial del programa"
   },
   {
@@ -911,6 +1077,8 @@ export const CORTES = [
     "corte": 250,
     "periodo": "vigente 2026",
     "nota": "Mínimo general de inscripción de la universidad (250 para todos los pregrados salvo Medicina); programa oficial \"Gastronomía y Artes Culinarias\"",
+    "nota_en": "General minimum to apply at the university (250 for all undergraduate programs except Medicina); official program \"Gastronomía y Artes Culinarias\"",
+    "nota_fr": "Minimum général d'inscription de l'université (250 pour tous les programmes de premier cycle sauf Medicina) ; programme officiel « Gastronomía y Artes Culinarias »",
     "fuente": "javerianacali.edu.co"
   },
   {
@@ -921,6 +1089,8 @@ export const CORTES = [
     "corte": 250,
     "periodo": "2019-II",
     "nota": "Mínimo de admitidos por cupo regular (también 263 en 2019-I y 274 en 2020-I)",
+    "nota_en": "Minimum among admitted students in the regular quota (also 263 in 2019-I and 274 in 2020-I)",
+    "nota_fr": "Minimum parmi les admis du contingent régulier (aussi 263 en 2019-I et 274 en 2020-I)",
     "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos 2019–2020"
   },
   {
@@ -931,6 +1101,8 @@ export const CORTES = [
     "corte": 300,
     "periodo": "2027-1",
     "nota": "Programa \"Música\", Facultad de Artes y Humanidades; exige además audición/examen individual",
+    "nota_en": "Program \"Música\", Faculty of Arts and Humanities; also requires an audition/individual exam",
+    "nota_fr": "Programme « Música », Faculté des arts et des humanités ; exige aussi une audition / un examen individuel",
     "fuente": "Universidad de los Andes — Puntajes de corte ICFES 2027-1 (aplicativo oficial de admisiones)"
   },
   {
@@ -941,6 +1113,8 @@ export const CORTES = [
     "corte": 275,
     "periodo": "2026-I",
     "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "nota_en": "Minimum score among admitted students in the regular quota",
+    "nota_fr": "Score minimum parmi les admis du contingent régulier",
     "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
   },
   {
@@ -951,6 +1125,8 @@ export const CORTES = [
     "corte": 297,
     "periodo": "2026-I",
     "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "nota_en": "Minimum score among admitted students in the regular quota",
+    "nota_fr": "Score minimum parmi les admis du contingent régulier",
     "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
   },
   {
@@ -961,6 +1137,8 @@ export const CORTES = [
     "corte": 265,
     "periodo": "2026-I",
     "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "nota_en": "Minimum score among admitted students in the regular quota",
+    "nota_fr": "Score minimum parmi les admis du contingent régulier",
     "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
   },
   {
@@ -971,6 +1149,8 @@ export const CORTES = [
     "corte": 246,
     "periodo": "2026-I",
     "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "nota_en": "Minimum score among admitted students in the regular quota",
+    "nota_fr": "Score minimum parmi les admis du contingent régulier",
     "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
   },
   {
@@ -981,6 +1161,8 @@ export const CORTES = [
     "corte": 269,
     "periodo": "2026-I",
     "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "nota_en": "Minimum score among admitted students in the regular quota",
+    "nota_fr": "Score minimum parmi les admis du contingent régulier",
     "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
   },
   {
@@ -991,6 +1173,8 @@ export const CORTES = [
     "corte": 277,
     "periodo": "2026-I",
     "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "nota_en": "Minimum score among admitted students in the regular quota",
+    "nota_fr": "Score minimum parmi les admis du contingent régulier",
     "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
   },
   {
@@ -1001,6 +1185,8 @@ export const CORTES = [
     "corte": 246,
     "periodo": "2026-I",
     "nota": "Puntaje mínimo de admitidos por cupo regular",
+    "nota_en": "Minimum score among admitted students in the regular quota",
+    "nota_fr": "Score minimum parmi les admis du contingent régulier",
     "fuente": "admisiones.unimagdalena.edu.co — Puntajes mínimos ICFES hasta 2026-I"
   },
 ];

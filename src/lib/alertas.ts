@@ -5,16 +5,15 @@
 // zona horaria local del usuario: "2026-12-10" es el 10 de diciembre
 // donde esté, no la medianoche UTC (que en Colombia sería el 9 por la
 // noche). Datos en src/data/calendario.ts (apertura/cierre ISO).
+// Idioma: las funciones de texto aceptan un `lang` opcional que por
+// defecto es "es" (el test jsdom las llama con un solo argumento y
+// espera español).
 import type { EntradaCalendario } from "../data/calendario";
+import { t, MESES_CORTO, MESES_LARGO, type Lang } from "./i18n";
 
 export type EstadoInscripcion = "abierta" | "por-abrir" | "cerrada" | "sin-fechas";
 
 const MS_POR_DIA = 24 * 60 * 60 * 1000;
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-const MESES_LARGO = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio",
-  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
-];
 
 /** Parsea "YYYY-MM-DD" como fecha local a medianoche; null si no es válida. */
 export function parseFechaISO(iso: string): Date | null {
@@ -64,30 +63,34 @@ export function estadoInscripcion(e: EntradaCalendario, hoy: Date): EstadoInscri
 }
 
 /** "10 dic 2026" en español, desde una fecha ISO. "" si no es válida. */
-export function formatearFecha(iso: string): string {
+export function formatearFecha(iso: string, lang: Lang = "es"): string {
   const fecha = parseFechaISO(iso);
   if (!fecha) return "";
-  return `${fecha.getDate()} ${MESES[fecha.getMonth()]} ${fecha.getFullYear()}`;
+  return `${fecha.getDate()} ${MESES_CORTO[lang][fecha.getMonth()]} ${fecha.getFullYear()}`;
 }
 
 /** "1 de diciembre de 2026" en español, desde una fecha. */
-export function formatearFechaLarga(fecha: Date): string {
+export function formatearFechaLarga(fecha: Date, lang: Lang = "es"): string {
   const d = inicioDelDia(fecha);
-  return `${d.getDate()} de ${MESES_LARGO[d.getMonth()]} de ${d.getFullYear()}`;
+  return t("cal.fechaLarga", lang, {
+    dia: d.getDate(),
+    mes: MESES_LARGO[lang][d.getMonth()],
+    ano: d.getFullYear(),
+  });
 }
 
 /** "cierra hoy" / "cierra mañana" / "faltan N días" (N = días para el cierre). */
-export function textoCierre(dias: number): string {
-  if (dias === 0) return "cierra hoy";
-  if (dias === 1) return "cierra mañana";
-  return `faltan ${dias} días`;
+export function textoCierre(dias: number, lang: Lang = "es"): string {
+  if (dias === 0) return t("cal.cierre.hoy", lang);
+  if (dias === 1) return t("cal.cierre.manana", lang);
+  return t("cal.cierre.dias", lang, { n: dias });
 }
 
 /** "abre hoy" / "abre mañana" / "abre en N días" (N = días para la apertura). */
-export function textoApertura(dias: number): string {
-  if (dias === 0) return "abre hoy";
-  if (dias === 1) return "abre mañana";
-  return `abre en ${dias} días`;
+export function textoApertura(dias: number, lang: Lang = "es"): string {
+  if (dias === 0) return t("cal.apertura.hoy", lang);
+  if (dias === 1) return t("cal.apertura.manana", lang);
+  return t("cal.apertura.dias", lang, { n: dias });
 }
 
 export interface EntradaConEstado {

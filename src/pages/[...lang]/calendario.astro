@@ -1,0 +1,32 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Calendario from "../../components/Calendario.astro";
+import Footer from "../../components/Footer.astro";
+import { CALENDARIO } from "../../data/calendario";
+import { rutasIdioma, idiomaDeParam, t } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return rutasIdioma();
+}
+
+const lang = idiomaDeParam(Astro.params.lang);
+const datos = JSON.stringify(CALENDARIO);
+---
+
+<Layout
+  title={t("meta.calendario.title", lang)}
+  description={t("meta.calendario.desc", lang)}
+  lang={lang}
+>
+  <Header lang={lang} />
+  <main>
+    <Calendario lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Layout>
+
+<script type="application/json" id="datos-calendario" set:html={datos}></script>
+<!-- El cliente de alertas lo importa el componente Calendario.astro;
+     importarlo aquí también lo ejecutaría dos veces (el navegador
+     deduplica módulos por URL, pero el harness jsdom no). -->

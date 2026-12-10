@@ -8,8 +8,38 @@
 // consulta el ajuste de movimiento reducido del sistema y las animaciones
 // cargan siempre. Sin JS o sin IntersectionObserver, la página se ve
 // completa y el fondo del héroe se mueve igual por CSS.
+import { t, idiomaPagina, esLang, rutaBase, localizar, CLAVE_IDIOMA } from "../lib/i18n";
+
 (function () {
   var doc = document;
+
+  // ---------- Idioma guardado (selector ES/EN/FR del Header) ----------
+  // Al hacer clic en un idioma se guarda la elección (el enlace ya lleva
+  // a la versión de esa página). Al cargar, si hay un idioma guardado
+  // distinto al de la página actual, se redirige a la versión equivalente
+  // (misma ruta, misma query y mismo hash). Defensivo: si no hay nada
+  // guardado, o el valor no es válido, no se hace nada.
+  try {
+    var guardado = window.localStorage.getItem(CLAVE_IDIOMA);
+    var actual = idiomaPagina();
+    if (guardado && esLang(guardado) && guardado !== actual) {
+      var destino = localizar(rutaBase(window.location.pathname), guardado);
+      window.location.replace(destino + window.location.search + window.location.hash);
+    }
+  } catch {
+    // Sin almacenamiento: la página se queda en su idioma.
+  }
+  doc.addEventListener("click", function (e) {
+    var enlace = (e.target as HTMLElement).closest("[data-idioma]") as HTMLElement | null;
+    if (!enlace) return;
+    var elegido = enlace.getAttribute("data-idioma");
+    if (!elegido || !esLang(elegido)) return;
+    try {
+      window.localStorage.setItem(CLAVE_IDIOMA, elegido);
+    } catch {
+      // Sin almacenamiento: la navegación sigue igual.
+    }
+  });
 
   // ---------- Sin zoom con dos dedos (decisión de Juan) ----------
   // El responsive es fijo: el gesto de pellizcar para ampliar/achicar no
@@ -64,7 +94,7 @@
           : !menuMovil.classList.contains("abierto");
       menuMovil.classList.toggle("abierto", nuevo);
       btnMenu.setAttribute("aria-expanded", nuevo ? "true" : "false");
-      btnMenu.setAttribute("aria-label", nuevo ? "Cerrar menú" : "Abrir menú");
+      btnMenu.setAttribute("aria-label", nuevo ? t("header.cerrarMenu", idiomaPagina()) : t("header.abrirMenu", idiomaPagina()));
     };
     btnMenu.addEventListener("click", function () {
       if (Date.now() - ultimoTeclaMenu < 350) return;
@@ -351,8 +381,7 @@
     cinta.setAttribute("aria-hidden", "true");
     var pista = doc.createElement("div");
     pista.className = "cinta-pista";
-    var frases =
-      "Tu puntaje sí alcanza  •  Hay más de un camino  •  Tu carrera te espera  •  El ICFES se puede repetir  •  Becas y ayudas para estudiar  •  ";
+    var frases = t("hero.cinta", idiomaPagina());
     for (var k = 0; k < 2; k++) {
       var tramo = doc.createElement("span");
       tramo.textContent = frases;

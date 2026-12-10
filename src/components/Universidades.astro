@@ -1,6 +1,13 @@
 ---
 import { UNIVERSIDADES, CIUDADES } from "../data/universidades";
 import UniItem from "./UniItem.astro";
+import { t, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
 
 const total = UNIVERSIDADES.reduce(
   (n, c) => n + c.publicas.length + c.privadas.length,
@@ -9,40 +16,40 @@ const total = UNIVERSIDADES.reduce(
 ---
 <section id="universidades">
   <div class="contenedor">
-    <span class="etiqueta">Universidades por ciudad</span>
-    <h2>¿Qué universidades hay en tu ciudad?</h2>
-    <p class="sub">Todas las universidades e instituciones universitarias de Colombia, públicas y privadas: <b>{CIUDADES.length} ciudades · {total} instituciones</b>. Las públicas son gratuitas con la política de gratuidad si cumples los requisitos, y las privadas tienen becas por puntaje ICFES. Hunde en «Ver info» junto a cada universidad para ver su resumen: qué tipo de institución es, en qué año se fundó, si tiene acreditación de alta calidad y cuántos pregrados ofrece.</p>
+    <span class="etiqueta">{t("uni.etiqueta", lang)}</span>
+    <h2>{t("uni.h2", lang)}</h2>
+    <p class="sub" set:html={t("uni.sub.html", lang, { ciudades: CIUDADES.length, total })} />
     <div class="filtros">
-      <input type="search" id="filtroCiudad" list="listaCiudades" placeholder="Buscar una ciudad…" aria-label="Buscar una ciudad" autocomplete="off" />
+      <input type="search" id="filtroCiudad" list="listaCiudades" placeholder={t("uni.buscarCiudad.ph", lang)} aria-label={t("uni.buscarCiudad.aria", lang)} autocomplete="off" />
       <datalist id="listaCiudades">
         {CIUDADES.map((c) => <option value={c}></option>)}
       </datalist>
-      <input type="search" id="buscarUni" placeholder="Buscar una universidad…" aria-label="Buscar universidad" />
+      <input type="search" id="buscarUni" placeholder={t("uni.buscarUni.ph", lang)} aria-label={t("uni.buscarUni.aria", lang)} />
     </div>
     <div class="grid grid-2" id="listaUniversidades">
       {UNIVERSIDADES.map((u) => (
         <div class="ciudad-bloque" data-ciudad={u.ciudad}>
-          <h3>{u.ciudad}<span class="cuenta">{u.publicas.length + u.privadas.length} instituciones</span></h3>
+          <h3>{u.ciudad}<span class="cuenta">{u.publicas.length + u.privadas.length} {t("uni.instituciones", lang)}</span></h3>
           {u.publicas.length > 0 && (
             <>
-              <h4>Públicas</h4>
+              <h4>{t("uni.publicas", lang)}</h4>
               <ul class="pub">
-                {u.publicas.map((n) => <UniItem nombre={n} sector="Pública" ciudad={u.ciudad} />)}
+                {u.publicas.map((n) => <UniItem nombre={n} sector="Pública" ciudad={u.ciudad} lang={lang} />)}
               </ul>
             </>
           )}
           {u.privadas.length > 0 && (
             <>
-              <h4>Privadas</h4>
+              <h4>{t("uni.privadas", lang)}</h4>
               <ul class="priv">
-                {u.privadas.map((n) => <UniItem nombre={n} sector="Privada" ciudad={u.ciudad} />)}
+                {u.privadas.map((n) => <UniItem nombre={n} sector="Privada" ciudad={u.ciudad} lang={lang} />)}
               </ul>
             </>
           )}
         </div>
       ))}
     </div>
-    <p id="sinResultados" class="oculto nota-pie">No encontramos universidades con ese filtro. Prueba con otra ciudad o palabra.</p>
+    <p id="sinResultados" class="oculto nota-pie">{t("uni.sinResultados", lang)}</p>
   </div>
 </section>
 

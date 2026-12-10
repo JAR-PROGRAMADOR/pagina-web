@@ -2,6 +2,7 @@
 // carreras por nombre o por área mientras se escribe, con contador
 // de resultados y estado vacío.
 import { inicializarBotonesFavoritos } from "../lib/favoritas";
+import { t, idiomaPagina } from "../lib/i18n";
 
 inicializarBotonesFavoritos();
 
@@ -20,6 +21,7 @@ function normalizar(s: string): string {
 }
 
 function actualizar() {
+  const lang = idiomaPagina();
   const q = normalizar(buscar.value.trim());
   let visibles = 0;
   for (const grupo of grupos) {
@@ -34,7 +36,9 @@ function actualizar() {
     grupo.classList.toggle("oculto", enGrupo === 0);
     visibles += enGrupo;
   }
-  contador.textContent = visibles === TOTAL ? `${TOTAL} carreras` : `${visibles} de ${TOTAL} carreras`;
+  contador.textContent = visibles === TOTAL
+    ? t("cat.contador.total", lang, { total: TOTAL })
+    : t("cat.contador.parcial", lang, { visibles, total: TOTAL });
   sinResultados.classList.toggle("oculto", visibles !== 0);
 }
 

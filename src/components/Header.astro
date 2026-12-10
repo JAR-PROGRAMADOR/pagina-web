@@ -1,20 +1,35 @@
 ---
-const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
+import { t, localizar, rutaBase, LOCALES, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+const ruta = rutaBase(Astro.url.pathname).replace(/\/$/, "") || "/";
 const activo = (href: string) => (ruta === href ? "activo" : "");
 const iconoNav = (href: string, icono: string) => (activo(href) ? `ph-fill ${icono}` : `ph ${icono}`);
+// Misma página en cada idioma (el selector va fuera del <nav>: el menú
+// móvil debe seguir teniendo exactamente sus 6 enlaces).
+const hrefIdioma = (l: Lang) => localizar(ruta, l);
 ---
 <header>
   <div class="nav">
-    <a class="logo" href="/">Tu Carrera <span>Sí</span></a>
-    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuMovil" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    <a class="logo" href={localizar("/", lang)}>Tu Carrera <span>Sí</span></a>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuMovil" aria-label={t("header.abrirMenu", lang)}><span></span><span></span><span></span></button>
     <nav id="menuMovil">
-      <a href="/puntajes" class={activo("/puntajes")}><i class={iconoNav("/puntajes", "ph-chart-bar")} aria-hidden="true"></i>Puntajes ICFES</a>
-      <a href="/pensum" class={activo("/pensum")}><i class={iconoNav("/pensum", "ph-book-open")} aria-hidden="true"></i>Pensum</a>
-      <a href="/universidades" class={activo("/universidades")}><i class={iconoNav("/universidades", "ph-buildings")} aria-hidden="true"></i>Universidades</a>
-      <a href="/becas" class={activo("/becas")}><i class={iconoNav("/becas", "ph-hand-heart")} aria-hidden="true"></i>Becas</a>
-      <a href="/simulador" class={activo("/simulador")}><i class={iconoNav("/simulador", "ph-compass")} aria-hidden="true"></i>Te ayudamos</a>
-      <a href="/quienes-somos" class={activo("/quienes-somos")}><i class={iconoNav("/quienes-somos", "ph-users")} aria-hidden="true"></i>Quiénes somos</a>
+      <a href={localizar("/puntajes", lang)} class={activo("/puntajes")}><i class={iconoNav("/puntajes", "ph-chart-bar")} aria-hidden="true"></i>{t("header.nav.puntajes", lang)}</a>
+      <a href={localizar("/pensum", lang)} class={activo("/pensum")}><i class={iconoNav("/pensum", "ph-book-open")} aria-hidden="true"></i>{t("header.nav.pensum", lang)}</a>
+      <a href={localizar("/universidades", lang)} class={activo("/universidades")}><i class={iconoNav("/universidades", "ph-buildings")} aria-hidden="true"></i>{t("header.nav.universidades", lang)}</a>
+      <a href={localizar("/becas", lang)} class={activo("/becas")}><i class={iconoNav("/becas", "ph-hand-heart")} aria-hidden="true"></i>{t("header.nav.becas", lang)}</a>
+      <a href={localizar("/simulador", lang)} class={activo("/simulador")}><i class={iconoNav("/simulador", "ph-compass")} aria-hidden="true"></i>{t("header.nav.simulador", lang)}</a>
+      <a href={localizar("/quienes-somos", lang)} class={activo("/quienes-somos")}><i class={iconoNav("/quienes-somos", "ph-users")} aria-hidden="true"></i>{t("header.nav.quienes", lang)}</a>
     </nav>
-    <a class="btn btn-chico" href="/simulador">¿Qué puedo estudiar?</a>
+    <div class="selector-idioma" role="group" aria-label={t("header.idioma", lang)}>
+      {LOCALES.map((l) => (
+        <a href={hrefIdioma(l)} data-idioma={l} class={lang === l ? "activo" : ""} aria-current={lang === l ? "true" : undefined} lang={l}>{l.toUpperCase()}</a>
+      ))}
+    </div>
+    <a class="btn btn-chico" href={localizar("/simulador", lang)}>{t("header.cta", lang)}</a>
   </div>
 </header>

@@ -2,6 +2,9 @@
 // Se guarda solo en el navegador (localStorage, clave
 // "tu-carrera-favoritas"): no hay cuentas ni servidor. Las funciones
 // puras no tocan el DOM; las de pintado/inicialización sí.
+// Las etiquetas de accesibilidad salen del diccionario, en el idioma
+// de la página (<html lang>).
+import { t, idiomaPagina } from "./i18n";
 export type TipoFavorita = "carrera" | "universidad";
 
 export interface Favorita {
@@ -70,7 +73,10 @@ export function pintarBotonFavorito(btn: HTMLElement): void {
     ? '<i class="ph-fill ph-star" aria-hidden="true"></i>'
     : '<i class="ph ph-star" aria-hidden="true"></i>';
   btn.setAttribute("aria-pressed", activa ? "true" : "false");
-  btn.setAttribute("aria-label", (activa ? "Quitar " : "Guardar ") + nombre + " en favoritas");
+  btn.setAttribute(
+    "aria-label",
+    t(activa ? "fav.aria.quitar" : "fav.aria.guardar", idiomaPagina(), { nombre }),
+  );
 }
 
 /** Repinta todos los botones estrella dentro de `root` (por defecto, el documento). */

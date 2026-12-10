@@ -5,9 +5,15 @@ export interface Revision {
   universidad: string;
   ciudad: string;
   mecanismo: string;
+  mecanismo_en?: string;
+  mecanismo_fr?: string;
   corte: string;
+  corte_en?: string;
+  corte_fr?: string;
   periodo: string;
   nota: string;
+  nota_en?: string;
+  nota_fr?: string;
 }
 
 export const REVISAR = [
@@ -16,33 +22,47 @@ export const REVISAR = [
     "universidad": "Universidad Industrial de Santander (UIS)",
     "ciudad": "Bucaramanga",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "90,4",
     "periodo": "2026-1",
-    "nota": "La UIS exige mínimo 31/100 en cada área para participar."
+    "nota": "La UIS exige mínimo 31/100 en cada área para participar.",
+    "nota_en": "UIS requires a minimum of 31/100 in each area to participate.",
+    "nota_fr": "L'UIS exige un minimum de 31/100 dans chaque matière pour participer."
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad del Valle",
     "ciudad": "Cali",
     "mecanismo": "Ponderado 0–100 (CN 30%, LC 20%, Mat 20%, Soc 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (CN 30%, LC 20%, Mat 20%, Soc 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (CN 30%, LC 20%, Mat 20%, Soc 20%, Ing 10%)",
     "corte": "92,2",
     "periodo": "2025-2",
-    "nota": "Ponderado del último admitido. OJO: sabero.co lista 431–432 en global para Univalle, sin verificar contra el documento oficial; NO usar como corte global"
+    "nota": "Ponderado del último admitido. OJO: sabero.co lista 431–432 en global para Univalle, sin verificar contra el documento oficial; NO usar como corte global",
+    "nota_en": "Weighted score of the last admitted student. NOTE: sabero.co lists 431–432 globally for Univalle, unverified against the official document; do NOT use as a global cutoff",
+    "nota_fr": "Score pondéré du dernier admis. ATTENTION : sabero.co indique 431–432 en score global pour Univalle, sans vérification par rapport au document officiel ; ne PAS utiliser comme seuil global"
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad de Cartagena",
     "ciudad": "Cartagena",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "84",
     "periodo": "2025-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad Pedagógica y Tecnológica de Colombia (UPTC)",
     "ciudad": "Tunja",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "84,5 – 90,3",
     "periodo": "2026",
     "nota": ""
@@ -52,6 +72,8 @@ export const REVISAR = [
     "universidad": "Universidad Surcolombiana",
     "ciudad": "Neiva",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "89,55",
     "periodo": "2026-1",
     "nota": ""
@@ -61,24 +83,34 @@ export const REVISAR = [
     "universidad": "Universidad Nacional (sede Bogotá)",
     "ciudad": "Bogotá",
     "mecanismo": "Examen propio (aprox. 500–900)",
+    "mecanismo_en": "Own entrance exam (approx. 500–900)",
+    "mecanismo_fr": "Examen d'admission propre (environ 500–900)",
     "corte": "713 – 718",
     "periodo": "2025",
-    "nota": "El Saber 11 solo es requisito de inscripción; la admisión la decide su examen."
+    "nota": "El Saber 11 solo es requisito de inscripción; la admisión la decide su examen.",
+    "nota_en": "Saber 11 is only an application requirement; admission is decided by its own exam.",
+    "nota_fr": "Le Saber 11 n'est qu'une condition d'inscription ; l'admission est décidée par son propre examen."
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad de Antioquia",
     "ciudad": "Medellín",
     "mecanismo": "Examen propio (0–100)",
+    "mecanismo_en": "Own entrance exam (0–100)",
+    "mecanismo_fr": "Examen d'admission propre (0–100)",
     "corte": "85 – 89",
     "periodo": "2025-1",
-    "nota": "No exige puntaje mínimo del Saber 11."
+    "nota": "No exige puntaje mínimo del Saber 11.",
+    "nota_en": "It does not require a minimum Saber 11 score.",
+    "nota_fr": "Il n'exige pas de score minimum au Saber 11."
   },
   {
     "carrera": "Ingeniería de Sistemas",
     "universidad": "Universidad del Valle",
     "ciudad": "Cali",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "76,5",
     "periodo": "2025-2",
     "nota": ""
@@ -88,16 +120,24 @@ export const REVISAR = [
     "universidad": "Universidad Industrial de Santander (UIS)",
     "ciudad": "Bucaramanga",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "65,9 – 78,3",
     "periodo": "2021–2026",
-    "nota": "Rango histórico."
+    "nota": "Rango histórico.",
+    "nota_en": "Historical range.",
+    "nota_fr": "Fourchette historique."
   },
   {
     "carrera": "Ingeniería de Sistemas",
     "universidad": "Universidad de Cartagena",
     "ciudad": "Cartagena",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "70,4 diurna / 64,8 nocturna",
+    "corte_en": "70,4 daytime / 64,8 evening",
+    "corte_fr": "70,4 de jour / 64,8 de nuit",
     "periodo": "2026-2",
     "nota": ""
   },
@@ -106,6 +146,8 @@ export const REVISAR = [
     "universidad": "Universidad Nacional (sede Bogotá)",
     "ciudad": "Bogotá",
     "mecanismo": "Examen propio (aprox. 500–900)",
+    "mecanismo_en": "Own entrance exam (approx. 500–900)",
+    "mecanismo_fr": "Examen d'admission propre (environ 500–900)",
     "corte": "667 – 668",
     "periodo": "2025",
     "nota": ""
@@ -115,6 +157,8 @@ export const REVISAR = [
     "universidad": "Universidad de Antioquia",
     "ciudad": "Medellín",
     "mecanismo": "Examen propio (0–100)",
+    "mecanismo_en": "Own entrance exam (0–100)",
+    "mecanismo_fr": "Examen d'admission propre (0–100)",
     "corte": "~79",
     "periodo": "2025-1",
     "nota": ""
@@ -124,6 +168,8 @@ export const REVISAR = [
     "universidad": "Universidad Surcolombiana",
     "ciudad": "Neiva",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "71,4",
     "periodo": "2026-1",
     "nota": ""
@@ -133,6 +179,8 @@ export const REVISAR = [
     "universidad": "Universidad Nacional (sede Bogotá)",
     "ciudad": "Bogotá",
     "mecanismo": "Examen propio (aprox. 500–900)",
+    "mecanismo_en": "Own entrance exam (approx. 500–900)",
+    "mecanismo_fr": "Examen d'admission propre (environ 500–900)",
     "corte": "608 – 615",
     "periodo": "2025",
     "nota": ""
@@ -142,6 +190,8 @@ export const REVISAR = [
     "universidad": "Universidad Surcolombiana",
     "ciudad": "Neiva",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "67,4",
     "periodo": "2026-1",
     "nota": ""
@@ -151,6 +201,8 @@ export const REVISAR = [
     "universidad": "Universidad Nacional (sede Bogotá)",
     "ciudad": "Bogotá",
     "mecanismo": "Examen propio (aprox. 500–900)",
+    "mecanismo_en": "Own entrance exam (approx. 500–900)",
+    "mecanismo_fr": "Examen d'admission propre (environ 500–900)",
     "corte": "609",
     "periodo": "2025",
     "nota": ""
@@ -160,15 +212,21 @@ export const REVISAR = [
     "universidad": "Universidad Surcolombiana",
     "ciudad": "Neiva",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "62,12",
     "periodo": "2026-1",
-    "nota": "Jornada diurna."
+    "nota": "Jornada diurna.",
+    "nota_en": "Daytime shift.",
+    "nota_fr": "Cours de jour."
   },
   {
     "carrera": "Administración de Empresas",
     "universidad": "Universidad Nacional (sede Bogotá)",
     "ciudad": "Bogotá",
     "mecanismo": "Examen propio (aprox. 500–900)",
+    "mecanismo_en": "Own entrance exam (approx. 500–900)",
+    "mecanismo_fr": "Examen d'admission propre (environ 500–900)",
     "corte": "560 – 592",
     "periodo": "2025",
     "nota": ""
@@ -178,6 +236,8 @@ export const REVISAR = [
     "universidad": "Universidad Surcolombiana",
     "ciudad": "Neiva",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "75,76",
     "periodo": "2026-1",
     "nota": ""
@@ -187,6 +247,8 @@ export const REVISAR = [
     "universidad": "Universidad Surcolombiana",
     "ciudad": "Neiva",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "71,5",
     "periodo": "2026-1",
     "nota": ""
@@ -196,6 +258,8 @@ export const REVISAR = [
     "universidad": "Universidad Nacional (sede Bogotá)",
     "ciudad": "Bogotá",
     "mecanismo": "Examen propio (aprox. 500–900)",
+    "mecanismo_en": "Own entrance exam (approx. 500–900)",
+    "mecanismo_fr": "Examen d'admission propre (environ 500–900)",
     "corte": "579",
     "periodo": "2025",
     "nota": ""
@@ -205,15 +269,21 @@ export const REVISAR = [
     "universidad": "Universidad Surcolombiana",
     "ciudad": "Neiva",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "64,76",
     "periodo": "2026-1",
-    "nota": "Jornada diurna."
+    "nota": "Jornada diurna.",
+    "nota_en": "Daytime shift.",
+    "nota_fr": "Cours de jour."
   },
   {
     "carrera": "Arquitectura",
     "universidad": "Universidad Nacional (sede Bogotá)",
     "ciudad": "Bogotá",
     "mecanismo": "Examen propio (aprox. 500–900)",
+    "mecanismo_en": "Own entrance exam (approx. 500–900)",
+    "mecanismo_fr": "Examen d'admission propre (environ 500–900)",
     "corte": "606 – 616",
     "periodo": "2025",
     "nota": ""
@@ -223,6 +293,8 @@ export const REVISAR = [
     "universidad": "Universidad de Cartagena",
     "ciudad": "Cartagena",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "40,2",
     "periodo": "2026-2",
     "nota": ""
@@ -232,6 +304,8 @@ export const REVISAR = [
     "universidad": "Universidad Surcolombiana",
     "ciudad": "Neiva",
     "mecanismo": "Ponderado por áreas (0–100)",
+    "mecanismo_en": "Weighted by subject area (0–100)",
+    "mecanismo_fr": "Pondéré par matière (0–100)",
     "corte": "59,0",
     "periodo": "2026-1",
     "nota": ""
@@ -241,611 +315,909 @@ export const REVISAR = [
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 30%, Mat 20%, Soc 15%, CN 20%, Ing 15%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 30%, Mat 20%, Soc 15%, CN 20%, Ing 15%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 30%, Mat 20%, Soc 15%, CN 20%, Ing 15%)",
     "corte": "96,0",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido; mínimo 160 global para inscribirse"
+    "nota": "Ponderado del último admitido; mínimo 160 global para inscribirse",
+    "nota_en": "Weighted score of the last admitted student; minimum global score of 160 to apply",
+    "nota_fr": "Score pondéré du dernier admis ; score global minimum de 160 pour s'inscrire"
   },
   {
     "carrera": "Enfermería",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 35%, Mat 15%, Soc 20%, CN 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 35%, Mat 15%, Soc 20%, CN 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 35%, Mat 15%, Soc 20%, CN 20%, Ing 10%)",
     "corte": "91,0",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Fisioterapia",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 30%, Mat 15%, Soc 20%, CN 20%, Ing 15%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 30%, Mat 15%, Soc 20%, CN 20%, Ing 15%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 30%, Mat 15%, Soc 20%, CN 20%, Ing 15%)",
     "corte": "79,0",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Ingeniería de Sistemas",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
     "corte": "76,0",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Licenciatura en Lenguas Modernas",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 11%, Soc 16%, CN 13%, Ing 40%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 11%, Soc 16%, CN 13%, Ing 40%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 11%, Soc 16%, CN 13%, Ing 40%)",
     "corte": "73,0",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido; Inglés pesa 40%"
+    "nota": "Ponderado del último admitido; Inglés pesa 40%",
+    "nota_en": "Weighted score of the last admitted student; English counts for 40%",
+    "nota_fr": "Score pondéré du dernier admis ; l'anglais compte pour 40%"
   },
   {
     "carrera": "Ingeniería de Inteligencia Artificial",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
     "corte": "71,5",
     "periodo": "2026-2",
-    "nota": "Ing. en Inteligencia Artificial y Ciencia de Datos; programa nuevo, primer corte"
+    "nota": "Ing. en Inteligencia Artificial y Ciencia de Datos; programa nuevo, primer corte",
+    "nota_en": "Ing. en Inteligencia Artificial y Ciencia de Datos; new program, first cutoff",
+    "nota_fr": "Ing. en Inteligencia Artificial y Ciencia de Datos ; nouveau programme, premier seuil"
   },
   {
     "carrera": "Ingeniería de Telecomunicaciones",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
     "corte": "71,0",
     "periodo": "2026-2",
-    "nota": "Ing. Electrónica y Telecomunicaciones; ponderado del último admitido"
+    "nota": "Ing. Electrónica y Telecomunicaciones; ponderado del último admitido",
+    "nota_en": "Ing. Electrónica y Telecomunicaciones; weighted score of the last admitted student",
+    "nota_fr": "Ing. Electrónica y Telecomunicaciones ; score pondéré du dernier admis"
   },
   {
     "carrera": "Fonoaudiología",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 30%, Mat 15%, Soc 15%, CN 30%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 30%, Mat 15%, Soc 15%, CN 30%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 30%, Mat 15%, Soc 15%, CN 30%, Ing 10%)",
     "corte": "71,0",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Ingeniería Civil",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 25%, Mat 30%, Soc 10%, CN 25%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 25%, Mat 30%, Soc 10%, CN 25%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 25%, Mat 30%, Soc 10%, CN 25%, Ing 10%)",
     "corte": "71,0",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Ingeniería Automática Industrial",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 25%, Mat 35%, Soc 10%, CN 20%, Ing 10%)",
     "corte": "68,6",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Derecho",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
     "corte": "68,6",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Arquitectura",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
     "corte": "66,6",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Biología",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 15%, Soc 15%, CN 40%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 15%, Soc 15%, CN 40%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 15%, Soc 15%, CN 40%, Ing 10%)",
     "corte": "65,8",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Ingeniería Física",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 30%, Soc 10%, CN 30%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 30%, Soc 10%, CN 30%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 30%, Soc 10%, CN 30%, Ing 10%)",
     "corte": "62,4",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Contaduría Pública",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 30%, Mat 25%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 30%, Mat 25%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 30%, Mat 25%, Soc 25%, CN 10%, Ing 10%)",
     "corte": "61,6",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Licenciatura en Etnoeducación",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 20%, Soc 30%, CN 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 20%, Soc 30%, CN 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 20%, Soc 30%, CN 20%, Ing 10%)",
     "corte": "60,6",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Artes Plásticas",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 40%, Mat 10%, Soc 30%, CN 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 40%, Mat 10%, Soc 30%, CN 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 40%, Mat 10%, Soc 30%, CN 10%, Ing 10%)",
     "corte": "60,6",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Diseño Gráfico",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 30%, Mat 20%, Soc 30%, CN 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 30%, Mat 20%, Soc 30%, CN 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 30%, Mat 20%, Soc 30%, CN 10%, Ing 10%)",
     "corte": "59,8",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Licenciatura en Educación",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 40%, Mat 10%, Soc 10%, CN 10%, Ing 30%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 40%, Mat 10%, Soc 10%, CN 10%, Ing 30%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 40%, Mat 10%, Soc 10%, CN 10%, Ing 30%)",
     "corte": "59,2",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido Programa oficial: Licenciatura en Educación Básica Primaria."
+    "nota": "Ponderado del último admitido Programa oficial: Licenciatura en Educación Básica Primaria.",
+    "nota_en": "Weighted score of the last admitted student Official program: Licenciatura en Educación Básica Primaria.",
+    "nota_fr": "Score pondéré du dernier admis Programme officiel : Licenciatura en Educación Básica Primaria."
   },
   {
     "carrera": "Derecho",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 30%, Mat 20%, Soc 20%, CN 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 30%, Mat 20%, Soc 20%, CN 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 30%, Mat 20%, Soc 20%, CN 20%, Ing 10%)",
     "corte": "57,8",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido, jornada nocturna"
+    "nota": "Ponderado del último admitido, jornada nocturna",
+    "nota_en": "Weighted score of the last admitted student, evening shift",
+    "nota_fr": "Score pondéré du dernier admis, cours du soir"
   },
   {
     "carrera": "Ingeniería Ambiental",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 25%, Mat 35%, Soc 20%, CN 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 25%, Mat 35%, Soc 20%, CN 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 25%, Mat 35%, Soc 20%, CN 10%, Ing 10%)",
     "corte": "55,4",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Economía",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 24%, Mat 26%, Soc 20%, CN 10%, Ing 20%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 24%, Mat 26%, Soc 20%, CN 10%, Ing 20%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 24%, Mat 26%, Soc 20%, CN 10%, Ing 20%)",
     "corte": "49,4",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Matemáticas",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 25%, Mat 40%, Soc 10%, CN 15%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 25%, Mat 40%, Soc 10%, CN 15%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 25%, Mat 40%, Soc 10%, CN 15%, Ing 10%)",
     "corte": "49,0",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Filosofía",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 40%, Mat 10%, Soc 25%, CN 10%, Ing 15%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 40%, Mat 10%, Soc 25%, CN 10%, Ing 15%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 40%, Mat 10%, Soc 25%, CN 10%, Ing 15%)",
     "corte": "45,6",
     "periodo": "2026-2",
-    "nota": "Filosofía nocturna; ponderado del último admitido"
+    "nota": "Filosofía nocturna; ponderado del último admitido",
+    "nota_en": "Filosofía evening program; weighted score of the last admitted student",
+    "nota_fr": "Filosofía du soir ; score pondéré du dernier admis"
   },
   {
     "carrera": "Ingeniería Forestal",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 35%, Soc 10%, CN 25%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 35%, Soc 10%, CN 25%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 35%, Soc 10%, CN 25%, Ing 10%)",
     "corte": "43,0",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Ingeniería Agroindustrial",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 35%, Soc 10%, CN 25%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 35%, Soc 10%, CN 25%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 35%, Soc 10%, CN 25%, Ing 10%)",
     "corte": "41,6",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Comunicación Social",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
     "corte": "40,8",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Ciencia Política",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 35%, Mat 20%, Soc 25%, CN 10%, Ing 10%)",
     "corte": "40,6",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Administración de Empresas",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 32%, Mat 30%, Soc 10%, CN 10%, Ing 18%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 32%, Mat 30%, Soc 10%, CN 10%, Ing 18%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 32%, Mat 30%, Soc 10%, CN 10%, Ing 18%)",
     "corte": "40,4",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Ingeniería Agropecuaria",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 35%, Soc 10%, CN 25%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 35%, Soc 10%, CN 25%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 35%, Soc 10%, CN 25%, Ing 10%)",
     "corte": "39,8",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Antropología",
     "universidad": "Universidad del Cauca",
     "ciudad": "Popayán",
     "mecanismo": "Ponderado 0–100 (LC 35%, Mat 15%, Soc 30%, CN 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 35%, Mat 15%, Soc 30%, CN 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 35%, Mat 15%, Soc 30%, CN 10%, Ing 10%)",
     "corte": "35,6",
     "periodo": "2026-2",
-    "nota": "Ponderado del último admitido; el más bajo de Unicauca"
+    "nota": "Ponderado del último admitido; el más bajo de Unicauca",
+    "nota_en": "Weighted score of the last admitted student; the lowest at Unicauca",
+    "nota_fr": "Score pondéré du dernier admis ; le plus bas de l'Unicauca"
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad Pedagógica y Tecnológica de Colombia",
     "ciudad": "Tunja",
     "mecanismo": "Ponderado 0–100 (LC 30%, Mat 15%, CN 25%, Soc 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 30%, Mat 15%, CN 25%, Soc 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 30%, Mat 15%, CN 25%, Soc 20%, Ing 10%)",
     "corte": "84,5",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido; rango histórico 84,5–85,9 (2025–2026). UPTC no usa el global para ninguna carrera"
+    "nota": "Ponderado del último admitido; rango histórico 84,5–85,9 (2025–2026). UPTC no usa el global para ninguna carrera",
+    "nota_en": "Weighted score of the last admitted student; historical range 84,5–85,9 (2025–2026). UPTC does not use the global score for any program",
+    "nota_fr": "Score pondéré du dernier admis ; fourchette historique 84,5–85,9 (2025–2026). L'UPTC n'utilise pas le score global pour aucun programme"
   },
   {
     "carrera": "Ingeniería de Sistemas",
     "universidad": "Universidad Pedagógica y Tecnológica de Colombia",
     "ciudad": "Tunja",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 40%, CN 20%, Soc 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 40%, CN 20%, Soc 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 40%, CN 20%, Soc 10%, Ing 10%)",
     "corte": "74,0",
     "periodo": "2026-1",
-    "nota": "Ing. de Sistemas y Computación; ponderado del último admitido"
+    "nota": "Ing. de Sistemas y Computación; ponderado del último admitido",
+    "nota_en": "Ing. de Sistemas y Computación; weighted score of the last admitted student",
+    "nota_fr": "Ing. de Sistemas y Computación ; score pondéré du dernier admis"
   },
   {
     "carrera": "Derecho",
     "universidad": "Universidad Pedagógica y Tecnológica de Colombia",
     "ciudad": "Tunja",
     "mecanismo": "Ponderado 0–100 (LC 40%, Mat 10%, CN 0%, Soc 40%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 40%, Mat 10%, CN 0%, Soc 40%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 40%, Mat 10%, CN 0%, Soc 40%, Ing 10%)",
     "corte": "71,4",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido; Ciencias Naturales pesa 0%"
+    "nota": "Ponderado del último admitido; Ciencias Naturales pesa 0%",
+    "nota_en": "Weighted score of the last admitted student; Natural Sciences counts for 0%",
+    "nota_fr": "Score pondéré du dernier admis ; les sciences naturelles comptent pour 0%"
   },
   {
     "carrera": "Ingeniería Industrial",
     "universidad": "Universidad Pedagógica y Tecnológica de Colombia",
     "ciudad": "Tunja",
     "mecanismo": "Ponderado 0–100 (LC 15%, Mat 35%, CN 35%, Soc 7%, Ing 8%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 15%, Mat 35%, CN 35%, Soc 7%, Ing 8%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 15%, Mat 35%, CN 35%, Soc 7%, Ing 8%)",
     "corte": "66,63",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido (2025–2026)"
+    "nota": "Ponderado del último admitido (2025–2026)",
+    "nota_en": "Weighted score of the last admitted student (2025–2026)",
+    "nota_fr": "Score pondéré du dernier admis (2025–2026)"
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad Industrial de Santander",
     "ciudad": "Bucaramanga",
     "mecanismo": "Ponderado 0–100 (LC 25%, Mat 20%, CN 30%, Soc 15%, Ing 10%); mínimo 31 por área",
+    "mecanismo_en": "Weighted score 0–100 (LC 25%, Mat 20%, CN 30%, Soc 15%, Ing 10%); minimum 31 per area",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 25%, Mat 20%, CN 30%, Soc 15%, Ing 10%); minimum 31 par matière",
     "corte": "90,4",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido; rango histórico 82,2–90,4 (2015–2026)"
+    "nota": "Ponderado del último admitido; rango histórico 82,2–90,4 (2015–2026)",
+    "nota_en": "Weighted score of the last admitted student; historical range 82,2–90,4 (2015–2026)",
+    "nota_fr": "Score pondéré du dernier admis ; fourchette historique 82,2–90,4 (2015–2026)"
   },
   {
     "carrera": "Derecho",
     "universidad": "Universidad Industrial de Santander",
     "ciudad": "Bucaramanga",
     "mecanismo": "Ponderado 0–100 (LC 40%, Mat 20%, CN 10%, Soc 20%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 40%, Mat 20%, CN 10%, Soc 20%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 40%, Mat 20%, CN 10%, Soc 20%, Ing 10%)",
     "corte": "74,5",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Licenciatura en Matemáticas",
     "universidad": "Universidad Industrial de Santander",
     "ciudad": "Bucaramanga",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 50%, CN 10%, Soc 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 50%, CN 10%, Soc 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 50%, CN 10%, Soc 10%, Ing 10%)",
     "corte": "67,0",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Ingeniería Metalúrgica",
     "universidad": "Universidad Industrial de Santander",
     "ciudad": "Bucaramanga",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 30%, CN 30%, Soc 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 30%, CN 30%, Soc 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 30%, CN 30%, Soc 10%, Ing 10%)",
     "corte": "67,1",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Historia y Archivística",
     "universidad": "Universidad Industrial de Santander",
     "ciudad": "Bucaramanga",
     "mecanismo": "Ponderado 0–100 (LC 35%, Mat 20%, CN 10%, Soc 25%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 35%, Mat 20%, CN 10%, Soc 25%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 35%, Mat 20%, CN 10%, Soc 25%, Ing 10%)",
     "corte": "66,45",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Enfermería",
     "universidad": "Universidad del Valle",
     "ciudad": "Cali",
     "mecanismo": "Ponderado 0–100 (LC 28%, CN 27%, Mat 20%, Soc 20%, Ing 5%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 28%, CN 27%, Mat 20%, Soc 20%, Ing 5%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 28%, CN 27%, Mat 20%, Soc 20%, Ing 5%)",
     "corte": "75,95",
     "periodo": "2025-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad del Tolima",
     "ciudad": "Ibagué",
     "mecanismo": "Ponderado 0–100 (CN 40%, LC 25%, Soc 15%, Mat 10%, Ing 10%); mínimo 30 por área",
+    "mecanismo_en": "Weighted score 0–100 (CN 40%, LC 25%, Soc 15%, Mat 10%, Ing 10%); minimum 30 per area",
+    "mecanismo_fr": "Score pondéré 0–100 (CN 40%, LC 25%, Soc 15%, Mat 10%, Ing 10%); minimum 30 par matière",
     "corte": "88,4",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido; tiene simulador oficial de puntaje"
+    "nota": "Ponderado del último admitido; tiene simulador oficial de puntaje",
+    "nota_en": "Weighted score of the last admitted student; it has an official score simulator",
+    "nota_fr": "Score pondéré du dernier admis ; elle dispose d'un simulateur officiel de score"
   },
   {
     "carrera": "Enfermería",
     "universidad": "Universidad del Tolima",
     "ciudad": "Ibagué",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "68,5",
     "periodo": "B-2023",
-    "nota": "Dato histórico (B-2023, El Cronista); verificar vigencia"
+    "nota": "Dato histórico (B-2023, El Cronista); verificar vigencia",
+    "nota_en": "Historical data (B-2023, El Cronista); check whether it is still current",
+    "nota_fr": "Donnée historique (B-2023, El Cronista) ; vérifier si elle est toujours d'actualité"
   },
   {
     "carrera": "Medicina Veterinaria",
     "universidad": "Universidad del Tolima",
     "ciudad": "Ibagué",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "66,25",
     "periodo": "B-2023",
-    "nota": "Dato histórico (B-2023); verificar vigencia Programa oficial: Medicina Veterinaria y Zootecnia."
+    "nota": "Dato histórico (B-2023); verificar vigencia Programa oficial: Medicina Veterinaria y Zootecnia.",
+    "nota_en": "Historical data (B-2023); check whether it is still current Official program: Medicina Veterinaria y Zootecnia.",
+    "nota_fr": "Donnée historique (B-2023) ; vérifier si elle est toujours d'actualité Programme officiel : Medicina Veterinaria y Zootecnia."
   },
   {
     "carrera": "Biología",
     "universidad": "Universidad del Tolima",
     "ciudad": "Ibagué",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "65,5",
     "periodo": "B-2023",
-    "nota": "Dato histórico (B-2023); verificar vigencia"
+    "nota": "Dato histórico (B-2023); verificar vigencia",
+    "nota_en": "Historical data (B-2023); check whether it is still current",
+    "nota_fr": "Donnée historique (B-2023) ; vérifier si elle est toujours d'actualité"
   },
   {
     "carrera": "Derecho",
     "universidad": "Universidad del Tolima",
     "ciudad": "Ibagué",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "65,1",
     "periodo": "B-2023",
-    "nota": "Dato histórico (B-2023); verificar vigencia"
+    "nota": "Dato histórico (B-2023); verificar vigencia",
+    "nota_en": "Historical data (B-2023); check whether it is still current",
+    "nota_fr": "Donnée historique (B-2023) ; vérifier si elle est toujours d'actualité"
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad de Sucre",
     "ciudad": "Sincelejo",
     "mecanismo": "Ponderado 0–100 (CN 40%, LC 30%, Mat 20%, Soc 10%)",
+    "mecanismo_en": "Weighted score 0–100 (CN 40%, LC 30%, Mat 20%, Soc 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (CN 40%, LC 30%, Mat 20%, Soc 10%)",
     "corte": "78,7",
     "periodo": "2026-1",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Tecnología en Regencia de Farmacia",
     "universidad": "Universidad de Sucre",
     "ciudad": "Sincelejo",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "54,8",
     "periodo": "2026-1",
-    "nota": "Modalidad a distancia; ponderado del último admitido"
+    "nota": "Modalidad a distancia; ponderado del último admitido",
+    "nota_en": "Distance learning; weighted score of the last admitted student",
+    "nota_fr": "À distance ; score pondéré du dernier admis"
   },
   {
     "carrera": "Enfermería",
     "universidad": "Universidad de Córdoba",
     "ciudad": "Montería",
     "mecanismo": "Ponderado 0–100 (CN 35%, LC 30%, Soc 15%, Mat 10%, Ing 10%)",
+    "mecanismo_en": "Weighted score 0–100 (CN 35%, LC 30%, Soc 15%, Mat 10%, Ing 10%)",
+    "mecanismo_fr": "Score pondéré 0–100 (CN 35%, LC 30%, Soc 15%, Mat 10%, Ing 10%)",
     "corte": "64,65",
     "periodo": "2025-2",
-    "nota": "Ponderado del último admitido"
+    "nota": "Ponderado del último admitido",
+    "nota_en": "Weighted score of the last admitted student",
+    "nota_fr": "Score pondéré du dernier admis"
   },
   {
     "carrera": "Licenciatura en Ciencias Naturales y Educación Ambiental",
     "universidad": "Universidad de Córdoba",
     "ciudad": "Montería",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "56,0",
     "periodo": "2025-2",
-    "nota": "Ponderado del último admitido; histórico 51,5–60,7 (2019-2–2025-2)"
+    "nota": "Ponderado del último admitido; histórico 51,5–60,7 (2019-2–2025-2)",
+    "nota_en": "Weighted score of the last admitted student; historical 51,5–60,7 (2019-2–2025-2)",
+    "nota_fr": "Score pondéré du dernier admis ; historique 51,5–60,7 (2019-2–2025-2)"
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad de Caldas",
     "ciudad": "Manizales",
     "mecanismo": "Examen propio desde 2026-2 (Res. 1015): preselección por ponderado (Mat 40%, LC 40%, CN 10%, Soc 10%), top 300, luego examen presencial de 100 puntos",
+    "mecanismo_en": "Own entrance exam since 2026-2 (Res. 1015): preselection by weighted score (Mat 40%, LC 40%, CN 10%, Soc 10%), top 300, then in-person exam worth 100 points",
+    "mecanismo_fr": "Examen d'admission propre depuis 2026-2 (Res. 1015) : présélection par score pondéré (Mat 40%, LC 40%, CN 10%, Soc 10%), top 300, puis examen présentiel de 100 points",
     "corte": "Sin corte publicado",
+    "corte_en": "No cutoff published",
+    "corte_fr": "Aucun seuil publié",
     "periodo": "2026-2",
-    "nota": "El ponderado ya no es el único criterio; en la sede La Dorada Medicina NO requiere examen, solo ICFES"
+    "nota": "El ponderado ya no es el único criterio; en la sede La Dorada Medicina NO requiere examen, solo ICFES",
+    "nota_en": "The weighted score is no longer the only criterion; at the La Dorada campus, Medicina does NOT require an exam, only ICFES",
+    "nota_fr": "Le score pondéré n'est plus le seul critère ; sur le campus de La Dorada, Medicina n'exige PAS d'examen, seulement l'ICFES"
   },
   {
     "carrera": "Enfermería",
     "universidad": "Universidad de Caldas",
     "ciudad": "Manizales",
     "mecanismo": "Ponderado 0–100 (LC 30%, Mat 20%, Soc 10%, CN 40%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 30%, Mat 20%, Soc 10%, CN 40%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 30%, Mat 20%, Soc 10%, CN 40%)",
     "corte": "Sin corte publicado",
+    "corte_en": "No cutoff published",
+    "corte_fr": "Aucun seuil publié",
     "periodo": "—",
-    "nota": "Pesos oficiales publicados; el corte del último admitido no se encontró publicado"
+    "nota": "Pesos oficiales publicados; el corte del último admitido no se encontró publicado",
+    "nota_en": "Official weights published; the last admitted student's cutoff was not found published",
+    "nota_fr": "Pondérations officielles publiées ; le seuil du dernier admis n'a pas été trouvé publié"
   },
   {
     "carrera": "Medicina Veterinaria",
     "universidad": "Universidad de Caldas",
     "ciudad": "Manizales",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 20%, Soc 20%, CN 40%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 20%, Soc 20%, CN 40%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 20%, Soc 20%, CN 40%)",
     "corte": "Sin corte publicado",
+    "corte_en": "No cutoff published",
+    "corte_fr": "Aucun seuil publié",
     "periodo": "—",
-    "nota": "Pesos oficiales publicados; sin corte publicado encontrado Programa oficial: Medicina Veterinaria y Zootecnia."
+    "nota": "Pesos oficiales publicados; sin corte publicado encontrado Programa oficial: Medicina Veterinaria y Zootecnia.",
+    "nota_en": "Official weights published; no published cutoff found Official program: Medicina Veterinaria y Zootecnia.",
+    "nota_fr": "Pondérations officielles publiées ; aucun seuil publié trouvé Programme officiel : Medicina Veterinaria y Zootecnia."
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad del Quindío",
     "ciudad": "Armenia",
     "mecanismo": "Ponderado 0–100 (LC 20%, Mat 15%, Soc 20%, CN 30%, Ing 15%)",
+    "mecanismo_en": "Weighted score 0–100 (LC 20%, Mat 15%, Soc 20%, CN 30%, Ing 15%)",
+    "mecanismo_fr": "Score pondéré 0–100 (LC 20%, Mat 15%, Soc 20%, CN 30%, Ing 15%)",
     "corte": "Sin corte publicado",
+    "corte_en": "No cutoff published",
+    "corte_fr": "Aucun seuil publié",
     "periodo": "—",
-    "nota": "Pesos del simulador oficial (Res. 470 de 2017); sin corte reciente publicado"
+    "nota": "Pesos del simulador oficial (Res. 470 de 2017); sin corte reciente publicado",
+    "nota_en": "Weights from the official simulator (Res. 470 de 2017); no recent cutoff published",
+    "nota_fr": "Pondérations du simulateur officiel (Res. 470 de 2017) ; aucun seuil récent publié"
   },
   {
     "carrera": "Medicina",
     "universidad": "Universidad de Nariño",
     "ciudad": "Pasto",
     "mecanismo": "Ponderado 0–100 (Acuerdo 015 de 2024); sin examen interno ni premédico",
+    "mecanismo_en": "Weighted score 0–100 (Acuerdo 015 de 2024); no internal exam or premedical course",
+    "mecanismo_fr": "Score pondéré 0–100 (Acuerdo 015 de 2024); sans examen interne ni cours prémédical",
     "corte": "Sin corte oficial publicado",
+    "corte_en": "No official cutoff published",
+    "corte_fr": "Aucun seuil officiel publié",
     "periodo": "—",
-    "nota": "Una fuente secundaria (studenmy) estima ~404 global para 2024-1; NO es dato oficial"
+    "nota": "Una fuente secundaria (studenmy) estima ~404 global para 2024-1; NO es dato oficial",
+    "nota_en": "A secondary source (studenmy) estimates ~404 globally for 2024-1; this is NOT official data",
+    "nota_fr": "Une source secondaire (studenmy) estime ~404 en score global pour 2024-1 ; ce N'EST PAS une donnée officielle"
   },
   {
     "carrera": "Negocios Internacionales",
     "universidad": "Universidad de La Guajira",
     "ciudad": "Riohacha",
     "mecanismo": "Ponderado + examen de admisión + entrevista (Acuerdo 016 de 2023)",
+    "mecanismo_en": "Weighted score + entrance exam + interview (Acuerdo 016 de 2023)",
+    "mecanismo_fr": "Score pondéré + examen d'admission + entretien (Acuerdo 016 de 2023)",
     "corte": "Promedio de admisión ~251 (no es corte)",
+    "corte_en": "Average admission score ~251 (not a cutoff)",
+    "corte_fr": "Score moyen d'admission ~251 (ce n'est pas un seuil)",
     "periodo": "—",
-    "nota": "Promedio reportado por becapedia/todoicfes: 251 Riohacha, 242 Maicao; son promedios, no cortes"
+    "nota": "Promedio reportado por becapedia/todoicfes: 251 Riohacha, 242 Maicao; son promedios, no cortes",
+    "nota_en": "Average reported by becapedia/todoicfes: 251 Riohacha, 242 Maicao; these are averages, not cutoffs",
+    "nota_fr": "Moyenne rapportée par becapedia/todoicfes : 251 Riohacha, 242 Maicao ; ce sont des moyennes, pas des seuils"
   },
   {
     "carrera": "Ingeniería de Sistemas",
     "universidad": "Universidad de los Llanos",
     "ciudad": "Villavicencio",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "Promedio de admitidos 67,96 (no es corte)",
+    "corte_en": "Average score of admitted students 67,96 (not a cutoff)",
+    "corte_fr": "Score moyen des admis 67,96 (ce n'est pas un seuil)",
     "periodo": "2026-2",
-    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos; el corte es menor que el promedio"
+    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos; el corte es menor que el promedio",
+    "nota_en": "Average weighted score among admitted students, published by Unillanos; the cutoff is lower than the average",
+    "nota_fr": "Score pondéré moyen parmi les admis, publié par Unillanos ; le seuil est inférieur à la moyenne"
   },
   {
     "carrera": "Ingeniería Electrónica",
     "universidad": "Universidad de los Llanos",
     "ciudad": "Villavicencio",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "Promedio de admitidos 64,65 (no es corte)",
+    "corte_en": "Average score of admitted students 64,65 (not a cutoff)",
+    "corte_fr": "Score moyen des admis 64,65 (ce n'est pas un seuil)",
     "periodo": "2026-2",
-    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos"
+    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos",
+    "nota_en": "Average weighted score among admitted students, published by Unillanos",
+    "nota_fr": "Score pondéré moyen parmi les admis, publié par Unillanos"
   },
   {
     "carrera": "Ingeniería Agronómica",
     "universidad": "Universidad de los Llanos",
     "ciudad": "Villavicencio",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "Promedio de admitidos 60,75 (no es corte)",
+    "corte_en": "Average score of admitted students 60,75 (not a cutoff)",
+    "corte_fr": "Score moyen des admis 60,75 (ce n'est pas un seuil)",
     "periodo": "2026-2",
-    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos"
+    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos",
+    "nota_en": "Average weighted score among admitted students, published by Unillanos",
+    "nota_fr": "Score pondéré moyen parmi les admis, publié par Unillanos"
   },
   {
     "carrera": "Comunicación Audiovisual",
     "universidad": "Universidad de los Llanos",
     "ciudad": "Villavicencio",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "Promedio de admitidos 63,09 (no es corte)",
+    "corte_en": "Average score of admitted students 63,09 (not a cutoff)",
+    "corte_fr": "Score moyen des admis 63,09 (ce n'est pas un seuil)",
     "periodo": "2026-2",
-    "nota": "Programa nuevo 2026-2; promedio ponderado entre admitidos"
+    "nota": "Programa nuevo 2026-2; promedio ponderado entre admitidos",
+    "nota_en": "New program 2026-2; average weighted score among admitted students",
+    "nota_fr": "Nouveau programme 2026-2 ; score pondéré moyen parmi les admis"
   },
   {
     "carrera": "Ingeniería de Procesos",
     "universidad": "Universidad de los Llanos",
     "ciudad": "Villavicencio",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "Promedio de admitidos 62,59 (no es corte)",
+    "corte_en": "Average score of admitted students 62,59 (not a cutoff)",
+    "corte_fr": "Score moyen des admis 62,59 (ce n'est pas un seuil)",
     "periodo": "2026-2",
-    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos"
+    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos",
+    "nota_en": "Average weighted score among admitted students, published by Unillanos",
+    "nota_fr": "Score pondéré moyen parmi les admis, publié par Unillanos"
   },
   {
     "carrera": "Licenciatura en Español e Inglés",
     "universidad": "Universidad de los Llanos",
     "ciudad": "Villavicencio",
     "mecanismo": "Ponderado 0–100",
+    "mecanismo_en": "Weighted score 0–100",
+    "mecanismo_fr": "Score pondéré 0–100",
     "corte": "Promedio de admitidos 65,87 (no es corte)",
+    "corte_en": "Average score of admitted students 65,87 (not a cutoff)",
+    "corte_fr": "Score moyen des admis 65,87 (ce n'est pas un seuil)",
     "periodo": "2026-2",
-    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos"
+    "nota": "Promedio ponderado entre admitidos, publicado por Unillanos",
+    "nota_en": "Average weighted score among admitted students, published by Unillanos",
+    "nota_fr": "Score pondéré moyen parmi les admis, publié par Unillanos"
   },
   {
     "carrera": "Ingeniería de Sistemas",
     "universidad": "Universidad Distrital Francisco José de Caldas",
     "ciudad": "Bogotá",
     "mecanismo": "Ponderado 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
+    "mecanismo_en": "Weighted score 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
+    "mecanismo_fr": "Score pondéré 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
     "corte": "73,65",
     "periodo": "2025-1",
-    "nota": "Ponderado del primer admitido 2025-1, solo referencia: la universidad no publica cortes oficiales. Mínimo global 280 para inscribirse. Calcula tu ponderado en /ponderado."
+    "nota": "Ponderado del primer admitido 2025-1, solo referencia: la universidad no publica cortes oficiales. Mínimo global 280 para inscribirse. Calcula tu ponderado en /ponderado.",
+    "nota_en": "Weighted score of the first admitted student 2025-1, for reference only: the university does not publish official cutoffs. Global minimum of 280 to apply. Calculate your weighted score at /ponderado.",
+    "nota_fr": "Score pondéré du premier admis 2025-1, à titre de référence seulement : l'université ne publie pas de seuils officiels. Score global minimum de 280 pour s'inscrire. Calcule ton score pondéré sur /ponderado."
   },
   {
     "carrera": "Ingeniería Eléctrica",
     "universidad": "Universidad Distrital Francisco José de Caldas",
     "ciudad": "Bogotá",
     "mecanismo": "Ponderado 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
+    "mecanismo_en": "Weighted score 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
+    "mecanismo_fr": "Score pondéré 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
     "corte": "64,25",
     "periodo": "2025-1",
-    "nota": "Ponderado del primer admitido 2025-1, solo referencia: la universidad no publica cortes oficiales. Mínimo global 280 para inscribirse."
+    "nota": "Ponderado del primer admitido 2025-1, solo referencia: la universidad no publica cortes oficiales. Mínimo global 280 para inscribirse.",
+    "nota_en": "Weighted score of the first admitted student 2025-1, for reference only: the university does not publish official cutoffs. Global minimum of 280 to apply.",
+    "nota_fr": "Score pondéré du premier admis 2025-1, à titre de référence seulement : l'université ne publie pas de seuils officiels. Score global minimum de 280 pour s'inscrire."
   },
   {
     "carrera": "Ingeniería Industrial",
     "universidad": "Universidad Distrital Francisco José de Caldas",
     "ciudad": "Bogotá",
     "mecanismo": "Ponderado 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
+    "mecanismo_en": "Weighted score 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
+    "mecanismo_fr": "Score pondéré 0–100 (Mat 35%, CN 35%, LC 15%, Soc 10%, Ing 5%)",
     "corte": "68,05",
     "periodo": "2025-1",
-    "nota": "Ponderado del primer admitido 2025-1, solo referencia: la universidad no publica cortes oficiales. Mínimo global 280 para inscribirse."
+    "nota": "Ponderado del primer admitido 2025-1, solo referencia: la universidad no publica cortes oficiales. Mínimo global 280 para inscribirse.",
+    "nota_en": "Weighted score of the first admitted student 2025-1, for reference only: the university does not publish official cutoffs. Global minimum of 280 to apply.",
+    "nota_fr": "Score pondéré du premier admis 2025-1, à titre de référence seulement : l'université ne publie pas de seuils officiels. Score global minimum de 280 pour s'inscrire."
   },
   {
     "carrera": "Matemáticas",
     "universidad": "Universidad Distrital Francisco José de Caldas",
     "ciudad": "Bogotá",
     "mecanismo": "Puntaje global (0–500)",
+    "mecanismo_en": "Global score (0–500)",
+    "mecanismo_fr": "Score global (0–500)",
     "corte": "Sin corte publicado",
+    "corte_en": "No cutoff published",
+    "corte_fr": "Aucun seuil publié",
     "periodo": "—",
-    "nota": "Admisión por mayor puntaje global; mínimo 260 para inscribirse. Sin corte publicado."
+    "nota": "Admisión por mayor puntaje global; mínimo 260 para inscribirse. Sin corte publicado.",
+    "nota_en": "Admission by highest global score; minimum 260 to apply. No cutoff published.",
+    "nota_fr": "Admission par score global le plus élevé ; minimum 260 pour s'inscrire. Aucun seuil publié."
   },
   {
     "carrera": "Biología",
     "universidad": "Universidad Distrital Francisco José de Caldas",
     "ciudad": "Bogotá",
     "mecanismo": "Puntaje global (0–500)",
+    "mecanismo_en": "Global score (0–500)",
+    "mecanismo_fr": "Score global (0–500)",
     "corte": "332",
     "periodo": "2027-1",
-    "nota": "Global más bajo entre admitidos 2027-1, solo referencia (no es un corte oficial). Mínimo 260 para inscribirse."
+    "nota": "Global más bajo entre admitidos 2027-1, solo referencia (no es un corte oficial). Mínimo 260 para inscribirse.",
+    "nota_en": "Lowest global score among admitted students 2027-1, for reference only (not an official cutoff). Minimum 260 to apply.",
+    "nota_fr": "Score global le plus bas parmi les admis 2027-1, à titre de référence seulement (ce n'est pas un seuil officiel). Minimum 260 pour s'inscrire."
   },
   {
     "carrera": "Enfermería",
     "universidad": "Universidad Distrital Francisco José de Caldas",
     "ciudad": "Bogotá",
     "mecanismo": "Puntaje global (0–500) — por confirmar",
+    "mecanismo_en": "Global score (0–500) — to be confirmed",
+    "mecanismo_fr": "Score global (0–500) — à confirmer",
     "corte": "327",
     "periodo": "2027-1",
-    "nota": "Global más bajo entre admitidos 2027-1, solo referencia. Mínimo 300 para inscribirse. Mecanismo por confirmar: no se encontró tabla de pesos para Enfermería."
+    "nota": "Global más bajo entre admitidos 2027-1, solo referencia. Mínimo 300 para inscribirse. Mecanismo por confirmar: no se encontró tabla de pesos para Enfermería.",
+    "nota_en": "Lowest global score among admitted students 2027-1, for reference only. Minimum 300 to apply. Mechanism to be confirmed: no weight table was found for Enfermería.",
+    "nota_fr": "Score global le plus bas parmi les admis 2027-1, à titre de référence seulement. Minimum 300 pour s'inscrire. Mécanisme à confirmer : aucune table de pondérations trouvée pour Enfermería."
   }
 ];

@@ -1,0 +1,27 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Simulador from "../../components/Simulador.astro";
+import Motivacion from "../../components/Motivacion.astro";
+import Footer from "../../components/Footer.astro";
+import { rutasIdioma, idiomaDeParam, t } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return rutasIdioma();
+}
+
+const lang = idiomaDeParam(Astro.params.lang);
+---
+
+<Layout
+  title={t("meta.simulador.title", lang)}
+  description={t("meta.simulador.desc", lang)}
+  lang={lang}
+>
+  <Header lang={lang} />
+  <main>
+    <Simulador lang={lang} />
+    <Motivacion lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Layout>

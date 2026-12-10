@@ -1,0 +1,53 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { indiceDondeEstudiar } from "../../lib/donde-estudiar";
+import { rutasIdioma, idiomaDeParam, t, localizar } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return rutasIdioma();
+}
+
+const lang = idiomaDeParam(Astro.params.lang);
+const indice = indiceDondeEstudiar();
+const carreras = Object.keys(indice).sort((a, b) => a.localeCompare(b, "es"));
+const datos = JSON.stringify(indice);
+---
+
+<Layout
+  title={t("meta.donde.title", lang)}
+  description={t("meta.donde.desc", lang)}
+  lang={lang}
+>
+  <Header lang={lang} />
+  <main>
+    <section id="donde-estudiar">
+      <div class="contenedor">
+        <span class="etiqueta">{t("donde.etiqueta", lang)}</span>
+        <h2>{t("donde.h2", lang)}</h2>
+        <p class="sub" set:html={t("donde.sub.html", lang, { n: carreras.length })} />
+        <div class="simulador-caja">
+          <div class="form-grid">
+            <div class="campo">
+              <label for="carreraDonde">{t("donde.label", lang)}</label>
+              <select id="carreraDonde">
+                <option value="">{t("donde.ph", lang)}</option>
+                {carreras.map((c) => <option value={c}>{c}</option>)}
+              </select>
+              <small>{t("donde.ayuda", lang)}</small>
+            </div>
+          </div>
+          <div class="resultado" id="resultadoDonde"></div>
+        </div>
+        <p class="nota-pie" set:html={t("donde.notaPie.html", lang, { href: localizar("/universidades", lang) })} />
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+</Layout>
+
+<script type="application/json" id="datos-donde" set:html={datos}></script>
+<script>
+  import "../../scripts/donde-estudiar-client";
+</script>

@@ -1,30 +1,37 @@
 ---
 import { PENSUM_EJEMPLOS } from "../data/pensum";
+import { t, lp, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
 ---
 <section id="pensum" class="blanca">
   <div class="contenedor">
-    <span class="etiqueta">Pensum · Plan de estudios</span>
-    <h2>¿Qué es el pensum y qué vas a estudiar?</h2>
-    <p class="sub">El pensum (o malla curricular) es el plan que organiza todas las materias de una carrera: qué se ve, en qué semestre, con cuántos créditos y en qué orden. Algunas materias exigen haber aprobado otras antes (prerrequisitos).</p>
+    <span class="etiqueta">{t("pen.etiqueta", lang)}</span>
+    <h2>{t("pen.h2", lang)}</h2>
+    <p class="sub">{t("pen.sub", lang)}</p>
 
     <div class="grid grid-3 separacion">
-      <div class="tarjeta"><h3>Semestres</h3><p>Un pregrado dura entre <b>8 y 12 semestres</b>. Lo más común son 10 semestres en ingenierías y Derecho, y 12 en Medicina (con internado al final).</p></div>
-      <div class="tarjeta"><h3>Créditos</h3><p>En Colombia, <b>1 crédito = 48 horas de trabajo</b> del estudiante por periodo (clases + trabajo independiente). Un semestre típico tiene entre 15 y 18 créditos.</p></div>
-      <div class="tarjeta"><h3>Componentes</h3><p>Fundamentación (bases científicas y generales), formación disciplinar o profesional (las materias propias de la carrera) y libre elección (electivas). Al final: prácticas o internado y trabajo de grado.</p></div>
+      <div class="tarjeta"><h3>{t("pen.c1.titulo", lang)}</h3><p>{t("pen.c1.texto1", lang)} <b>{t("pen.c1.negrita", lang)}</b>{t("pen.c1.texto2", lang)}</p></div>
+      <div class="tarjeta"><h3>{t("pen.c2.titulo", lang)}</h3><p>{t("pen.c2.texto1", lang)} <b>{t("pen.c2.negrita", lang)}</b> {t("pen.c2.texto2", lang)}</p></div>
+      <div class="tarjeta"><h3>{t("pen.c3.titulo", lang)}</h3><p>{t("pen.c3.texto", lang)}</p></div>
     </div>
 
     <div class="grid grid-3">
       {PENSUM_EJEMPLOS.map((p) => (
         <div class="tarjeta pensum-ejemplo">
-          <span class="etiqueta">Ejemplo real</span>
+          <span class="etiqueta">{t("pen.ejemplo", lang)}</span>
           <h4>{p.carrera} — {p.universidad}</h4>
-          <p class="meta">{p.meta}</p>
+          <p class="meta">{lp(p, "meta", lang)}</p>
           <ul>
-            {p.periodos.map((s) => <li><b>{s.titulo}:</b> {s.materias}</li>)}
+            {p.periodos.map((s) => <li><b>{lp(s, "titulo", lang)}:</b> {s.materias}</li>)}
           </ul>
         </div>
       ))}
     </div>
-    <p class="nota-pie">El pensum cambia un poco entre universidades, pero la estructura es parecida. Antes de elegir, revisa la malla curricular en la página oficial de la universidad: ahí ves exactamente qué materias vas a cursar.</p>
+    <p class="nota-pie">{t("pen.nota", lang)}</p>
   </div>
 </section>

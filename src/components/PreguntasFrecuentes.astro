@@ -2,91 +2,46 @@
 // Preguntas frecuentes + glosario. Todas las respuestas vienen de la
 // investigación ya verificada del sitio (orientación universitaria,
 // ponderado, costos y calendario 2027-1). Sin cifras ni fechas nuevas.
----
+// El contenido vive en src/lib/i18n.ts (FAQS y GLOSARIO por idioma); el
+// JSON-LD de la página usa FAQS_JSONLD (respuestas cortas, sin enlaces).
+import { t, localizar, FAQS, GLOSARIO, type Lang } from "../lib/i18n";
 
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+const faqs = FAQS[lang];
+const glosario = GLOSARIO[lang];
+const sim = localizar("/simulador", lang);
+---
 <section id="preguntas-frecuentes">
   <div class="contenedor">
-    <span class="etiqueta">Preguntas frecuentes</span>
-    <h2>Preguntas frecuentes y glosario</h2>
-    <p class="sub">Las dudas más comunes sobre el ICFES, los puntajes, la gratuidad y las inscripciones, respondidas con datos ya verificados. Al final, un glosario con los términos que vas a ver en todo el sitio.</p>
+    <span class="etiqueta">{t("faq.etiqueta", lang)}</span>
+    <h2>{t("faq.h2", lang)}</h2>
+    <p class="sub">{t("faq.sub", lang)}</p>
 
-    <h3 class="titulo-bloque">Preguntas frecuentes</h3>
+    <h3 class="titulo-bloque">{t("faq.preguntas.h3", lang)}</h3>
     <div class="faqs">
-      <details class="faq" open>
-        <summary>¿Se puede repetir el ICFES?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>Sí. Puedes presentar el Saber 11 <b>las veces que quieras</b> y las universidades toman tu <b>mejor resultado</b>. Hay dos aplicaciones al año (calendario A y B). Antes de volver a presentarlo, revisa en qué áreas te fue peor: tu resultado trae el puntaje por área (Lectura, Matemáticas, Sociales, Ciencias e Inglés) y ahí es donde más puedes subir.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Qué es el puntaje global?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>Es el número de <b>0 a 500</b> que resume tu Saber 11. Se calcula con tus 5 áreas, cada una de 0 a 100: Lectura Crítica, Matemáticas, Sociales y Ciudadanas y Ciencias Naturales pesan 3 cada una, e Inglés pesa 1. El promedio nacional de los últimos años ha estado entre <b>250 y 260 puntos</b>. El ICFES no califica por número de aciertos ni penaliza las respuestas incorrectas: usa un modelo estadístico (TRI) que estima tu habilidad según la dificultad de cada pregunta.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Qué es el ponderado?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>Es la forma en que algunas universidades públicas convierten tus 5 puntajes por área en un solo número, normalmente de <b>0 a 100</b>, dándole más peso a las áreas que más importan para cada carrera: en Medicina pesan más Ciencias Naturales y Lectura Crítica; en Ingenierías, Matemáticas. Por eso dos aspirantes con el mismo puntaje global pueden quedar en lugares distintos. Lo usan, entre otras, la UIS, la UPTC, la Universidad de Cartagena, Univalle y la Universidad Surcolombiana. Puedes calcular el tuyo en la página de <a href="/ponderado"><b>Ponderado</b></a>.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Qué es el corte?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>El <b>puntaje del último admitido</b> en una convocatoria. No es un mínimo fijo ni una garantía para la siguiente: cambia cada semestre según los cupos y la cantidad de aspirantes. Por eso en este sitio los cortes son de referencia y siempre indicamos el periodo y la fuente. Un corte no es lo mismo en todas las universidades: hay que fijarse en la escala (0–500 global, 0–100 ponderado o examen propio).</p>
-      </details>
-      <details class="faq">
-        <summary>¿Qué es el SNIES?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>El <b>Sistema Nacional de Información de la Educación Superior</b>, el registro oficial del Ministerio de Educación Nacional donde están registradas las instituciones y los programas de educación superior. Que una institución o un programa esté en el SNIES es lo que lo hace oficial: por eso las becas y la gratuidad exigen estudiar en una IES registrada en el SNIES.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Qué es el registro calificado?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>La <b>autorización que el Ministerio de Educación Nacional le da a un programa</b> para poder ofrecerse. Sin registro calificado vigente, el programa no puede admitir estudiantes nuevos. Es obligatorio y distinto de la acreditación, que es voluntaria.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Qué es la acreditación de alta calidad?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>Un <b>reconocimiento del Ministerio de Educación Nacional</b> (con el Consejo Nacional de Acreditación) a las instituciones y programas que cumplen estándares altos de calidad. Es voluntaria: una institución puede tener registro calificado y ofrecer sus programas sin estar acreditada, y la acreditación puede ser institucional (toda la universidad) o de un programa en concreto.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Qué es el Sisbén?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>El <b>Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales</b>: la clasificación del Gobierno que mide la condición socioeconómica de los hogares. Los <b>grupos A, B y C del Sisbén IV</b> son los que dan acceso a la gratuidad Puedo Estudiar, junto con el estrato 1, 2 o 3.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Cómo funciona la gratuidad (Puedo Estudiar)?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>Es la política de gratuidad del Gobierno Nacional (<b>Ley 2307 de 2023</b>, antes llamada Matrícula Cero). Cubre hasta el <b>100% de la matrícula en 67 instituciones públicas</b>. <b>No pide puntaje ICFES ni tiene convocatoria</b>: el beneficio se aplica al matricularse si estás en una IES pública y perteneces a Sisbén IV grupos A, B o C, o a estrato 1, 2 o 3 (entre otras poblaciones vulnerables). Más detalles en <a href="/becas"><b>Becas y ayudas</b></a>.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Qué pasa si no me alcanza el puntaje?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>Nada se acaba. Las rutas reales son: estudiar en el <b>SENA gratis</b> (para la mayoría de programas no exige ICFES), hacer un <b>tecnólogo y homologar</b> hacia el pregrado, <b>repetir el ICFES</b> y usar tu mejor puntaje, presentarte a una <b>sede regional</b> (mismo título, corte más bajo) o entrar a una <b>carrera parecida y pedir el cambio interno</b>. Y recuerda: la gratuidad no depende de tu puntaje. Todas las rutas, paso a paso, en <a href="/si-no-me-alcanza"><b>Si no me alcanza, ¿qué hago?</b></a>.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Cuánto cuesta estudiar?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>En las <b>universidades públicas</b> la matrícula no depende de la carrera sino de tu situación socioeconómica, y con Puedo Estudiar puede ser <b>$0</b>. En las <b>privadas</b> varía por universidad y por carrera: en 2026, Medicina llegaba a $38.220.000 por semestre en la Universidad de los Andes. La inscripción también varía por universidad y se paga una sola vez por proceso de admisión. Todos los valores verificados, con periodo y fuente, están en <a href="/costos"><b>¿Cuánto cuesta estudiar?</b></a>.</p>
-      </details>
-      <details class="faq">
-        <summary>¿Cuándo son las inscripciones?<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>Cada universidad publica su propio calendario y las fechas cambian cada semestre. Para el periodo <b>2027-1</b>, la mayoría de las públicas inscribió entre julio y noviembre de 2026 y al <b>1 de diciembre de 2026</b> solo quedaban abiertas unas pocas: UIS a distancia/virtual, Cauca, Quindío, Tolima y Pamplona. Consulta el calendario actualizado en la página de <a href="/calendario"><b>Calendario de inscripciones</b></a> y verifica siempre en el portal oficial de cada universidad.</p>
-      </details>
+      {faqs.map((f, i) => (
+        <details class="faq" open={i === 0 ? true : undefined}>
+          <summary>{f.pregunta}<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+          <p set:html={f.respuesta} />
+        </details>
+      ))}
     </div>
 
-    <h3 class="titulo-bloque">Glosario</h3>
-    <p class="sub">Los términos que vas a ver en todo el sitio, en una línea cada uno.</p>
+    <h3 class="titulo-bloque">{t("faq.glosario.h3", lang)}</h3>
+    <p class="sub">{t("faq.glosario.sub", lang)}</p>
     <dl class="glosario">
-      <div><dt>ICFES / Saber 11</dt><dd>La prueba de Estado que presentan los estudiantes de grado 11 en Colombia; evalúa 5 áreas y su resultado es el puntaje que usan las universidades para admitir.</dd></div>
-      <div><dt>Puntaje global</dt><dd>El resultado total del Saber 11, de 0 a 500.</dd></div>
-      <div><dt>Ponderado</dt><dd>El puntaje de 0 a 100 que calcula una universidad dándole pesos distintos a cada área del Saber 11 según la carrera.</dd></div>
-      <div><dt>Corte</dt><dd>El puntaje del último admitido en una convocatoria; cambia cada semestre según cupos y aspirantes.</dd></div>
-      <div><dt>SNIES</dt><dd>Sistema Nacional de Información de la Educación Superior; el registro oficial del Ministerio de Educación Nacional.</dd></div>
-      <div><dt>Registro calificado</dt><dd>La autorización del Ministerio de Educación para que un programa pueda ofrecerse; sin él no puede admitir estudiantes nuevos.</dd></div>
-      <div><dt>Acreditación de alta calidad</dt><dd>Reconocimiento oficial a instituciones y programas que cumplen estándares altos de calidad; es voluntaria.</dd></div>
-      <div><dt>Sisbén</dt><dd>Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales; clasifica los hogares según su condición socioeconómica.</dd></div>
-      <div><dt>PBM</dt><dd>Puntaje Básico de Matrícula, de 0 a 100; el sistema de la Universidad Nacional que mide la condición socioeconómica del admitido y define lo que paga cada semestre.</dd></div>
-      <div><dt>PIN</dt><dd>El código de pago de la inscripción que venden algunas universidades para poder inscribirse a su proceso de admisión.</dd></div>
-      <div><dt>IES</dt><dd>Institución de Educación Superior: universidad, institución universitaria, institución tecnológica o técnica profesional.</dd></div>
-      <div><dt>Pregrado</dt><dd>Los estudios universitarios de primer nivel: técnico profesional, tecnólogo y profesional.</dd></div>
-      <div><dt>Tecnólogo</dt><dd>Programa de educación superior de 2 o 3 años; sus créditos se pueden homologar hacia una carrera profesional.</dd></div>
-      <div><dt>Homologación</dt><dd>El reconocimiento de materias ya cursadas cuando te cambias de programa o de institución.</dd></div>
-      <div><dt>Percentil</dt><dd>El porcentaje de evaluados que sacó un puntaje inferior al tuyo; percentil 70 significa que te fue mejor que al 70% de quienes presentaron el examen.</dd></div>
-      <div><dt>Nivel de desempeño</dt><dd>La clasificación de 1 a 4 de cada área del Saber 11 (Inglés usa A1, A2, B1 y B2).</dd></div>
-      <div><dt>Calendario A y B</dt><dd>Los dos calendarios escolares de Colombia; el ICFES aplica el Saber 11 dos veces al año, uno para cada calendario.</dd></div>
+      {glosario.map((g) => (
+        <div><dt>{g.termino}</dt><dd>{g.definicion}</dd></div>
+      ))}
     </dl>
 
     <div class="aviso">
-      <p><b>Recuerda:</b> los cortes y las fechas cambian cada semestre. Antes de inscribirte, verifica los requisitos y fechas en el portal de admisiones de cada universidad y en icfes.gov.co.</p>
-      <p class="accion"><a href="/simulador"><b>Ir al simulador <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
+      <p set:html={t("faq.aviso.html", lang)} />
+      <p class="accion"><a href={sim}><b>{t("faq.aviso.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
     </div>
   </div>
 </section>

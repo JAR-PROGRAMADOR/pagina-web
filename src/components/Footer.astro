@@ -1,10 +1,19 @@
+---
+import { t, localizar, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+---
 <footer>
   <div class="contenedor">
     <h3>Tu Carrera Sí</h3>
-    <p>Orientación gratuita para aspirantes a la universidad en Colombia. Los puntajes de corte son de referencia: corresponden al último admitido de la convocatoria indicada y cambian cada semestre según cupos y aspirantes. Antes de inscribirte, verifica los requisitos y fechas en el portal de admisiones de cada universidad y en icfes.gov.co.</p>
-    <p>Fuentes consultadas: ICFES (Guía de orientación Saber 11.° 2025-2), Ministerio de Educación Nacional, sabero.co, iasimulacros.com, saber911.com, Universidad Surcolombiana (puntajes de cierre 2025-2/2026-1), Universidad del Atlántico, UNAL, UNAD, ICETEX, Prosperidad Social, SENA, El Tiempo, Caracol, El Universal.</p>
-    <p class="copyright">© 2026 Juan Romero · Tu Carrera Sí — Todos los derechos reservados. Hecho para quienes sueñan con estudiar.</p>
-    <p>Fuentes oficiales: <a href="https://www.icfes.gov.co/" target="_blank" rel="noopener">ICFES</a> · <a href="https://www.mineducacion.gov.co/" target="_blank" rel="noopener">Ministerio de Educación Nacional</a> · <a href="https://snies.mineducacion.gov.co/portal/" target="_blank" rel="noopener">SNIES</a></p>
-    <p class="enlaces-pie"><a href="/simulador">Simulador</a><a href="/puntajes">Puntajes</a><a href="/universidades">Universidades por ciudad</a><a href="/becas">Becas y ayudas</a><a href="/calendario">Calendario</a><a href="/costos">Costos</a><a href="/preguntas-frecuentes">Preguntas frecuentes</a></p>
+    <p>{t("footer.p1", lang)}</p>
+    <p>{t("footer.p2", lang)}</p>
+    <p class="copyright">{t("footer.copyright", lang)}</p>
+    <p>{t("footer.fuentes", lang)} <a href="https://www.icfes.gov.co/" target="_blank" rel="noopener">ICFES</a> · <a href="https://www.mineducacion.gov.co/" target="_blank" rel="noopener">Ministerio de Educación Nacional</a> · <a href="https://snies.mineducacion.gov.co/portal/" target="_blank" rel="noopener">SNIES</a></p>
+    <p class="enlaces-pie"><a href={localizar("/simulador", lang)}>{t("footer.enlace.simulador", lang)}</a><a href={localizar("/puntajes", lang)}>{t("footer.enlace.puntajes", lang)}</a><a href={localizar("/universidades", lang)}>{t("footer.enlace.universidades", lang)}</a><a href={localizar("/becas", lang)}>{t("footer.enlace.becas", lang)}</a><a href={localizar("/calendario", lang)}>{t("footer.enlace.calendario", lang)}</a><a href={localizar("/costos", lang)}>{t("footer.enlace.costos", lang)}</a><a href={localizar("/preguntas-frecuentes", lang)}>{t("footer.enlace.faq", lang)}</a></p>
   </div>
 </footer>

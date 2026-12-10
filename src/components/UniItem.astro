@@ -2,15 +2,17 @@
 import { UNIVERSIDADES_INFO } from "../data/universidades-info";
 import { UNIVERSIDADES_INGRESO } from "../data/universidades-ingreso";
 import { UNIVERSIDADES_AYUDAS } from "../data/universidades-ayudas";
+import { t, lp, type Lang } from "../lib/i18n";
 
 interface Props {
   nombre: string;
   sector: "Pública" | "Privada";
   /** Ciudad del bloque donde aparece, para guardar la favorita con su sede. */
   ciudad?: string;
+  lang?: Lang;
 }
 
-const { nombre, sector, ciudad } = Astro.props;
+const { nombre, sector, ciudad, lang = "es" } = Astro.props;
 // El nombre base quita el marcador de sede para buscar la ficha, que es
 // una sola por institución aunque aparezca en varias ciudades.
 const base = nombre
@@ -19,57 +21,61 @@ const base = nombre
 const info = UNIVERSIDADES_INFO[base];
 const ingreso = UNIVERSIDADES_INGRESO[base];
 const ayudas = UNIVERSIDADES_AYUDAS[base];
+// Listas paralelas _en/_fr en los datos: elige el elemento i en el idioma
+// activo, con vuelta al español si falta.
+const traducirLista = (lista: string[], en?: string[], fr?: string[]) =>
+  lista.map((item, i) => (lang === "en" ? en?.[i] : lang === "fr" ? fr?.[i] : undefined) || item);
 ---
 <li>
   <span class="uni-nombre">{nombre}</span>
-  <button type="button" class="btn-info" data-info>Ver info</button>
-  <button type="button" class="btn-fav" data-fav-tipo="universidad" data-fav-nombre={nombre} data-fav-ciudad={ciudad} aria-label={`Guardar ${nombre} en favoritas`} aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button>
+  <button type="button" class="btn-info" data-info>{t("uniitem.verInfo", lang)}</button>
+  <button type="button" class="btn-fav" data-fav-tipo="universidad" data-fav-nombre={nombre} data-fav-ciudad={ciudad} aria-label={t("fav.aria.guardar", lang, { nombre })} aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button>
   <div class="uni-info oculto">
     <p class="uni-ficha">
-      <span class="chip">{sector}</span>
-      {info?.caracter && <span class="chip">{info.caracter}</span>}
-      {info?.fundada && <span class="chip">Fundada en {info.fundada}</span>}
-      {info?.acreditacion === true && <span class="chip chip-verde">Acreditación de alta calidad</span>}
-      {info?.acreditacion === false && <span class="chip chip-gris">Sin acreditación institucional</span>}
-      {info?.programas && <span class="chip">≈{info.programas} pregrados</span>}
+      <span class="chip">{t(sector === "Pública" ? "uniitem.sector.publica" : "uniitem.sector.privada", lang)}</span>
+      {info?.caracter && <span class="chip">{lp(info, "caracter", lang)}</span>}
+      {info?.fundada && <span class="chip">{t("uniitem.fundada", lang, { ano: info.fundada })}</span>}
+      {info?.acreditacion === true && <span class="chip chip-verde">{t("uniitem.acreditada", lang)}</span>}
+      {info?.acreditacion === false && <span class="chip chip-gris">{t("uniitem.sinAcreditacion", lang)}</span>}
+      {info?.programas && <span class="chip">{t("uniitem.pregrados", lang, { n: info.programas })}</span>}
     </p>
     <p class={info?.resumen ? undefined : "texto-muted"}>
-      {info?.resumen || "Aún no tenemos información verificada de esta institución."}
+      {lp(info, "resumen", lang) || t("uniitem.sinInfo", lang)}
     </p>
     <div class="uni-ingreso">
-      <h5>Ingreso</h5>
+      <h5>{t("uniitem.ingreso", lang)}</h5>
       {ingreso?.resumen ? (
         <>
           {ingreso.mecanismo && (
-            <p class="uni-ficha"><span class="chip chip-amb">{ingreso.mecanismo}</span></p>
+            <p class="uni-ficha"><span class="chip chip-amb">{lp(ingreso, "mecanismo", lang)}</span></p>
           )}
-          <p>{ingreso.resumen}</p>
+          <p>{lp(ingreso, "resumen", lang)}</p>
           {ingreso.requisitos.length > 0 && (
             <>
-              <p class="uni-req-titulo">Requisitos principales</p>
+              <p class="uni-req-titulo">{t("uniitem.requisitos", lang)}</p>
               <ul class="uni-requisitos">
-                {ingreso.requisitos.map((r) => <li>{r}</li>)}
+                {traducirLista(ingreso.requisitos, ingreso.requisitos_en, ingreso.requisitos_fr).map((r) => <li>{r}</li>)}
               </ul>
             </>
           )}
         </>
       ) : (
-        <p class="texto-muted">Aún no tenemos información verificada sobre el ingreso a esta institución.</p>
+        <p class="texto-muted">{t("uniitem.sinIngreso", lang)}</p>
       )}
     </div>
     <div class="uni-ayudas">
-      <h5>Ayudas para estudiantes</h5>
+      <h5>{t("uniitem.ayudas", lang)}</h5>
       {ayudas?.resumen ? (
         <>
-          <p>{ayudas.resumen}</p>
+          <p>{lp(ayudas, "resumen", lang)}</p>
           {ayudas.ayudas.length > 0 && (
             <ul class="uni-requisitos">
-              {ayudas.ayudas.map((a) => <li>{a}</li>)}
+              {traducirLista(ayudas.ayudas, ayudas.ayudas_en, ayudas.ayudas_fr).map((a) => <li>{a}</li>)}
             </ul>
           )}
         </>
       ) : (
-        <p class="texto-muted">Aún no tenemos información verificada sobre las ayudas de esta institución.</p>
+        <p class="texto-muted">{t("uniitem.sinAyudas", lang)}</p>
       )}
     </div>
   </div>

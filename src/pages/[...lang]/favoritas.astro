@@ -1,0 +1,52 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { CARRERAS_CATALOGO } from "../../data/carreras";
+import { UNIVERSIDADES } from "../../data/universidades";
+import { rutasIdioma, idiomaDeParam, t, localizar } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return rutasIdioma();
+}
+
+const lang = idiomaDeParam(Astro.params.lang);
+
+// Datos ya verificados para resolver cada favorita guardada: rango de la
+// carrera y ciudad/sector de la universidad. Nada inventado: si una
+// favorita ya no está en el catálogo o el directorio, se muestra solo
+// su nombre para poder quitarla.
+const carreras = CARRERAS_CATALOGO.map((c) => ({ carrera: c.carrera, area: c.area, area_en: c.area_en, area_fr: c.area_fr, rango: c.rango }));
+const universidades = UNIVERSIDADES.flatMap((u) => [
+  ...u.publicas.map((nombre) => ({ nombre, ciudad: u.ciudad, sector: "Pública" as const })),
+  ...u.privadas.map((nombre) => ({ nombre, ciudad: u.ciudad, sector: "Privada" as const })),
+]);
+const datos = JSON.stringify({ carreras, universidades });
+---
+
+<Layout
+  title={t("meta.favoritas.title", lang)}
+  description={t("meta.favoritas.desc", lang)}
+  lang={lang}
+>
+  <Header lang={lang} />
+  <main>
+    <section id="favoritas">
+      <div class="contenedor">
+        <span class="etiqueta">{t("fav.etiqueta", lang)}</span>
+        <h2>{t("fav.h2", lang)}</h2>
+        <p class="sub" set:html={t("fav.sub.html", lang)} />
+        <div id="listaFavoritas">
+          <p id="sinFavoritas" class="fav-vacio" set:html={t("fav.vacio.html", lang)} />
+        </div>
+        <p class="nota-pie" set:html={t("fav.notaPie.html", lang, { hrefPuntajes: localizar("/puntajes", lang), hrefUnis: localizar("/universidades", lang), hrefSim: localizar("/simulador", lang) })} />
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+</Layout>
+
+<script type="application/json" id="datos-favoritas" set:html={datos}></script>
+<script>
+  import "../../scripts/favoritas-client";
+</script>

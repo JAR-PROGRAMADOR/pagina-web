@@ -4,8 +4,12 @@
 // área, rango referencial y cortes exactos con universidad y periodo.
 // Sin corte publicado se muestra "sin corte publicado". No se agregan
 // duración ni costos (no están verificados por carrera).
+// Textos en el idioma de la página (<html lang>); área y notas pasan por lp().
 import type { CarreraCatalogo } from "../data/carreras";
 import type { Corte } from "../data/cortes";
+import { t, lp, idiomaPagina, localizar } from "../lib/i18n";
+
+const lang = idiomaPagina();
 
 const datosEl = document.getElementById("datos-comparar") as HTMLElement;
 const datos = JSON.parse(datosEl.textContent || "{}") as {
@@ -35,12 +39,12 @@ function comparar() {
   resultado.innerHTML = "";
   const elegidas = [sel1.value, sel2.value, sel3.value].filter((v) => v !== "");
   if (elegidas.length < 2) {
-    error.textContent = "Elige al menos 2 carreras para comparar.";
+    error.textContent = t("comp.errMin", lang);
     error.classList.remove("oculto");
     return;
   }
   if (new Set(elegidas).size !== elegidas.length) {
-    error.textContent = "Elige carreras distintas para comparar.";
+    error.textContent = t("comp.errDistintas", lang);
     error.classList.remove("oculto");
     return;
   }
@@ -50,23 +54,23 @@ function comparar() {
     cortes: cortes[nombre] || [],
   }));
 
-  let html = '<div class="grupo-resultados"><h3>Comparación</h3><div class="tabla-scroll"><table><tr><th></th>';
+  let html = '<div class="grupo-resultados"><h3>' + esc(t("comp.res.titulo", lang)) + '</h3><div class="tabla-scroll"><table><tr><th></th>';
   for (const f of filas) html += "<th>" + esc(f.nombre) + "</th>";
   html += "</tr>";
 
-  html += "<tr><td><b>Área</b></td>";
-  for (const f of filas) html += "<td>" + esc(f.catalogo?.area || "—") + "</td>";
+  html += "<tr><td><b>" + esc(t("comp.res.area", lang)) + "</b></td>";
+  for (const f of filas) html += "<td>" + esc(f.catalogo ? lp(f.catalogo, "area", lang) : "—") + "</td>";
   html += "</tr>";
 
-  html += "<tr><td><b>Rango referencial</b></td>";
+  html += "<tr><td><b>" + esc(t("comp.res.rango", lang)) + "</b></td>";
   for (const f of filas)
-    html += "<td>" + (f.catalogo?.rango ? esc(f.catalogo.rango) : "Sin dato publicado") + "</td>";
+    html += "<td>" + (f.catalogo?.rango ? esc(f.catalogo.rango) : esc(t("comp.res.sinDato", lang))) + "</td>";
   html += "</tr>";
 
-  html += "<tr><td><b>Cortes exactos publicados</b></td>";
+  html += "<tr><td><b>" + esc(t("comp.res.cortes", lang)) + "</b></td>";
   for (const f of filas) {
     if (f.cortes.length === 0) {
-      html += "<td>sin corte publicado</td>";
+      html += "<td>" + esc(t("comp.res.sinCorte", lang)) + "</td>";
     } else {
       html +=
         "<td><ul class=\"lista-cortes\">" +
@@ -80,7 +84,7 @@ function comparar() {
               " (" +
               esc(c.periodo) +
               ")" +
-              (c.nota ? "<br /><span class=\"fuente-corte\">" + esc(c.nota) + "</span>" : "") +
+              (c.nota ? "<br /><span class=\"fuente-corte\">" + esc(lp(c, "nota", lang)) + "</span>" : "") +
               "</li>",
           )
           .join("") +
@@ -89,17 +93,17 @@ function comparar() {
   }
   html += "</tr>";
 
-  html += "<tr><td><b>Dónde estudiar</b></td>";
+  html += "<tr><td><b>" + esc(t("comp.res.donde", lang)) + "</b></td>";
   for (const f of filas)
     html +=
-      '<td><a href="/donde-estudiar?carrera=' +
+      '<td><a href="' + localizar("/donde-estudiar", lang) + "?carrera=" +
       encodeURIComponent(f.nombre) +
-      '"><b>Ver universidades <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></td>';
+      '"><b>' + esc(t("comp.res.verUnis", lang)) + ' <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></td>';
   html += "</tr></table></div></div>";
 
   html +=
-    '<p class="nota-resultado">Rangos referenciales nacionales (escala global 0–500) y cortes exactos publicados. Los cortes cambian cada semestre: verifica siempre el portal de admisiones de la universidad.</p>' +
-    '<p class="accion"><a href="/simulador"><b>Probar estas carreras en el simulador <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>';
+    '<p class="nota-resultado">' + esc(t("comp.res.nota", lang)) + "</p>" +
+    '<p class="accion"><a href="' + localizar("/simulador", lang) + '"><b>' + esc(t("comp.res.simulador", lang)) + ' <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>';
   resultado.innerHTML = html;
   resultado.scrollIntoView({ behavior: "smooth", block: "start" });
 }

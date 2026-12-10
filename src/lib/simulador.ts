@@ -2,6 +2,9 @@
 // Funciones puras: reciben puntaje, ciudad y carrera soñada, y devuelven
 // el resultado clasificado. El render a HTML también vive aquí, pero no
 // toca el DOM: el cableado con la página está en src/scripts/simulador-client.ts.
+// Idioma: `simular` y `renderResultados` aceptan un `lang` opcional que
+// por defecto es "es" (español byte-idéntico al original). Los campos de
+// datos se traducen con lp() (hermanos _en/_fr en src/data/*).
 import { CORTES } from "../data/cortes";
 import { REVISAR } from "../data/revisar";
 import { RANGOS } from "../data/rangos";
@@ -12,6 +15,7 @@ import type { BecaPuntaje } from "../data/becas-puntaje";
 import { pensumDe } from "../data/pensum";
 import type { Corte, Revision } from "../data/tipos";
 import { esc } from "./formato";
+import { t, lp, localizar, type Lang } from "./i18n";
 
 /** URL pública del sitio (para compartir resultados). */
 const URL_SITIO = "https://pagina-web.jerplay6.workers.dev";
@@ -22,12 +26,12 @@ export interface Banda {
 }
 
 /** Banda orientativa del puntaje global (el promedio nacional es ~256). */
-export function bandaPuntaje(puntaje: number): Banda {
-  if (puntaje < 250) return { texto: "por debajo de la media nacional", clase: "bajo" };
-  if (puntaje < 300) return { texto: "alrededor de la media nacional", clase: "medio" };
-  if (puntaje < 350) return { texto: "por encima de la media nacional", clase: "medio" };
-  if (puntaje < 400) return { texto: "muy por encima de la media nacional", clase: "bueno" };
-  return { texto: "alto / excelente", clase: "bueno" };
+export function bandaPuntaje(puntaje: number, lang: Lang = "es"): Banda {
+  if (puntaje < 250) return { texto: t("sim.banda.bajo", lang), clase: "bajo" };
+  if (puntaje < 300) return { texto: t("sim.banda.medio1", lang), clase: "medio" };
+  if (puntaje < 350) return { texto: t("sim.banda.medio2", lang), clase: "medio" };
+  if (puntaje < 400) return { texto: t("sim.banda.bueno1", lang), clase: "bueno" };
+  return { texto: t("sim.banda.bueno2", lang), clase: "bueno" };
 }
 
 export interface Veredicto {
@@ -62,9 +66,9 @@ export function rangoMinMax(rango: string): [number, number] | null {
   return m ? [Number(m[1]), Number(m[2])] : null;
 }
 
-export function simular(puntaje: number, ciudad: string, sueno: string): ResultadoSimulacion {
+export function simular(puntaje: number, ciudad: string, sueno: string, lang: Lang = "es"): ResultadoSimulacion {
   const enCiudad = (o: { ciudad: string }) => ciudad === "todas" || o.ciudad === ciudad;
-  const banda = bandaPuntaje(puntaje);
+  const banda = bandaPuntaje(puntaje, lang);
 
   const directas = CORTES.filter((o) => enCiudad(o) && puntaje >= o.corte).sort(
     (a, b) => b.corte - a.corte,
@@ -91,26 +95,27 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
     const deSueno = CORTES.filter((o) => o.carrera === sueno && enCiudad(o));
     const mejor = deSueno.length ? Math.min(...deSueno.map((o) => o.corte)) : null;
     const mejorEntry = mejor !== null ? deSueno.find((o) => o.corte === mejor) : undefined;
-    const notaMejor = mejorEntry && mejorEntry.nota ? " " + mejorEntry.nota : "";
+    const notaMejor = mejorEntry && mejorEntry.nota ? " " + lp(mejorEntry, "nota", lang) : "";
+    const lugar = ciudad === "todas" ? t("sim.lugar.pais", lang) : ciudad;
 
     if (mejor !== null && puntaje >= mejor) {
       veredicto = {
         clase: "bueno",
-        titulo: "¡Tu carrera soñada está al alcance!",
+        titulo: t("sim.v.alcanza.titulo", lang),
         texto:
-          `Con ${puntaje} puntos, tu puntaje ya supera el corte de referencia más bajo publicado para ${sueno}` +
-          (ciudad !== "todas" ? ` en ${ciudad}` : "") +
-          ` (${mejor} puntos).${notaMejor} Revisa las fechas de inscripción y preséntate: tienes una oportunidad real.`,
+          t("sim.v.alcanza.t1", lang, { puntaje, sueno }) +
+          (ciudad !== "todas" ? t("sim.v.alcanza.en", lang, { ciudad }) : "") +
+          t("sim.v.alcanza.t2", lang, { mejor }) + notaMejor +
+          t("sim.v.alcanza.t3", lang),
       };
     } else if (mejor !== null) {
       const falta = mejor - puntaje;
       veredicto = {
         clase: "medio",
-        titulo: `${sueno} pide ${mejor} puntos y tú tienes ${puntaje}`,
+        titulo: t("sim.v.faltan.titulo", lang, { sueno, mejor, puntaje }),
         texto:
-          `Te faltan ${falta} puntos para el corte de referencia más bajo.${notaMejor} ` +
-          "Eso no significa que no puedas: el corte cambia cada semestre, puedes repetir el ICFES y hay rutas por etapas. " +
-          "Abajo tienes las oportunidades que sí tienes hoy y qué hacer para llegar a tu meta.",
+          t("sim.v.faltan.t1", lang, { falta }) + notaMejor +
+          t("sim.v.faltan.t2", lang),
       };
     } else if (RANGOS[sueno]) {
       const mm = rangoMinMax(RANGOS[sueno]);
@@ -118,53 +123,44 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
       if (min !== null && puntaje >= min) {
         veredicto = {
           clase: puntaje >= (max as number) ? "bueno" : "medio",
-          titulo: `Tu puntaje está dentro del rango referencial de ${sueno}`,
+          titulo: t("sim.v.rangoDentro.titulo", lang, { sueno }),
           texto:
-            `El rango referencial nacional para ${sueno} es de ${min} a ${max} puntos y tú tienes ${puntaje}. ` +
-            "No hay un corte exacto publicado para esta carrera, pero con ese puntaje hay universidades donde puedes entrar: " +
-            "revisa los cortes publicados abajo y consulta el portal de admisiones de la universidad que te interese.",
+            t("sim.v.rangoDentro.t1", lang, { sueno, min, max, puntaje }) +
+            t("sim.v.rangoDentro.t2", lang),
         };
       } else if (min !== null) {
         veredicto = {
           clase: "medio",
-          titulo: `${sueno} pide alrededor de ${min} puntos y tú tienes ${puntaje}`,
+          titulo: t("sim.v.rangoFuera.titulo", lang, { sueno, min, puntaje }),
           texto:
-            `Te faltan ${min - puntaje} puntos para entrar al rango referencial nacional de ${sueno} (${min}–${max}). ` +
-            "Eso no significa que no puedas: el corte cambia cada semestre, puedes repetir el ICFES y hay rutas por etapas. " +
-            "Abajo tienes las oportunidades que sí tienes hoy y qué hacer para llegar a tu meta.",
+            t("sim.v.rangoFuera.t1", lang, { falta: min - puntaje, sueno, min, max }) +
+            t("sim.v.faltan.t2", lang),
         };
       } else {
         veredicto = {
           clase: "medio",
-          titulo: `${sueno} en ${ciudad === "todas" ? "el país" : ciudad}`,
-          texto:
-            "No encontramos un corte publicado en escala global 0–500 para esa carrera en esa ciudad " +
-            "(muchas universidades admiten por ponderado o examen propio). Abajo te mostramos cómo te admiten " +
-            "en cada universidad.",
+          titulo: t("sim.v.sinCorte.titulo", lang, { sueno, lugar }),
+          texto: t("sim.v.sinCorte.t1", lang),
         };
       }
     } else {
       veredicto = {
         clase: "medio",
-        titulo: `${sueno} en ${ciudad === "todas" ? "el país" : ciudad}`,
-        texto:
-          "No hay un corte ni un rango referencial publicado para esa carrera. " +
-          "Eso no quiere decir que no puedas estudiarla: muchas universidades admiten por ponderado o examen propio, " +
-          "y cada universidad publica sus requisitos en su portal de admisiones. Abajo te mostramos las universidades " +
-          "que la ofrecen y cómo te admiten.",
+        titulo: t("sim.v.sinRango.titulo", lang, { sueno, lugar }),
+        texto: t("sim.v.sinRango.t1", lang),
       };
     }
     if (deSueno.length === 0 && ciudad !== "todas") {
-      veredictoExtra = `Prueba con “Cualquier ciudad” para ver todas las opciones del país para ${sueno}.`;
+      veredictoExtra = t("sim.v.extra", lang, { sueno });
     }
   } else {
     veredicto = {
       clase: banda.clase,
-      titulo: `Tu puntaje: ${puntaje} puntos — ${banda.texto}`,
+      titulo: t("sim.v.sinSueno.titulo", lang, { puntaje, banda: banda.texto }),
       texto:
-        "El promedio nacional es de unos 256 puntos. Esto es lo que puedes estudiar con ese puntaje" +
-        (ciudad !== "todas" ? ` en ${ciudad}` : " en Colombia") +
-        ".",
+        t("sim.v.sinSueno.t1", lang) +
+        (ciudad !== "todas" ? t("sim.v.sinSueno.enCiudad", lang, { ciudad }) : t("sim.v.sinSueno.enPais", lang)) +
+        t("sim.v.sinSueno.t2", lang),
     };
   }
 
@@ -186,30 +182,18 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
 
   const consejos: string[] = [];
   if (puntaje < 250) {
-    consejos.push(
-      "Tu puntaje está por debajo de la media, pero tienes puertas abiertas: el SENA es gratis y no exige puntaje ICFES, y hay licenciaturas en universidades regionales desde unos 157 puntos.",
-    );
+    consejos.push(t("sim.consejo.bajo", lang));
   } else if (puntaje < 300) {
-    consejos.push(
-      "Ya estás alrededor de la media nacional. Con este puntaje puedes entrar a Administración, Contaduría, Comunicación, Psicología y varias ingenierías en públicas regionales.",
-    );
+    consejos.push(t("sim.consejo.medio", lang));
   }
-  consejos.push("Repite el ICFES si tu carrera soñada pide más: las universidades toman tu mejor resultado.");
-  consejos.push(
-    "Revisa si te cubre Puedo Estudiar: la gratuidad en universidades públicas no depende de tu puntaje, sino de tu Sisbén o estrato.",
-  );
-  consejos.push(
-    "Mira las sedes regionales: los cortes suelen ser más bajos que en la sede principal y el título es el mismo.",
-  );
+  consejos.push(t("sim.consejo.repetir", lang));
+  consejos.push(t("sim.consejo.gratuidad", lang));
+  consejos.push(t("sim.consejo.regionales", lang));
   if (puntaje >= 285) {
-    consejos.push(
-      "Con 285 puntos o más ya puedes aspirar a becas en universidades privadas (por ejemplo, Icesi desde 285). Con más de 350, a Bachilleres Ecopetrol.",
-    );
+    consejos.push(t("sim.consejo.becas285", lang));
   }
   if (sueno === "Medicina") {
-    consejos.push(
-      "Ruta por etapas para Medicina: empieza por Enfermería o una tecnología en salud en el SENA y luego preséntate a Medicina con más preparación.",
-    );
+    consejos.push(t("sim.consejo.medicina", lang));
   }
 
   return {
@@ -235,43 +219,45 @@ export function simular(puntaje: number, ciudad: string, sueno: string): Resulta
  * tenemos (Medicina, Ingeniería de Sistemas, Derecho); si no, la estructura
  * general del pregrado y el enlace a la página Pensum. Nunca inventa un
  * pensum detallado. */
-function panelPensum(carrera: string): string {
+function panelPensum(carrera: string, lang: Lang = "es"): string {
   const ejemplo = pensumDe(carrera);
   if (ejemplo) {
     return (
-      '<div class="pensum-panel oculto"><h4>Pensum de ejemplo — ' + esc(ejemplo.carrera) + " en " + esc(ejemplo.universidad) + "</h4>" +
-      '<p class="meta">' + esc(ejemplo.meta) + "</p><ul>" +
-      ejemplo.periodos.map((s) => "<li><b>" + esc(s.titulo) + ":</b> " + esc(s.materias) + "</li>").join("") +
-      '</ul><p class="nota-pie">El pensum cambia un poco entre universidades: revisa la malla curricular en la página oficial de la universidad.</p></div>'
+      '<div class="pensum-panel oculto"><h4>' + esc(t("sim.pensum.tituloEjemplo", lang, { carrera: ejemplo.carrera, universidad: ejemplo.universidad })) + "</h4>" +
+      '<p class="meta">' + esc(lp(ejemplo, "meta", lang)) + "</p><ul>" +
+      ejemplo.periodos.map((s) => "<li><b>" + esc(lp(s, "titulo", lang)) + ":</b> " + esc(s.materias) + "</li>").join("") +
+      '</ul><p class="nota-pie">' + esc(t("sim.pensum.nota", lang)) + "</p></div>"
     );
   }
-  const area = CARRERAS_CATALOGO.find((c) => c.carrera === carrera)?.area;
+  const carreraObj = CARRERAS_CATALOGO.find((c) => c.carrera === carrera);
+  const area = carreraObj?.area;
   return (
-    '<div class="pensum-panel oculto"><h4>Pensum de ' + esc(carrera) + "</h4>" +
-    (area ? '<p class="meta">Área: ' + esc(area) + "</p>" : "") +
-    "<p>Todavía no tenemos el pensum detallado de esta carrera. En general, un pregrado en Colombia dura entre 8 y 12 semestres, con 1 crédito = 48 horas de trabajo, y se organiza en fundamentación, formación disciplinar y libre elección.</p>" +
-    '<p class="nota-pie">Antes de decidir, revisa la malla curricular en la página oficial de la universidad o mira <a href="/pensum"><b>cómo es un pensum</b></a>.</p></div>'
+    '<div class="pensum-panel oculto"><h4>' + esc(t("sim.pensum.titulo", lang, { carrera })) + "</h4>" +
+    (area && carreraObj ? '<p class="meta">' + esc(t("sim.pensum.area", lang, { area: lp(carreraObj, "area", lang) })) + "</p>" : "") +
+    "<p>" + esc(t("sim.pensum.sinDetalle", lang)) + "</p>" +
+    '<p class="nota-pie">' + esc(t("sim.pensum.notaLink1", lang)) + ' <a href="' + localizar("/pensum", lang) + '"><b>' + esc(t("sim.pensum.notaLink2", lang)) + "</b></a>" + esc(t("sim.pensum.notaFin", lang)) + "</p></div>"
   );
 }
 
 function tarjetaOpcion(
   o: Corte,
   nivel: { clase: string; texto: string },
+  lang: Lang = "es",
 ): string {
   return (
     '<div class="opcion"><div><h4>' +
     esc(o.carrera) + ' <span class="nivel ' + nivel.clase + '">' + nivel.texto + "</span></h4>" +
-    "<p><b>" + esc(o.universidad) + "</b> · " + esc(o.ciudad) + " · " + esc(o.tipo) + "</p>" +
-    (o.nota ? "<p>" + esc(o.nota) + "</p>" : "") +
-    '<p class="fuente-corte">Corte ' + esc(o.periodo) + " · Fuente: " + esc(o.fuente) + "</p>" +
-    '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button>' +
-    ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button>' +
-    '</div><div class="corte"><b>' + esc(String(o.corte)) + "</b><span>puntaje de corte</span></div></div>" +
-    panelPensum(o.carrera)
+    "<p><b>" + esc(o.universidad) + "</b> · " + esc(o.ciudad) + " · " + esc(t(o.tipo === "Pública" ? "uniitem.sector.publica" : "uniitem.sector.privada", lang)) + "</p>" +
+    (o.nota ? "<p>" + esc(lp(o, "nota", lang)) + "</p>" : "") +
+    '<p class="fuente-corte">' + esc(t("sim.nivel.fuente", lang, { periodo: o.periodo, fuente: o.fuente })) + "</p>" +
+    '<button type="button" class="btn-pensum" data-pensum>' + esc(t("sim.pensum.ver", lang)) + "</button>" +
+    ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="' + esc(t("fav.aria.guardar", lang, { nombre: o.carrera })) + '" aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button>' +
+    '</div><div class="corte"><b>' + esc(String(o.corte)) + "</b><span>" + esc(t("sim.nivel.corte", lang)) + "</span></div></div>" +
+    panelPensum(o.carrera, lang)
   );
 }
 
-export function renderResultados(r: ResultadoSimulacion): string {
+export function renderResultados(r: ResultadoSimulacion, lang: Lang = "es"): string {
   let html = "";
 
   html +=
@@ -282,68 +268,64 @@ export function renderResultados(r: ResultadoSimulacion): string {
   }
 
   if (r.directas.length) {
-    html += '<div class="grupo-resultados"><h3>Oportunidades directas — tu puntaje ya alcanza (' + r.directas.length + ")</h3>";
+    html += '<div class="grupo-resultados"><h3>' + esc(t("sim.r.directas", lang, { n: r.directas.length })) + "</h3>";
     r.directas.forEach((o) => {
       const margen = r.puntaje - o.corte;
-      const nivel = margen >= 20 ? { clase: "seguro", texto: "Alcance seguro" } : { clase: "posible", texto: "Alcance posible" };
-      html += tarjetaOpcion(o, nivel);
+      const nivel = margen >= 20 ? { clase: "seguro", texto: t("sim.nivel.seguro", lang) } : { clase: "posible", texto: t("sim.nivel.posible", lang) };
+      html += tarjetaOpcion(o, nivel, lang);
     });
     html += "</div>";
   }
 
   if (r.cerca.length) {
     html +=
-      '<div class="grupo-resultados"><h3>Cerca de lograrlo — a menos de 40 puntos</h3>' +
-      '<p class="nota-resultado">El corte cambia cada semestre: si te presentas, puedes entrar. Y si repites el ICFES, lo más probable es que lo superes.</p>';
+      '<div class="grupo-resultados"><h3>' + esc(t("sim.r.cerca.titulo", lang)) + "</h3>" +
+      '<p class="nota-resultado">' + esc(t("sim.r.cerca.nota", lang)) + "</p>";
     r.cerca.forEach((o) => {
-      html += tarjetaOpcion(o, { clase: "cerca", texto: "Te faltan " + (o.corte - r.puntaje) + " puntos" });
+      html += tarjetaOpcion(o, { clase: "cerca", texto: t("sim.nivel.cerca", lang, { n: o.corte - r.puntaje }) }, lang);
     });
     html += "</div>";
   }
 
   if (r.porRango.length) {
     html +=
-      '<div class="grupo-resultados"><h3>También por rango referencial — sin corte exacto publicado</h3>' +
-      '<p class="nota-resultado">Estas carreras no tienen un corte exacto publicado, pero tu puntaje ya está dentro de su rango referencial nacional. Confirma el corte y los requisitos en el portal de admisiones de cada universidad.</p>';
+      '<div class="grupo-resultados"><h3>' + esc(t("sim.r.porRango.titulo", lang)) + "</h3>" +
+      '<p class="nota-resultado">' + esc(t("sim.r.porRango.nota", lang)) + "</p>";
     r.porRango.forEach((o) => {
       html +=
         '<div class="opcion"><div><h4>' + esc(o.carrera) + "</h4>" +
-        "<p>Rango referencial nacional: <b>" + esc(o.rango) + " puntos</b></p>" +
-        '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button>' +
-        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button></div>' +
-        '<div class="corte"><b>' + esc(o.rango) + "</b><span>rango referencial</span></div></div>" +
-        panelPensum(o.carrera);
+        "<p>" + esc(t("sim.nivel.rangoNacional", lang, { rango: o.rango })) + "</p>" +
+        '<button type="button" class="btn-pensum" data-pensum>' + esc(t("sim.pensum.ver", lang)) + "</button>" +
+        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="' + esc(t("fav.aria.guardar", lang, { nombre: o.carrera })) + '" aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button></div>' +
+        '<div class="corte"><b>' + esc(o.rango) + "</b><span>" + esc(t("sim.nivel.rangoRef", lang)) + "</span></div></div>" +
+        panelPensum(o.carrera, lang);
     });
     html += "</div>";
   }
 
   if (r.sinOpciones) {
     html +=
-      '<div class="veredicto bajo"><h3>Con ' + r.puntaje + " puntos no encontramos cortes publicados que alcances" +
-      (r.ciudad !== "todas" ? " en " + esc(r.ciudad) : "") +
-      "</h3><p>Pero eso no significa que no puedas estudiar. Mira las opciones de abajo: el SENA es gratis, la gratuidad no depende del puntaje y puedes repetir el ICFES para subirlo.</p></div>";
+      '<div class="veredicto bajo"><h3>' + esc(t("sim.r.sinOpciones.titulo", lang, { puntaje: r.puntaje })) +
+      (r.ciudad !== "todas" ? esc(t("sim.r.sinOpciones.en", lang, { ciudad: r.ciudad })) : "") +
+      "</h3><p>" + esc(t("sim.r.sinOpciones.texto", lang)) + "</p></div>";
   }
 
   // Becas según el puntaje: por umbral (si lo alcanza) y por puesto.
   if (r.becas.length) {
     const conUmbral = r.becas.filter((b) => b.umbral !== null);
-    html += '<div class="grupo-resultados"><h3>Becas según tu puntaje</h3>';
+    html += '<div class="grupo-resultados"><h3>' + esc(t("sim.r.becas.titulo", lang)) + "</h3>";
     if (conUmbral.length) {
-      html +=
-        '<p class="nota-resultado">Con ' + r.puntaje +
-        " puntos, estas becas por puntaje podrían servirte. Cada universidad fija su propio mínimo y cobertura: confirma en su portal de admisiones.</p>";
+      html += '<p class="nota-resultado">' + esc(t("sim.r.becas.notaCon", lang, { puntaje: r.puntaje })) + "</p>";
     } else {
-      html +=
-        '<p class="nota-resultado">Con ' + r.puntaje +
-        " puntos aún no alcanzas los mínimos de becas por puntaje (abren desde 285 puntos), pero estas dos no dependen de un puntaje fijo sino de tu puesto en el departamento o en el país.</p>";
+      html += '<p class="nota-resultado">' + esc(t("sim.r.becas.notaSin", lang, { puntaje: r.puntaje })) + "</p>";
     }
     r.becas.forEach((b) => {
       html +=
-        '<div class="opcion"><div><h4>' + esc(b.nombre) + "</h4><p>" + esc(b.texto) + "</p></div>" +
-        '<div class="corte"><b>' + esc(b.etiqueta) + "</b><span>" + (b.umbral === null ? "sin puntaje mínimo" : "puntaje mínimo") + "</span></div></div>";
+        '<div class="opcion"><div><h4>' + esc(lp(b, "nombre", lang)) + "</h4><p>" + esc(lp(b, "texto", lang)) + "</p></div>" +
+        '<div class="corte"><b>' + esc(lp(b, "etiqueta", lang)) + "</b><span>" + esc(t(b.umbral === null ? "sim.nivel.sinMinimo" : "sim.nivel.conMinimo", lang)) + "</span></div></div>";
     });
     html +=
-      '<p class="nota-pie">Detalle de cada beca en la página <a href="/becas"><b>Becas y ayudas</b></a>.</p></div>';
+      '<p class="nota-pie">' + esc(t("sim.r.becas.pie", lang)) + ' <a href="' + localizar("/becas", lang) + '"><b>' + esc(t("sim.r.becas.pieLink", lang)) + "</b></a>.</p></div>";
   }
 
   if (r.revisar.length) {
@@ -351,79 +333,76 @@ export function renderResultados(r: ResultadoSimulacion): string {
     const mostrar = r.sueno ? r.revisar : r.revisar.slice(0, 10);
     const resto = r.revisar.length - mostrar.length;
     html +=
-      '<div class="grupo-resultados"><h3>También revisa en ' + (r.ciudad === "todas" ? "tu ciudad" : esc(r.ciudad)) + "</h3>" +
-      '<p class="nota-resultado">Estas universidades no admiten por el puntaje global 0–500, así que tu puntaje no se compara directo con su corte. Te mostramos su mecanismo y su corte en su propia escala para que lo consultes en su portal de admisiones. Si ponderan por áreas, calcula tu ponderado en la <a href="/ponderado"><b>calculadora de ponderado</b></a>.</p>';
+      '<div class="grupo-resultados"><h3>' + esc(t("sim.r.revisar.titulo", lang, { lugar: r.ciudad === "todas" ? t("sim.r.revisar.tuCiudad", lang) : r.ciudad })) + "</h3>" +
+      '<p class="nota-resultado">' + esc(t("sim.r.revisar.nota", lang)) + ' <a href="' + localizar("/ponderado", lang) + '"><b>' + esc(t("sim.r.revisar.notaLink", lang)) + "</b></a>.</p>";
     mostrar.forEach((o) => {
       html +=
         '<div class="opcion"><div><h4>' + esc(o.carrera) + "</h4>" +
-        "<p><b>" + esc(o.universidad) + "</b> · " + esc(o.ciudad) + " · " + esc(o.mecanismo) + "</p>" +
-        (o.nota ? "<p>" + esc(o.nota) + "</p>" : "") +
-        '<p class="fuente-corte">Corte ' + esc(o.periodo) + "</p>" +
-        '<button type="button" class="btn-pensum" data-pensum>Ver pensum</button>' +
-        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="Guardar ' + esc(o.carrera) + ' en favoritas" aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button></div>' +
-        '<div class="corte"><b>' + esc(o.corte) + "</b><span>corte en su escala</span></div></div>" +
-        panelPensum(o.carrera);
+        "<p><b>" + esc(o.universidad) + "</b> · " + esc(o.ciudad) + " · " + esc(lp(o, "mecanismo", lang)) + "</p>" +
+        (o.nota ? "<p>" + esc(lp(o, "nota", lang)) + "</p>" : "") +
+        '<p class="fuente-corte">' + esc(t("sim.nivel.fuenteSin", lang, { periodo: o.periodo })) + "</p>" +
+        '<button type="button" class="btn-pensum" data-pensum>' + esc(t("sim.pensum.ver", lang)) + "</button>" +
+        ' <button type="button" class="btn-fav" data-fav-tipo="carrera" data-fav-nombre="' + esc(o.carrera) + '" aria-label="' + esc(t("fav.aria.guardar", lang, { nombre: o.carrera })) + '" aria-pressed="false"><i class="ph ph-star" aria-hidden="true"></i></button></div>' +
+        '<div class="corte"><b>' + esc(lp(o, "corte", lang)) + "</b><span>" + esc(t("sim.nivel.corteEscala", lang)) + "</span></div></div>" +
+        panelPensum(o.carrera, lang);
     });
     if (resto > 0) {
-      html += '<p class="texto-muted texto-sm">Y ' + resto + " más — elige una carrera soñada arriba para ver solo las de tu interés.</p>";
+      html += '<p class="texto-muted texto-sm">' + esc(t("sim.r.revisar.resto", lang, { n: resto })) + "</p>";
     }
     html += "</div>";
   }
 
   if (r.alternativas.length) {
     html +=
-      '<div class="grupo-resultados"><h3>Carreras parecidas que sí alcanzas hoy</h3>' +
-      '<p class="nota-resultado">Si te gusta ' + esc(r.sueno) +
-      ", estas carreras van por el mismo camino y ya las puedes estudiar mientras preparas tu meta.</p>";
+      '<div class="grupo-resultados"><h3>' + esc(t("sim.r.alternativas.titulo", lang)) + "</h3>" +
+      '<p class="nota-resultado">' + esc(t("sim.r.alternativas.nota", lang, { sueno: r.sueno })) + "</p>";
     r.alternativas.forEach((o) => {
-      html += tarjetaOpcion(o, { clase: "seguro", texto: "Alcance seguro" });
+      html += tarjetaOpcion(o, { clase: "seguro", texto: t("sim.nivel.seguro", lang) }, lang);
     });
     html += "</div>";
   }
 
   html +=
-    '<div class="motivacion"><p class="frase">“Tu puntaje es un punto de partida, no una sentencia.”</p><h3>Tu plan desde hoy</h3><ul>' +
+    '<div class="motivacion"><p class="frase">' + esc(t("sim.r.plan.frase", lang)) + '</p><h3>' + esc(t("sim.r.plan.titulo", lang)) + "</h3><ul>" +
     r.consejos.map((c) => "<li>" + esc(c) + "</li>").join("") +
     "</ul></div>";
 
   // Guía de rutas cuando hay pocas o ninguna opción (o la soñada no alcanza).
   if (r.sinOpciones || (r.sueno && r.veredicto.clase === "medio")) {
     html +=
-      '<div class="compartir"><h3>¿Y si no me alcanza?</h3>' +
-      "<p>Hay más de un camino para llegar a tu carrera: SENA gratis, tecnólogo y transferencia, repetir el ICFES, sedes regionales o pedir el cambio. Mira las rutas paso a paso.</p>" +
-      '<a class="btn" href="/si-no-me-alcanza">Ver qué hacer si no me alcanza <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>';
+      '<div class="compartir"><h3>' + esc(t("sim.r.guia.titulo", lang)) + "</h3>" +
+      "<p>" + esc(t("sim.r.guia.texto", lang)) + "</p>" +
+      '<a class="btn" href="' + localizar("/si-no-me-alcanza", lang) + '">' + esc(t("sim.r.guia.btn", lang)) + ' <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>';
   }
 
   html +=
-    '<div class="compartir"><h3>Comparte tus oportunidades</h3>' +
-    "<p>Envíale tu resultado a tu familia o guárdalo para ti: por WhatsApp llega con tu puntaje y tus mejores opciones.</p>" +
-    '<a class="btn btn-whatsapp" href="https://wa.me/?text=' + encodeURIComponent(textoCompartir(r)) + '" target="_blank" rel="noopener">Compartir por WhatsApp</a></div>';
+    '<div class="compartir"><h3>' + esc(t("sim.r.compartir.titulo", lang)) + "</h3>" +
+    "<p>" + esc(t("sim.r.compartir.texto", lang)) + "</p>" +
+    '<a class="btn btn-whatsapp" href="https://wa.me/?text=' + encodeURIComponent(textoCompartir(r, lang)) + '" target="_blank" rel="noopener">' + esc(t("sim.r.compartir.btn", lang)) + "</a></div>";
 
   html +=
-    '<p class="nota-pie">Recuerda: los cortes son de referencia y cambian cada semestre. Verifica requisitos, fechas y costos en el portal de admisiones de cada universidad.</p>';
+    '<p class="nota-pie">' + esc(t("sim.r.notaPie", lang)) + "</p>";
 
   return html;
 }
 
 /** Texto para compartir el resultado por WhatsApp: puntaje, las 3
  * mejores opciones directas y 2 por rango, más la URL del simulador. */
-function textoCompartir(r: ResultadoSimulacion): string {
-  const lineas: string[] = [`Mi puntaje ICFES es ${r.puntaje} puntos.`];
+function textoCompartir(r: ResultadoSimulacion, lang: Lang = "es"): string {
+  const lineas: string[] = [t("sim.wa.puntaje", lang, { puntaje: r.puntaje })];
   if (r.directas.length) {
     const top = r.directas
       .slice(0, 3)
       .map((o) => `${o.carrera} en ${o.universidad} (corte ${o.corte})`);
-    lineas.push("Puedo estudiar: " + top.join("; ") + ".");
+    lineas.push(t("sim.wa.directas", lang, { lista: top.join("; ") }));
   }
   if (r.porRango.length) {
     const top = r.porRango.slice(0, 2).map((o) => `${o.carrera} (${o.rango})`);
-    lineas.push("También por rango referencial: " + top.join("; ") + ".");
+    lineas.push(t("sim.wa.rango", lang, { lista: top.join("; ") }));
   }
   if (r.sinOpciones) {
-    lineas.push(
-      "No encontré cortes publicados que alcance, pero hay rutas: el SENA es gratis, puedo repetir el ICFES y las sedes regionales tienen cortes más bajos.",
-    );
+    lineas.push(t("sim.wa.sinOpciones", lang));
   }
-  lineas.push("Lo calculé en Tu Carrera Sí: " + URL_SITIO + "/simulador");
+  lineas.push(t("sim.wa.cierre", lang, { url: URL_SITIO + localizar("/simulador", lang) }));
   return lineas.join(" ");
 }

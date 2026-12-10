@@ -3,6 +3,7 @@
 // de clasificación ni de render.
 import { simular, renderResultados } from "../lib/simulador";
 import { inicializarBotonesFavoritos, pintarBotonesFavoritos } from "../lib/favoritas";
+import { t, idiomaPagina } from "../lib/i18n";
 
 // Las estrellas de los resultados se pintan con delegación (los
 // resultados se renderizan por JS), así que valen también al re-simular.
@@ -16,16 +17,17 @@ const error = document.getElementById("errorSim") as HTMLElement;
 const resultado = document.getElementById("resultado") as HTMLElement;
 
 function ejecutar() {
+  const lang = idiomaPagina();
   error.classList.add("oculto");
   resultado.innerHTML = "";
   const puntaje = parseInt(puntajeInput.value, 10);
   if (isNaN(puntaje) || puntaje < 0 || puntaje > 500) {
-    error.textContent = "Escribe tu puntaje global del ICFES, un número entre 0 y 500.";
+    error.textContent = t("sim.errorPuntaje", lang);
     error.classList.remove("oculto");
     return;
   }
-  const r = simular(puntaje, ciudadSelect.value, suenoSelect.value);
-  resultado.innerHTML = renderResultados(r);
+  const r = simular(puntaje, ciudadSelect.value, suenoSelect.value, lang);
+  resultado.innerHTML = renderResultados(r, lang);
   pintarBotonesFavoritos(resultado);
   resultado.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -44,5 +46,5 @@ resultado.addEventListener("click", (e) => {
   const panel = opcion?.nextElementSibling as HTMLElement | null;
   if (!panel || !panel.classList.contains("pensum-panel")) return;
   const abierto = panel.classList.toggle("oculto") === false;
-  btn.textContent = abierto ? "Ocultar pensum" : "Ver pensum";
+  btn.textContent = abierto ? t("sim.pensum.ocultar", idiomaPagina()) : t("sim.pensum.ver", idiomaPagina());
 });

@@ -1,0 +1,69 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { CARRERAS_CATALOGO } from "../../data/carreras";
+import { cortesPorCarrera } from "../../lib/comparar";
+import { rutasIdioma, idiomaDeParam, t } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return rutasIdioma();
+}
+
+const lang = idiomaDeParam(Astro.params.lang);
+const carreras = [...CARRERAS_CATALOGO].sort((a, b) => a.carrera.localeCompare(b, "es"));
+const datos = JSON.stringify({ carreras, cortes: cortesPorCarrera() });
+---
+
+<Layout
+  title={t("meta.comparar.title", lang)}
+  description={t("meta.comparar.desc", lang)}
+  lang={lang}
+>
+  <Header lang={lang} />
+  <main>
+    <section id="comparar">
+      <div class="contenedor">
+        <span class="etiqueta">{t("comp.etiqueta", lang)}</span>
+        <h2>{t("comp.h2", lang)}</h2>
+        <p class="sub" set:html={t("comp.sub.html", lang)} />
+
+        <div class="simulador-caja">
+          <div class="form-grid">
+            <div class="campo">
+              <label for="compCarrera1">{t("comp.c1", lang)}</label>
+              <select id="compCarrera1">
+                <option value="">{t("comp.ph1", lang)}</option>
+                {carreras.map((c) => <option value={c.carrera}>{c.carrera}</option>)}
+              </select>
+            </div>
+            <div class="campo">
+              <label for="compCarrera2">{t("comp.c2", lang)}</label>
+              <select id="compCarrera2">
+                <option value="">{t("comp.ph1", lang)}</option>
+                {carreras.map((c) => <option value={c.carrera}>{c.carrera}</option>)}
+              </select>
+            </div>
+            <div class="campo">
+              <label for="compCarrera3">{t("comp.c3", lang)}</label>
+              <select id="compCarrera3">
+                <option value="">{t("comp.ph3", lang)}</option>
+                {carreras.map((c) => <option value={c.carrera}>{c.carrera}</option>)}
+              </select>
+            </div>
+          </div>
+          <button class="btn" id="btnComparar" type="button">{t("comp.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          <p id="errorComparar" class="oculto"></p>
+          <div class="resultado" id="resultadoComparar"></div>
+        </div>
+        <p class="nota-pie">{t("comp.notaPie", lang)}</p>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+</Layout>
+
+<script type="application/json" id="datos-comparar" set:html={datos}></script>
+<script>
+  import "../../scripts/comparar-client";
+</script>

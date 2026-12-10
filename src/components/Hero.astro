@@ -1,17 +1,26 @@
+---
+import { t, localizar, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+---
 <section class="hero" id="inicio">
   <div class="contenedor">
-    <h1>Tu puntaje ICFES <em>sí alcanza</em> para estudiar</h1>
-    <p class="lead">Si sientes que tu puntaje no te sirve para la carrera que sueñas, aquí te mostramos las puertas que sí tienes abiertas: carreras, universidades por ciudad, becas y un plan para llegar a tu meta.</p>
+    <h1 set:html={t("hero.titulo.html", lang)} />
+    <p class="lead">{t("hero.lead", lang)}</p>
     <div class="acciones">
-      <a class="btn" href="/simulador">Descubre qué puedes estudiar <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
-      <a class="btn btn-claro" href="/puntajes"><i class="ph ph-chart-bar" aria-hidden="true"></i>Primero, entiende tu puntaje</a>
+      <a class="btn" href={localizar("/simulador", lang)}>{t("hero.btnSim", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+      <a class="btn btn-claro" href={localizar("/puntajes", lang)}><i class="ph ph-chart-bar" aria-hidden="true"></i>{t("hero.btnPuntajes", lang)}</a>
     </div>
-    <p class="nota">Datos de referencia reales de universidades públicas de Colombia. Los puntajes de corte cambian cada semestre: tómalos como guía, no como garantía.</p>
+    <p class="nota">{t("hero.nota", lang)}</p>
     <div class="stats">
-      <div class="stat"><b>78</b><span>ciudades con universidades</span></div>
-      <div class="stat"><b>368</b><span>universidades e instituciones públicas y privadas</span></div>
-      <div class="stat"><b>130</b><span>carreras en el catálogo para consultar</span></div>
-      <div class="stat"><b>~256</b><span>promedio nacional del ICFES</span></div>
+      <div class="stat"><b>78</b><span>{t("hero.stat.ciudades", lang)}</span></div>
+      <div class="stat"><b>368</b><span>{t("hero.stat.universidades", lang)}</span></div>
+      <div class="stat"><b>130</b><span>{t("hero.stat.carreras", lang)}</span></div>
+      <div class="stat"><b>~256</b><span>{t("hero.stat.promedio", lang)}</span></div>
     </div>
   </div>
 </section>

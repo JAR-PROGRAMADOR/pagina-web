@@ -1,0 +1,55 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { AREAS_TEST, PREGUNTAS_TEST } from "../../data/test-vocacional";
+import { CARRERAS_CATALOGO } from "../../data/carreras";
+import { indiceDondeEstudiar } from "../../lib/donde-estudiar";
+import { rutasIdioma, idiomaDeParam, t, localizar } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return rutasIdioma();
+}
+
+const lang = idiomaDeParam(Astro.params.lang);
+const datos = JSON.stringify({
+  areas: AREAS_TEST,
+  preguntas: PREGUNTAS_TEST,
+  catalogo: CARRERAS_CATALOGO,
+  conDato: Object.keys(indiceDondeEstudiar()),
+});
+---
+
+<Layout
+  title={t("meta.test.title", lang)}
+  description={t("meta.test.desc", lang)}
+  lang={lang}
+>
+  <Header lang={lang} />
+  <main>
+    <section id="test-vocacional">
+      <div class="contenedor">
+        <span class="etiqueta">{t("test.etiqueta", lang)}</span>
+        <h2>{t("test.h2", lang)}</h2>
+        <p class="sub">{t("test.sub", lang)}</p>
+
+        <div class="aviso separacion" set:html={t("test.aviso.html", lang)} />
+
+        <div class="simulador-caja">
+          <p class="progreso-test" id="progresoTest">{t("test.progreso", lang, { n: 0, total: 9 })}</p>
+          <div id="preguntasTest"></div>
+          <button class="btn" id="btnTest" type="button">{t("test.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          <p id="errorTest" class="oculto"></p>
+          <div class="resultado" id="resultadoTest"></div>
+        </div>
+        <p class="nota-pie" set:html={t("test.notaPie.html", lang, { href: localizar("/simulador", lang) })} />
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+</Layout>
+
+<script type="application/json" id="datos-test" set:html={datos}></script>
+<script>
+  import "../../scripts/test-vocacional-client";
+</script>

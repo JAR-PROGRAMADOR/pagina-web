@@ -3,43 +3,50 @@
 // Solo fechas verificadas (ver ~/workspace/investigacion-calendario.md,
 // 1 dic 2026). Las fechas con verificación débil llevan su etiqueta;
 // lo no verificado no se publica.
-import { CALENDARIO, SIN_FECHAS, ETIQUETA_VERIFICACION } from "../data/calendario";
+import { CALENDARIO, SIN_FECHAS } from "../data/calendario";
+import { t, lp, localizar, type Lang } from "../lib/i18n";
 
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
 const conNota = CALENDARIO.filter((e) => e.nota);
+const guia = localizar("/si-no-me-alcanza", lang);
 ---
 
 <section>
   <div class="contenedor">
-    <span class="etiqueta">Calendario</span>
-    <h2>Calendario de inscripciones 2027-1</h2>
-    <p class="sub">Fechas de inscripción y admisión del primer periodo de 2027 en las universidades públicas de Colombia. Ojo: casi todas las inscripciones son <b>en 2026</b> (el periodo académico es 2027-1). Los estados se calculan con la fecha de hoy de tu navegador: lo que ves aquí siempre está al día.</p>
+    <span class="etiqueta">{t("cal.etiqueta", lang)}</span>
+    <h2>{t("cal.h2", lang)}</h2>
+    <p class="sub" set:html={t("cal.sub.html", lang)} />
 
     <div class="aviso">
-      <p><b>Verifica siempre en la página oficial:</b> las fechas pueden cambiar (las universidades amplían plazos y ajustan calendarios). Antes de inscribirte, confirma cada fecha en el portal de admisiones de la universidad. Ninguna fecha de esta página fue inventada: cada una trae su fuente y su nivel de verificación.</p>
+      <p set:html={t("cal.aviso.html", lang)} />
     </div>
 
-    <h3 class="titulo-bloque">Alertas de inscripciones</h3>
-    <p id="linea-hoy" class="linea-hoy">Las alertas se calculan con la fecha de hoy de tu navegador.</p>
+    <h3 class="titulo-bloque">{t("cal.alertas.h3", lang)}</h3>
+    <p id="linea-hoy" class="linea-hoy">{t("cal.alertas.linea", lang)}</p>
     <div id="alertas">
-      <p class="fav-vacio">Cargando las alertas con la fecha de hoy…</p>
+      <p class="fav-vacio">{t("cal.alertas.cargando", lang)}</p>
     </div>
 
-    <h3 class="titulo-bloque">Mis alertas</h3>
-    <p>Sigue una universidad para no perder su fecha límite: pulsa <b>Seguir</b> en una tarjeta de alertas o en una fila de la tabla. Se guarda solo en tu navegador, en este dispositivo.</p>
+    <h3 class="titulo-bloque">{t("cal.mis.h3", lang)}</h3>
+    <p set:html={t("cal.mis.p.html", lang)} />
     <div id="lista-alertas">
-      <p id="sin-alertas" class="fav-vacio">Aún no sigues ninguna universidad. Pulsa «Seguir» en una universidad y aparecerá aquí con su estado en vivo: si está abierta, en cuántos días cierra, o cuándo abre.</p>
+      <p id="sin-alertas" class="fav-vacio">{t("cal.mis.vacio", lang)}</p>
     </div>
 
     <form id="form-alertas-correo" class="form-correo">
-      <h4>Avisarme por correo</h4>
-      <p>Déjanos tu correo y te escribimos cuando una de tus universidades abra inscripciones o esté por cerrar. Sin spam: solo avisos de fechas.</p>
+      <h4>{t("cal.correo.titulo", lang)}</h4>
+      <p>{t("cal.correo.p", lang)}</p>
       <div class="campo">
-        <label for="email-alertas">Tu correo electrónico</label>
-        <input type="email" id="email-alertas" name="email" required autocomplete="email" placeholder="tu@correo.com" />
+        <label for="email-alertas">{t("cal.correo.label", lang)}</label>
+        <input type="email" id="email-alertas" name="email" required autocomplete="email" placeholder={t("cal.correo.ph", lang)} />
       </div>
       <fieldset class="campo-unis">
-        <legend>Universidades de las que quieres avisos</legend>
-        <label class="check-todas"><input type="checkbox" id="alertas-todas" /> <b>Todas las universidades</b></label>
+        <legend>{t("cal.correo.legend", lang)}</legend>
+        <label class="check-todas"><input type="checkbox" id="alertas-todas" /> <b>{t("cal.correo.todas", lang)}</b></label>
         <div class="lista-unis-correo">
           {CALENDARIO.map((e) => (
             <label class="check-uni"><input type="checkbox" name="universidades" value={e.universidad} /> {e.universidad}</label>
@@ -48,24 +55,24 @@ const conNota = CALENDARIO.filter((e) => e.nota);
       </fieldset>
       <p id="suscripcion-actual" class="suscripcion-actual oculto"></p>
       <p id="msg-alertas-correo" class="msg-correo oculto" role="status"></p>
-      <button type="submit" class="btn" id="btn-alertas-correo">Avisarme por correo</button>
-      <p class="nota-form">Solo te escribimos cuando una de tus universidades abre inscripciones o está por cerrar. Date de baja cuando quieras con el enlace de cada correo.</p>
+      <button type="submit" class="btn" id="btn-alertas-correo">{t("cal.correo.btn", lang)}</button>
+      <p class="nota-form">{t("cal.correo.nota", lang)}</p>
     </form>
 
-    <h3 class="titulo-bloque">Todas las fechas 2027-1</h3>
+    <h3 class="titulo-bloque">{t("cal.todas.h3", lang)}</h3>
     <div class="tabla-scroll">
       <table>
         <thead>
           <tr>
-            <th>Universidad</th>
-            <th>Periodo</th>
-            <th>Inscripciones</th>
-            <th>Examen propio</th>
-            <th>Admitidos</th>
-            <th>Costo</th>
-            <th>Verificación</th>
-            <th>Admisiones</th>
-            <th>Alerta</th>
+            <th>{t("cal.th.uni", lang)}</th>
+            <th>{t("cal.th.periodo", lang)}</th>
+            <th>{t("cal.th.insc", lang)}</th>
+            <th>{t("cal.th.examen", lang)}</th>
+            <th>{t("cal.th.adm", lang)}</th>
+            <th>{t("cal.th.costo", lang)}</th>
+            <th>{t("cal.th.verif", lang)}</th>
+            <th>{t("cal.th.admisiones", lang)}</th>
+            <th>{t("cal.th.alerta", lang)}</th>
           </tr>
         </thead>
         <tbody>
@@ -73,49 +80,53 @@ const conNota = CALENDARIO.filter((e) => e.nota);
             <tr>
               <td><b>{e.universidad}</b></td>
               <td>{e.periodo}</td>
-              <td>{e.inscripciones}</td>
-              <td>{e.examen}</td>
-              <td>{e.admitidos}</td>
-              <td>{e.costo ?? "—"}</td>
-              <td>{ETIQUETA_VERIFICACION[e.verificacion]}</td>
-              <td><a href={e.url} target="_blank" rel="noopener">Ir <i class="ph ph-arrow-right" aria-hidden="true"></i></a></td>
-              <td><button type="button" class="btn-seguir" data-seguir-nombre={e.universidad}><i class="ph ph-bell" aria-hidden="true"></i>Seguir</button></td>
+              <td>{lp(e, "inscripciones", lang)}</td>
+              <td>{lp(e, "examen", lang)}</td>
+              <td>{lp(e, "admitidos", lang)}</td>
+              <td>{lp(e, "costo", lang) || "—"}</td>
+              <td>{t(`cal.verif.${e.verificacion}`, lang)}</td>
+              <td><a href={e.url} target="_blank" rel="noopener">{t("cal.ir", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></a></td>
+              <td><button type="button" class="btn-seguir" data-seguir-nombre={e.universidad}><i class="ph ph-bell" aria-hidden="true"></i>{t("cal.seguir", lang)}</button></td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="nota-pie">Las universidades que usan el puntaje ICFES Saber 11 como único criterio no tienen examen propio: se indica “No aplica (admisión por ICFES)”. “Según prensa” significa que las fechas se verificaron en medios que citan el cronograma oficial, sin abrir directamente la página oficial. “Según redes sociales, pendiente de confirmar” significa que las fechas solo se encontraron en redes sociales: tómalas con cautela y confirma en la página oficial.</p>
+    <p class="nota-pie">{t("cal.notaPie", lang)}</p>
 
-    <h3 class="titulo-bloque">Notas importantes</h3>
+    <h3 class="titulo-bloque">{t("cal.notas.h3", lang)}</h3>
     <div class="grid grid-2 separacion">
       {conNota.map((e) => (
         <div class="tarjeta">
           <h3>{e.universidad}</h3>
-          <p>{e.nota}</p>
+          <p>{lp(e, "nota", lang)}</p>
         </div>
       ))}
     </div>
 
-    <h3 class="titulo-bloque">¿Y las demás universidades?</h3>
-    <p>Estas universidades públicas <b>aún no publican fechas en esta página</b> porque no se consultaron en esta ronda de investigación. No significa que no tengan fechas publicadas: consulta su página oficial de admisiones.</p>
+    <h3 class="titulo-bloque">{t("cal.demas.h3", lang)}</h3>
+    <p set:html={t("cal.demas.p.html", lang)} />
     <div class="tabla-scroll" style="margin-top: 16px;">
       <table>
         <thead>
-          <tr><th>Universidad</th><th>Fechas 2027-1</th></tr>
+          <tr><th>{t("cal.demas.th1", lang)}</th><th>{t("cal.demas.th2", lang)}</th></tr>
         </thead>
         <tbody>
           {SIN_FECHAS.map((u) => (
-            <tr><td>{u}</td><td>Aún no publica fechas en esta página</td></tr>
+            <tr><td>{u}</td><td>{t("cal.demas.sinFechas", lang)}</td></tr>
           ))}
         </tbody>
       </table>
     </div>
 
     <div class="mensaje" style="margin-top: 28px;">
-      <p class="frase">“La fecha que se te pasa no vuelve.”</p>
-      <p>Las inscripciones cierran sin aviso y no hay prórroga para todos. Si ya sabes a qué universidad quieres ir, marca su fecha límite y ten listos tu documento, tu puntaje ICFES y el pago del PIN. Y si tu puntaje no te alcanza para esa universidad, revisa las otras rutas.</p>
-      <p class="accion"><a class="btn" href="/si-no-me-alcanza"><b>Si no me alcanza, ¿qué hago? <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
+      <p class="frase">{t("cal.mensaje.frase", lang)}</p>
+      <p>{t("cal.mensaje.p", lang)}</p>
+      <p class="accion"><a class="btn" href={guia}><b>{t("cal.mensaje.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
     </div>
   </div>
 </section>
+
+<script>
+  import "../scripts/calendario-client";
+</script>

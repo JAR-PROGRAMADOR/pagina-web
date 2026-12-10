@@ -11,11 +11,17 @@ export interface OfertaCarrera {
   tipo?: string;
   /** "Corte global ICFES (0–500)" o el mecanismo de la universidad. */
   mecanismo: string;
+  mecanismo_en?: string;
+  mecanismo_fr?: string;
   /** Corte en su escala (número global o texto del ponderado/examen). */
   corte: string;
+  corte_en?: string;
+  corte_fr?: string;
   periodo: string;
   fuente?: string;
   nota?: string;
+  nota_en?: string;
+  nota_fr?: string;
 }
 
 export function indiceDondeEstudiar(): Record<string, OfertaCarrera[]> {
@@ -30,6 +36,8 @@ export function indiceDondeEstudiar(): Record<string, OfertaCarrera[]> {
       periodo: c.periodo,
       fuente: c.fuente,
       nota: c.nota || undefined,
+      nota_en: c.nota_en || undefined,
+      nota_fr: c.nota_fr || undefined,
     });
   }
   for (const r of REVISAR) {
@@ -37,9 +45,15 @@ export function indiceDondeEstudiar(): Record<string, OfertaCarrera[]> {
       universidad: r.universidad,
       ciudad: r.ciudad,
       mecanismo: r.mecanismo,
+      mecanismo_en: r.mecanismo_en || undefined,
+      mecanismo_fr: r.mecanismo_fr || undefined,
       corte: r.corte,
+      corte_en: r.corte_en || undefined,
+      corte_fr: r.corte_fr || undefined,
       periodo: r.periodo,
       nota: r.nota || undefined,
+      nota_en: r.nota_en || undefined,
+      nota_fr: r.nota_fr || undefined,
     });
   }
   for (const lista of Object.values(indice)) {

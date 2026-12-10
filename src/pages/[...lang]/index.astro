@@ -1,0 +1,42 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Hero from "../../components/Hero.astro";
+import FranjaAlertas from "../../components/FranjaAlertas.astro";
+import Explora from "../../components/Explora.astro";
+import Footer from "../../components/Footer.astro";
+import { CALENDARIO } from "../../data/calendario";
+import { rutasIdioma, idiomaDeParam, t, localizar } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return rutasIdioma();
+}
+
+const lang = idiomaDeParam(Astro.params.lang);
+const datos = JSON.stringify(CALENDARIO);
+// Enlace de WhatsApp: texto traducido y URL de la portada en ese idioma.
+const urlInicio = `https://pagina-web.jerplay6.workers.dev${localizar("/", lang)}`;
+const waHref = `https://wa.me/?text=${encodeURIComponent(t("index.wa.texto", lang, { url: urlInicio }))}`;
+---
+
+<Layout
+  title={t("meta.index.title", lang)}
+  description={t("meta.index.desc", lang)}
+  lang={lang}
+>
+  <Header lang={lang} />
+  <main>
+    <Hero lang={lang} />
+    <FranjaAlertas />
+    <Explora lang={lang} />
+    <div class="contenedor cta-centro separacion">
+      <a class="btn btn-whatsapp" href={waHref} target="_blank" rel="noopener">{t("index.compartir", lang)}</a>
+    </div>
+  </main>
+  <Footer lang={lang} />
+</Layout>
+
+<script type="application/json" id="datos-franja" set:html={datos}></script>
+<script>
+  import "../../scripts/franja-alertas-client";
+</script>

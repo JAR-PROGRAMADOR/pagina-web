@@ -1,0 +1,165 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import {
+  PROGRAMAS_PONDERADO,
+  PONDERADO_SIN_PESOS,
+  UNIVERSIDADES_PONDERADO,
+} from "../../data/ponderado";
+import { rutasIdioma, idiomaDeParam, t, lp } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return rutasIdioma();
+}
+
+const lang = idiomaDeParam(Astro.params.lang);
+const universidades = UNIVERSIDADES_PONDERADO.map((u) => u.universidad);
+const datos = JSON.stringify({
+  programas: PROGRAMAS_PONDERADO,
+  metas: UNIVERSIDADES_PONDERADO,
+});
+// Nombres de áreas en este idioma, para las fórmulas de la página.
+const areas = {
+  lc: t("areas.lc", lang),
+  mat: t("areas.mat", lang),
+  soc: t("areas.soc", lang),
+  cn: t("areas.cn", lang),
+  ing: t("areas.ing", lang),
+};
+---
+
+<Layout
+  title={t("meta.ponderado.title", lang)}
+  description={t("meta.ponderado.desc", lang)}
+  lang={lang}
+>
+  <Header lang={lang} />
+  <main>
+    <section id="ponderado">
+      <div class="contenedor">
+        <span class="etiqueta">{t("pond.etiqueta", lang)}</span>
+        <h2>{t("pond.h2", lang)}</h2>
+        <p class="sub">{t("pond.sub", lang)}</p>
+
+        <div class="formula separacion">
+          <b>{t("pond.formula.titulo", lang)}</b><br /><br />
+          <code>{t("pond.formula.ponderado", lang, areas)}</code>
+          <br /><br />
+          <span set:html={t("pond.formula.ponderadoTexto.html", lang)} />
+        </div>
+
+        <div class="simulador-caja">
+          <div class="form-grid">
+            <div class="campo">
+              <label for="pondLc">{t("pond.label.lc", lang)}</label>
+              <input type="number" id="pondLc" min="0" max="100" placeholder={t("pond.ph.lc", lang)} inputmode="numeric" />
+            </div>
+            <div class="campo">
+              <label for="pondMat">{t("pond.label.mat", lang)}</label>
+              <input type="number" id="pondMat" min="0" max="100" placeholder={t("pond.ph.mat", lang)} inputmode="numeric" />
+            </div>
+            <div class="campo">
+              <label for="pondSoc">{t("pond.label.soc", lang)}</label>
+              <input type="number" id="pondSoc" min="0" max="100" placeholder={t("pond.ph.soc", lang)} inputmode="numeric" />
+            </div>
+            <div class="campo">
+              <label for="pondCn">{t("pond.label.cn", lang)}</label>
+              <input type="number" id="pondCn" min="0" max="100" placeholder={t("pond.ph.cn", lang)} inputmode="numeric" />
+            </div>
+            <div class="campo">
+              <label for="pondIng">{t("pond.label.ing", lang)}</label>
+              <input type="number" id="pondIng" min="0" max="100" placeholder={t("pond.ph.ing", lang)} inputmode="numeric" />
+            </div>
+            <div class="campo">
+              <label for="pondUni">{t("pond.labelUni", lang)}</label>
+              <select id="pondUni">
+                {universidades.map((u) => <option value={u}>{u}</option>)}
+              </select>
+            </div>
+            <div class="campo">
+              <label for="pondProg">{t("pond.labelProg", lang)}</label>
+              <select id="pondProg">
+                <option value="">{t("pond.phProg", lang)}</option>
+              </select>
+              <small>{t("pond.ayudaProg", lang)}</small>
+            </div>
+          </div>
+          <button class="btn" id="btnPonderado" type="button">{t("pond.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          <p id="errorPonderado" class="oculto"></p>
+          <div class="resultado" id="resultadoPonderado"></div>
+        </div>
+
+        <h3 class="titulo-bloque">{t("pond.global.h3", lang)}</h3>
+        <p class="sub">{t("pond.global.sub", lang)}</p>
+
+        <div class="formula separacion">
+          <b>{t("pond.formula.titulo", lang)}</b><br /><br />
+          <code>{t("pond.global.formula", lang, areas)}</code>
+          <br /><br />
+          <span set:html={t("pond.global.formulaTexto.html", lang)} />
+        </div>
+
+        <div class="simulador-caja">
+          <div class="form-grid">
+            <div class="campo">
+              <label for="globLc">{t("pond.label.lc", lang)}</label>
+              <input type="number" id="globLc" min="0" max="100" placeholder={t("pond.ph.lc", lang)} inputmode="numeric" />
+            </div>
+            <div class="campo">
+              <label for="globMat">{t("pond.label.mat", lang)}</label>
+              <input type="number" id="globMat" min="0" max="100" placeholder={t("pond.ph.mat", lang)} inputmode="numeric" />
+            </div>
+            <div class="campo">
+              <label for="globSoc">{t("pond.label.soc", lang)}</label>
+              <input type="number" id="globSoc" min="0" max="100" placeholder={t("pond.ph.soc", lang)} inputmode="numeric" />
+            </div>
+            <div class="campo">
+              <label for="globCn">{t("pond.label.cn", lang)}</label>
+              <input type="number" id="globCn" min="0" max="100" placeholder={t("pond.ph.cn", lang)} inputmode="numeric" />
+            </div>
+            <div class="campo">
+              <label for="globIng">{t("pond.label.ing", lang)}</label>
+              <input type="number" id="globIng" min="0" max="100" placeholder={t("pond.ph.ing", lang)} inputmode="numeric" />
+            </div>
+          </div>
+          <button class="btn" id="btnGlobal" type="button">{t("pond.global.btn", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          <p id="errorGlobal" class="oculto"></p>
+          <div class="resultado" id="resultadoGlobal"></div>
+        </div>
+
+        <h3 class="titulo-bloque">{t("pond.unis.h3", lang)}</h3>
+        <div class="grid grid-2">
+          {UNIVERSIDADES_PONDERADO.map((u) => (
+            <div class="tarjeta">
+              <h3>{u.universidad} ({u.sede})</h3>
+              <p><b>{t("pond.unis.periodo", lang)}</b> {u.periodo}</p>
+              {u.minimoGlobal && <p><b>{t("pond.unis.minimo", lang)}</b> {u.minimoGlobal}</p>}
+              {u.nota && <p>{lp(u, "nota", lang)}</p>}
+            </div>
+          ))}
+        </div>
+
+        <h3 class="titulo-bloque">{t("pond.sinPesos.h3", lang)}</h3>
+        <div class="grid grid-2">
+          {PONDERADO_SIN_PESOS.map((u) => (
+            <div class="tarjeta">
+              <h3>{u.universidad}</h3>
+              <p><b>{t("pond.sinPesos.mecanismo", lang)}</b> {lp(u, "mecanismo", lang)}</p>
+              <p><b>{t("pond.sinPesos.minimo", lang)}</b> {u.minimo}</p>
+              <p>{lp(u, "texto", lang)}</p>
+              <p class="accion"><a href={u.enlace} target="_blank" rel="noopener"><b>{lp(u, "enlaceTexto", lang)} <i class="ph ph-arrow-right" aria-hidden="true"></i></b></a></p>
+            </div>
+          ))}
+        </div>
+        <p class="nota-pie">{t("pond.notaPie", lang)}</p>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+</Layout>
+
+<script type="application/json" id="datos-ponderado" set:html={datos}></script>
+<script>
+  import "../../scripts/ponderado-client";
+</script>

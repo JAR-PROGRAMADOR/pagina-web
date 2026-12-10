@@ -26,6 +26,8 @@ export interface EntradaCalendario {
   /** Última fecha de inscripción (última oportunidad), ISO "YYYY-MM-DD". */
   cierre?: string;
   nota?: string;
+  nota_en?: string;
+  nota_fr?: string;
 }
 
 export const CALENDARIO: EntradaCalendario[] = [
@@ -40,6 +42,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://admisiones.unal.edu.co",
     verificacion: "prensa",
     nota: "Fechas verificadas en 5 medios que citan el cronograma de la Dirección Nacional de Admisiones; la página oficial no se abrió directamente en esta consulta. En esta convocatoria, los aspirantes PEAMA y PAET de las sedes de presencia nacional no presentan prueba de admisión.",
+    "nota_en": "Dates verified in 5 outlets citing the schedule of the Dirección Nacional de Admisiones; the official page did not open directly in this check. In this call, PEAMA and PAET applicants from the national-presence campuses do not take an admission test.",
+    "nota_fr": "Dates vérifiées dans 5 médias citant le calendrier de la Dirección Nacional de Admisiones ; la page officielle ne s'est pas ouverte directement lors de cette consultation. Pour cet appel, les candidats PEAMA et PAET des campus de présence nationale ne passent pas d'épreuve d'admission.",
   },
   {
     universidad: "Universidad de Antioquia (UdeA)",
@@ -52,6 +56,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://www.udea.edu.co/wps/portal/udea/web/inicio/udea-noticias/udea-noticia/Contenido/asNoticias/Sociedad/admision-20271",
     verificacion: "oficial",
     nota: "7.505 cupos en 96 programas (4.032 Medellín, 3.473 regionales).",
+    "nota_en": "7.505 places in 96 programs (4.032 Medellín, 3.473 regional).",
+    "nota_fr": "7.505 places dans 96 programmes (4.032 Medellín, 3.473 régionaux).",
   },
   {
     universidad: "Universidad del Valle (Univalle)",
@@ -95,6 +101,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://registro.utp.edu.co/calendario-vigente/calendario-inscripciones-primer-semestre-de-2027/",
     verificacion: "oficial",
     nota: "Matrícula financiera: 1 al 15 de diciembre de 2026. Inicio de clases: 1 de febrero de 2027.",
+    "nota_en": "Tuition payment: 1 to 15 December 2026. Classes start: 1 February 2027.",
+    "nota_fr": "Paiement des frais : du 1er au 15 décembre 2026. Début des cours : 1er février 2027.",
   },
   {
     universidad: "Universidad Distrital Francisco José de Caldas",
@@ -107,6 +115,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://www.udistrital.edu.co/admisiones/index.php/instructivo/primer-semestre/proceso",
     verificacion: "oficial",
     nota: "Inicio de clases: 29 de enero de 2027.",
+    "nota_en": "Classes start: 29 January 2027.",
+    "nota_fr": "Début des cours : 29 janvier 2027.",
   },
   {
     universidad: "Universidad de Cartagena (Unicartagena)",
@@ -119,6 +129,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://unicartagena.edu.co/estudia-con-nosotros/convocatorias/convocatoria-pregrado-presencial",
     verificacion: "oficial",
     nota: "Una publicación en redes sociales del 6 de noviembre de 2026 afirma una ampliación (PIN hasta el 17 nov, inscripciones hasta el 18 nov, resultados 30 nov), pero NO está confirmada en la página oficial: aquí figuran las fechas oficiales.",
+    "nota_en": "A social media post from 6 November 2026 claims an extension (PIN until 17 Nov, applications until 18 Nov, results 30 Nov), but it is NOT confirmed on the official page: the official dates are shown here.",
+    "nota_fr": "Une publication sur les réseaux sociaux du 6 novembre 2026 affirme une prolongation (PIN jusqu'au 17 nov., inscriptions jusqu'au 18 nov., résultats 30 nov.), mais elle N'est PAS confirmée sur la page officielle : ce sont les dates officielles qui figurent ici.",
   },
   {
     universidad: "Universidad de Córdoba (Unicórdoba)",
@@ -131,6 +143,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://unicordoba.edu.co/admisiones-y-registro/",
     verificacion: "oficial",
     nota: "Primera cohorte del programa de Medicina en esta convocatoria. Legalización de matrícula: 13 al 20 de enero de 2027. Inicio de clases: 1 de febrero de 2027.",
+    "nota_en": "First cohort of the Medicina program in this call. Enrollment confirmation: 13 to 20 January 2027. Classes start: 1 February 2027.",
+    "nota_fr": "Première cohorte du programme Medicina pour cet appel. Confirmation d'inscription : du 13 au 20 janvier 2027. Début des cours : 1er février 2027.",
   },
   {
     universidad: "Universidad del Magdalena (Unimagdalena)",
@@ -152,6 +166,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://www.uniatlantico.edu.co",
     verificacion: "oficial",
     nota: "Sedes regionales y Proyecto Juventud Atlántico a la UA: gratuitas del 22 de octubre al 9 de noviembre de 2026. Inicio de clases: 1 de febrero de 2027.",
+    "nota_en": "Regional campuses and Proyecto Juventud Atlántico a la UA: free from 22 October to 9 November 2026. Classes start: 1 February 2027.",
+    "nota_fr": "Campus régionaux et Proyecto Juventud Atlántico a la UA : gratuits du 22 octobre au 9 novembre 2026. Début des cours : 1er février 2027.",
   },
   {
     universidad: "Universidad Pedagógica y Tecnológica de Colombia (UPTC) — presencial",
@@ -185,6 +201,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://www.unisucre.edu.co",
     verificacion: "oficial",
     nota: "Inicio de clases: 15 de febrero de 2027.",
+    "nota_en": "Classes start: 15 February 2027.",
+    "nota_fr": "Début des cours : 15 février 2027.",
   },
   {
     universidad: "Universidad de Nariño (Udenar)",
@@ -217,6 +235,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://www.uniquindio.edu.co/aspirantes/",
     verificacion: "redes",
     nota: "Verificación débil: estas fechas provienen solo de redes sociales (Instagram/Facebook). La página oficial de aspirantes no muestra el calendario de fechas en el texto consultado.",
+    "nota_en": "Weak verification: these dates come only from social media (Instagram/Facebook). The official applicants' page does not show the date calendar in the text consulted.",
+    "nota_fr": "Vérification faible : ces dates proviennent uniquement des réseaux sociaux (Instagram/Facebook). La page officielle des candidats n'affiche pas le calendrier des dates dans le texte consulté.",
   },
   {
     universidad: "Universidad del Tolima (UT)",
@@ -228,6 +248,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://UT.EDU.CO/calendario-academico/pregrado.html",
     verificacion: "oficial",
     nota: "43 programas (30 presenciales, 12 a distancia, 1 híbrido). Inicio de semestre: 1 de marzo de 2027.",
+    "nota_en": "43 programs (30 in person, 12 at a distance, 1 hybrid). Semester starts: 1 March 2027.",
+    "nota_fr": "43 programmes (30 en présentiel, 12 à distance, 1 hybride). Début du semestre : 1er mars 2027.",
   },
   {
     universidad: "Universidad de Pamplona (Unipamplona)",
@@ -248,6 +270,8 @@ export const CALENDARIO: EntradaCalendario[] = [
     url: "https://www.ucundinamarca.edu.co/admisiones/",
     verificacion: "prensa",
     nota: "Verificación débil: fechas tomadas de prensa (Caracol) y redes sociales. La página oficial de admisiones fue abierta directamente el 1 de diciembre de 2026 y no muestra el calendario de fechas en su texto.",
+    "nota_en": "Weak verification: dates taken from the press (Caracol) and social media. The official admissions page was opened directly on 1 December 2026 and does not show the date calendar in its text.",
+    "nota_fr": "Vérification faible : dates tirées de la presse (Caracol) et des réseaux sociaux. La page officielle des admissions a été ouverte directement le 1er décembre 2026 et n'affiche pas le calendrier des dates dans son texte.",
   },
   {
     universidad: "Universidad de Caldas",
@@ -265,6 +289,18 @@ export const ETIQUETA_VERIFICACION: Record<Verificacion, string> = {
   oficial: "Página oficial",
   prensa: "Según prensa",
   redes: "Según redes sociales, pendiente de confirmar",
+};
+
+export const ETIQUETA_VERIFICACION_EN: Record<Verificacion, string> = {
+  oficial: "Official website",
+  prensa: "According to the press",
+  redes: "According to social media, pending confirmation",
+};
+
+export const ETIQUETA_VERIFICACION_FR: Record<Verificacion, string> = {
+  oficial: "Site officiel",
+  prensa: "Selon la presse",
+  redes: "Selon les réseaux sociaux, en attente de confirmation",
 };
 
 // Universidades públicas que NO se consultaron en esta ronda: esta
